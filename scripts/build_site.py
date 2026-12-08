@@ -1,0 +1,83 @@
+"""Build the public MOD team site into docs/ from the local stats, reviews and profiles.
+
+Run:  python scripts/build_site.py
+Rebuilds docs/ from scratch, then runs the privacy check. Exits 1 (and prints
+the problems) if any SteamID, a real name (team.json "real_names") or an opponent name got through.
+"""
+
+import shutil
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from sitebuild import render  # noqa: E402
+from sitebuild.data import load_matches, load_roster  # noqa: E402
+from sitebuild.privacy import all_opponent_names, leak_check  # noqa: E402
+
+PKG = Path(__file__).resolve().parent / "sitebuild"
+
+
+def _write(path: Path, text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+
+
+def _clear(out: Path) -> None:
+    """Delete everything in out. Empty folders that Windows/OneDrive has locked are left
+    in place (they're reused), so no stale file survives a rebuild."""
+    for path in sorted(out.rglob("*"), key=lambda p: len(p.parts), reverse=True):
+        if path.is_dir():
+            try:
+                path.rmdir()
+            except OSError:
+                pass
+        else:
+            path.unlink()
+
+
+def build(root: Path, out: Path) -> list[str]:
+    root, out = Path(root).resolve(), Path(out).resolve()
+    if out == root or out in root.parents:
+        raise ValueError(f"Refusing to wipe {out}: it contains the project")
+    matches = load_matches(root / "reports")
+    roster = load_roster(root / "team.json")
+    out.mkdir(parents=True, exist_ok=True)
+    _clear(out)
+
+    team_md = (root / "profiles" / "team-mod.md").read_text(encoding="utf-8")
+    _write(out / "index.html", render.render_home(matches, roster, team_md))
+    for p in roster:
+        profile_md = (root / p["profile_path"]).read_text(encoding="utf-8")
+        _write(out / "players" / f'{p["slug"]}.html',
+               render.render_player(p, matches, profile_md, roster))
+    for i, m in enumerate(matches, 1):
+        review = m.review_path.read_text(encoding="utf-8") if m.review_path else None
+        _write(out / "matches" / f"{m.match_id}.html",
+               render.render_match(m, roster, review, number=i,
+                                   other_opponents=all_opponent_names(matches)))
+
+    (out / "assets" / "maps").mkdir(parents=True, exist_ok=True)
+    shutil.copy2(PKG / "style.css", out / "assets" / "style.css")
+    for png in (PKG / "maps").glob("*.png"):
+        shutil.copy2(png, out / "assets" / "maps" / png.name)
+    (out / ".nojekyll").write_text("", encoding="utf-8")
+    return leak_check(out, all_opponent_names(matches))
+
+
+def main() -> int:
+    root = Path(__file__).resolve().parent.parent
+    out = root / "docs"
+    problems = build(root, out)
+    pages = len(list(out.rglob("*.html")))
+    if problems:
+        print(f"Built {pages} pages, but the privacy check FAILED:")
+        for p in problems:
+            print(f"  {p}")
+        return 1
+    print(f"Built {pages} pages, privacy check clean")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,94 @@
+"""Load the parser's stats files, pair them with reviews, and total them per player."""
+
+import json
+from dataclasses import dataclass
+from pathlib import Path
+
+
+@dataclass
+class Match:
+    match_id: str
+    map: str
+    stats_path: Path
+    review_path: Path | None
+    summary: dict
+
+
+def load_matches(reports_dir: Path) -> list[Match]:
+    """All parsed matches, oldest first (by match ID). Failed parses are skipped."""
+    matches = []
+    for stats_path in sorted(Path(reports_dir).glob("*_stats.json")):
+        payload = json.loads(stats_path.read_text(encoding="utf-8"))
+        summary = payload.get("summary")
+        if not summary:
+            print(f"WARNING: skipping {stats_path.name} (no summary -- the parse failed)")
+            continue
+        prefix = stats_path.name[: len("YYYYMMDD_HHMMSS")]
+        reviews = sorted(stats_path.parent.glob(f"{prefix}_*_review.md"))
+        matches.append(Match(
+            match_id=summary["demo_file"][:21],
+            map=summary["map"],
+            stats_path=stats_path,
+            review_path=reviews[0] if reviews else None,
+            summary=summary,
+        ))
+    return sorted(matches, key=lambda m: m.match_id)
+
+
+def load_roster(team_json: Path) -> list[dict]:
+    """MOD roster with a URL slug per player (profile file stem; player-profile.md -> treb)."""
+    data = json.loads(Path(team_json).read_text(encoding="utf-8"))
+    roster = []
+    for p in data["players"]:
+        stem = Path(p["profile"]).stem
+        roster.append({
+            "name": p["name"],
+            "steamid": str(p["steamid"]),
+            "slug": "treb" if stem == "player-profile" else stem,
+            "profile_path": p["profile"],
+        })
+    return roster
+
+
+def player_rows(match: Match, steamid: str) -> dict | None:
+    """A MOD player's detail for one match (TREB's per-round rows live in summary.rounds)."""
+    s = match.summary
+    if s["treb"]["steamid"] == steamid:
+        return dict(s["treb"], rounds=s["rounds"])
+    for d in s.get("teammates_detail", {}).values():
+        if d["steamid"] == steamid:
+            return d
+    return None
+
+
+def player_totals(matches: list[Match], steamid: str) -> dict:
+    keys = ["kills", "deaths", "assists", "total_damage", "opening_wins", "opening_losses",
+            "trade_kills", "traded_deaths"]
+    t = dict.fromkeys(keys, 0)
+    t.update(matches=0, rounds=0)
+    kast_rounds = 0.0
+    headshots = 0.0
+    for m in matches:
+        d = player_rows(m, steamid)
+        if d is None:
+            continue
+        t["matches"] += 1
+        t["rounds"] += d["rounds_played"]
+        for k in keys:
+            t[k] += d[k]
+        kast_rounds += (d["kast_pct"] or 0) * d["rounds_played"] / 100
+        headshots += (d["headshot_pct"] or 0) * d["kills"] / 100
+    r = t["rounds"]
+    t["adr"] = round(t["total_damage"] / r, 1) if r else None
+    t["kast_pct"] = round(100 * kast_rounds / r, 1) if r else None
+    t["hs_pct"] = round(100 * headshots / t["kills"]) if t["kills"] else None
+    return t
+
+
+def team_record(matches: list[Match]) -> dict:
+    rec = {"wins": 0, "losses": 0, "by_map": {}}
+    for m in matches:
+        won = m.summary["score"]["result"] == "win"
+        rec["wins" if won else "losses"] += 1
+        rec["by_map"].setdefault(m.map, [0, 0])[0 if won else 1] += 1
+    return rec
