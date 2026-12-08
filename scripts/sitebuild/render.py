@@ -23,6 +23,8 @@ def match_date_label(m: Match) -> str:
 
 
 def render_markdown(md: str) -> str:
+    # Python-Markdown needs a blank line before a list that follows a text line.
+    md = re.sub(r"(?m)^(?![ \t]*([-*]|\d+\.) )([^\n|#]+)\n(?=[-*] )", r"\2\n\n", md)
     out = md_lib.markdown(md, extensions=["tables"])
     # Wide tables scroll inside their own box instead of widening the page on phones.
     return out.replace("<table>", '<div class="tablewrap"><table>').replace("</table>", "</table></div>")
@@ -45,7 +47,7 @@ def _available_maps() -> set[str]:
 
 
 def _shell(title: str, body: str, roster: list[dict], base: str) -> str:
-    links = [f'<a href="{base}index.html">Home</a>']
+    links = [f'<a href="{base}index.html">Home</a>', f'<a href="{base}plan.html">Team plan</a>']
     links += [f'<a href="{base}players/{p["slug"]}.html">{escape(p["name"])}</a>' for p in roster]
     links.append(f'<a href="{base}index.html#matches">Matches</a>')
     return (
@@ -229,3 +231,19 @@ def render_match(match: Match, roster: list[dict], review_md: str | None,
         + f'<section class="prose review">{review}</section>'
     )
     return _shell(title, body, roster, "../")
+
+
+# Sections of the plan kept off the public page: questions meant for one
+# player at a time, and the internal change log.
+_PLAN_PRIVATE_SECTIONS = ("Open questions", "Change log")
+
+
+def render_plan(plan_md: str, matches: list[Match], roster: list[dict]) -> str:
+    """The locked team plan: roles, round structure, map setups and trial measures."""
+    sections = re.split(r"\n(?=## )", plan_md)
+    kept = [s for s in sections
+            if not any(s.startswith(f"## {name}") for name in _PLAN_PRIVATE_SECTIONS)]
+    paras = re.split(r"\n\s*\n", "\n".join(kept))
+    text = "\n\n".join(p for p in paras if not p.strip().startswith("Agreed by"))
+    body = '<section class="prose plan">' + render_markdown(_cross_match_scrub(text, matches)) + "</section>"
+    return _shell("Team plan", body, roster, "")

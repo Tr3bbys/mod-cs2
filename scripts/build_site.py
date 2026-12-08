@@ -47,6 +47,10 @@ def build(root: Path, out: Path) -> list[str]:
 
     team_md = (root / "profiles" / "team-mod.md").read_text(encoding="utf-8")
     _write(out / "index.html", render.render_home(matches, roster, team_md))
+    plan = root / "profiles" / "team-plan.md"
+    if plan.exists():
+        _write(out / "plan.html",
+               render.render_plan(plan.read_text(encoding="utf-8"), matches, roster))
     for p in roster:
         profile_md = (root / p["profile_path"]).read_text(encoding="utf-8")
         _write(out / "players" / f'{p["slug"]}.html',
