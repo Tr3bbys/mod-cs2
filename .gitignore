@@ -1,0 +1,16 @@
+# Local only: private data, coaching notes and raw demos. Never pushed.
+reports/
+team.json
+CLAUDE.md
+player-profile.md
+profiles/
+design/
+tests/
+.superpowers/
+*.dem
+*.dem.bz2
+
+# Tooling
+.venv/
+__pycache__/
+.pytest_cache/
