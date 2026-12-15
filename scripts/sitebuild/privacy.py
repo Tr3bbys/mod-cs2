@@ -1,4 +1,5 @@
-"""Keep private things off the public site: SteamIDs, real names, opponents' names.
+"""Keep private things off the public site: SteamIDs, real names, and the names of
+opponents and stand-ins (players on MOD's side who aren't on the roster).
 
 Real names live only in the local team.json ("real_names"), never in this public code.
 """
@@ -34,6 +35,11 @@ def opponent_map(match: Match) -> dict[str, str]:
     return {p["name"]: f"Opponent {i + 1}" for i, p in enumerate(opps)}
 
 
+def stand_in_map(match: Match, roster_sids: set[str]) -> dict[str, str]:
+    ins = [p for p in match.summary["scoreboard"]["my_team"] if p["steamid"] not in roster_sids]
+    return {p["name"]: f"Stand-in {i + 1}" for i, p in enumerate(ins)}
+
+
 def display_name(match: Match, player: dict, roster_sids: set[str]) -> str:
     if player["steamid"] in roster_sids:
         return player["name"]
@@ -41,7 +47,7 @@ def display_name(match: Match, player: dict, roster_sids: set[str]) -> str:
     if player["name"] in labels and any(p["steamid"] == player["steamid"]
                                         for p in match.summary["scoreboard"]["opponents"]):
         return labels[player["name"]]
-    return "Stand-in"
+    return stand_in_map(match, roster_sids).get(player["name"], "Stand-in")
 
 
 def scrub_text(text: str, replacements: dict[str, str]) -> str:
@@ -56,10 +62,15 @@ def all_opponent_names(matches: list[Match]) -> set[str]:
     return {p["name"] for m in matches for p in m.summary["scoreboard"]["opponents"]}
 
 
-def leak_check(docs_dir: Path, opponent_names: set[str]) -> list[str]:
-    """Problems found in the built site's visible text. An empty list means clean."""
+def all_stand_in_names(matches: list[Match], roster_sids: set[str]) -> set[str]:
+    return {n for m in matches for n in stand_in_map(m, roster_sids)}
+
+
+def leak_check(docs_dir: Path, private_names: set[str]) -> list[str]:
+    """Problems found in the built site's visible text. An empty list means clean.
+    private_names: every opponent and stand-in name, none of which may appear."""
     problems = []
-    patterns = [(n, _word(n)) for n in opponent_names]
+    patterns = [(n, _word(n)) for n in private_names]
     for page in sorted(Path(docs_dir).rglob("*.html")):
         text = html.unescape(re.sub(r"<[^>]+>", " ", page.read_text(encoding="utf-8")))
         rel = page.relative_to(docs_dir)
@@ -70,5 +81,5 @@ def leak_check(docs_dir: Path, opponent_names: set[str]) -> list[str]:
                 problems.append(f"{rel}: contains a real name")
         for name, pat in patterns:
             if pat.search(text):
-                problems.append(f"{rel}: contains opponent name {name!r}")
+                problems.append(f"{rel}: contains opponent or stand-in name {name!r}")
     return problems

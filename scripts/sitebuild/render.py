@@ -8,7 +8,8 @@ import markdown as md_lib
 
 from . import charts
 from .data import Match, player_rows, player_totals, team_record
-from .privacy import all_opponent_names, display_name, opponent_map, scrub_text
+from .privacy import (all_opponent_names, all_stand_in_names, display_name, opponent_map,
+                      scrub_text, stand_in_map)
 
 MAPS_DIR = Path(__file__).resolve().parent / "maps"
 _PRIVATE_PARA = re.compile(r"^(Identity:|This file is the long-term picture)|team\.json|`reports/`")
@@ -38,8 +39,11 @@ def clean_profile(md: str) -> str:
     return re.sub(r" \(for \w+ to pass on[^)]*\)", "", text)
 
 
-def _cross_match_scrub(md: str, matches: list[Match]) -> str:
-    return scrub_text(clean_profile(md), {n: "an opponent" for n in all_opponent_names(matches)})
+def _cross_match_scrub(md: str, matches: list[Match], roster: list[dict]) -> str:
+    sids = {p["steamid"] for p in roster}
+    reps = {n: "a stand-in" for n in all_stand_in_names(matches, sids)}
+    reps.update({n: "an opponent" for n in all_opponent_names(matches)})
+    return scrub_text(clean_profile(md), reps)
 
 
 def _available_maps() -> set[str]:
@@ -115,7 +119,7 @@ def render_home(matches: list[Match], roster: list[dict], team_md: str) -> str:
         "<section><h2>Record by map</h2>"
         + _table(["Map", "Won", "Lost"], map_rows)
         + '</section><section class="prose">'
-        + render_markdown(_cross_match_scrub(team_md, matches))
+        + render_markdown(_cross_match_scrub(team_md, matches, roster))
         + '</section><section id="matches"><h2>Matches (newest first)</h2>'
         + _table(["", "Match", "Score", "Top ADR (MOD)"], match_rows, "matches")
         + "</section>"
@@ -154,7 +158,7 @@ def render_player(player: dict, matches: list[Match], profile_md: str,
         + "</div><div><h2>KAST % by match</h2>"
         + charts.trend_chart(kast_pts, f'{player["name"]} KAST %', y_max=100)
         + '</div></section><section class="prose">'
-        + render_markdown(_cross_match_scrub(profile_md, matches))
+        + render_markdown(_cross_match_scrub(profile_md, matches, roster))
         + "</section><section><h2>Matches</h2>"
         + _table(["Match", "Score", "K-D", "ADR", "KAST"], log_rows)
         + "</section>"
@@ -214,6 +218,7 @@ def render_match(match: Match, roster: list[dict], review_md: str | None,
     # This match's opponents become Opponent N; any other match's opponent named in
     # the review (comparisons with earlier games) becomes "an opponent".
     replacements = {n: "an opponent" for n in (other_opponents or set())}
+    replacements.update(stand_in_map(match, sids))
     replacements.update(opp)
     review = (render_markdown(scrub_text(review_md, replacements)) if review_md
               else "<p>Review not written yet.</p>")
@@ -245,5 +250,5 @@ def render_plan(plan_md: str, matches: list[Match], roster: list[dict]) -> str:
             if not any(s.startswith(f"## {name}") for name in _PLAN_PRIVATE_SECTIONS)]
     paras = re.split(r"\n\s*\n", "\n".join(kept))
     text = "\n\n".join(p for p in paras if not p.strip().startswith("Agreed by"))
-    body = '<section class="prose plan">' + render_markdown(_cross_match_scrub(text, matches)) + "</section>"
+    body = '<section class="prose plan">' + render_markdown(_cross_match_scrub(text, matches, roster)) + "</section>"
     return _shell("Team plan", body, roster, "")

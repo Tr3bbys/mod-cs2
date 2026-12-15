@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from sitebuild import render  # noqa: E402
 from sitebuild.data import load_matches, load_roster  # noqa: E402
-from sitebuild.privacy import all_opponent_names, leak_check  # noqa: E402
+from sitebuild.privacy import all_opponent_names, all_stand_in_names, leak_check  # noqa: E402
 
 PKG = Path(__file__).resolve().parent / "sitebuild"
 
@@ -66,7 +66,8 @@ def build(root: Path, out: Path) -> list[str]:
     for png in (PKG / "maps").glob("*.png"):
         shutil.copy2(png, out / "assets" / "maps" / png.name)
     (out / ".nojekyll").write_text("", encoding="utf-8")
-    return leak_check(out, all_opponent_names(matches))
+    sids = {p["steamid"] for p in roster}
+    return leak_check(out, all_opponent_names(matches) | all_stand_in_names(matches, sids))
 
 
 def main() -> int:
