@@ -75,3 +75,4 @@ summary { cursor: pointer; padding: .4rem 0; font-weight: 600; }
   th, td { padding: .35rem .45rem; }
 }
 .legend .key { display: inline-flex; align-items: center; gap: .3rem; white-space: nowrap; }
+.matchhead p.motm { color: var(--t); }

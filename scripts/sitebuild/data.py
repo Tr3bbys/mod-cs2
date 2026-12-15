@@ -94,6 +94,29 @@ def player_totals(matches: list[Match], steamid: str | list[str]) -> dict:
     return t
 
 
+def motm(match: Match, roster_sids) -> dict | None:
+    """Man of the match, from MOD roster players only (stand-ins can't win).
+
+    Each player is ranked on ADR and on KAST (equal values share a rank). The lowest
+    total of the two ranks wins; K/D, then ADR, break a tie. None if no roster player."""
+    ps = [p for p in match.summary["scoreboard"]["my_team"] if p["steamid"] in roster_sids]
+    if not ps:
+        return None
+
+    def ranks(key: str) -> list[int]:
+        vals = [p[key] or 0 for p in ps]
+        return [1 + sum(v > x for v in vals) for x in vals]
+
+    adr_rank, kast_rank = ranks("adr"), ranks("kast_pct")
+
+    def kd(p: dict) -> float:
+        return p["kills"] / p["deaths"] if p["deaths"] else float(p["kills"])
+
+    best = min(range(len(ps)),
+               key=lambda i: (adr_rank[i] + kast_rank[i], -kd(ps[i]), -(ps[i]["adr"] or 0)))
+    return ps[best]
+
+
 def team_record(matches: list[Match]) -> dict:
     rec = {"wins": 0, "losses": 0, "by_map": {}}
     for m in matches:
