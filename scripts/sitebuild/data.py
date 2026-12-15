@@ -44,24 +44,33 @@ def load_roster(team_json: Path) -> list[dict]:
         roster.append({
             "name": p["name"],
             "steamid": str(p["steamid"]),
+            # Every account the player uses: main first, then any alt accounts.
+            "steamids": [str(p["steamid"]), *(str(s) for s in p.get("alt_steamids", []))],
             "slug": "treb" if stem == "player-profile" else stem,
             "profile_path": p["profile"],
         })
     return roster
 
 
-def player_rows(match: Match, steamid: str) -> dict | None:
-    """A MOD player's detail for one match (TREB's per-round rows live in summary.rounds)."""
+def roster_sid_names(roster: list[dict]) -> dict[str, str]:
+    """Every roster SteamID, alt accounts included, mapped to the player's roster name."""
+    return {sid: p["name"] for p in roster for sid in p.get("steamids", [p["steamid"]])}
+
+
+def player_rows(match: Match, steamid: str | list[str]) -> dict | None:
+    """A MOD player's detail for one match (TREB's per-round rows live in summary.rounds).
+    steamid may be one SteamID or a list of a player's accounts."""
+    ids = {steamid} if isinstance(steamid, str) else set(steamid)
     s = match.summary
-    if s["treb"]["steamid"] == steamid:
+    if s["treb"]["steamid"] in ids:
         return dict(s["treb"], rounds=s["rounds"])
     for d in s.get("teammates_detail", {}).values():
-        if d["steamid"] == steamid:
+        if d["steamid"] in ids:
             return d
     return None
 
 
-def player_totals(matches: list[Match], steamid: str) -> dict:
+def player_totals(matches: list[Match], steamid: str | list[str]) -> dict:
     keys = ["kills", "deaths", "assists", "total_damage", "opening_wins", "opening_losses",
             "trade_kills", "traded_deaths"]
     t = dict.fromkeys(keys, 0)
