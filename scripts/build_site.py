@@ -55,18 +55,19 @@ def build(root: Path, out: Path) -> list[str]:
         profile_md = (root / p["profile_path"]).read_text(encoding="utf-8")
         _write(out / "players" / f'{p["slug"]}.html',
                render.render_player(p, matches, profile_md, roster))
+    sids = {p["steamid"] for p in roster}
     for i, m in enumerate(matches, 1):
         review = m.review_path.read_text(encoding="utf-8") if m.review_path else None
         _write(out / "matches" / f"{m.match_id}.html",
                render.render_match(m, roster, review, number=i,
-                                   other_opponents=all_opponent_names(matches)))
+                                   other_opponents=all_opponent_names(matches),
+                                   other_stand_ins=all_stand_in_names(matches, sids)))
 
     (out / "assets" / "maps").mkdir(parents=True, exist_ok=True)
     shutil.copy2(PKG / "style.css", out / "assets" / "style.css")
     for png in (PKG / "maps").glob("*.png"):
         shutil.copy2(png, out / "assets" / "maps" / png.name)
     (out / ".nojekyll").write_text("", encoding="utf-8")
-    sids = {p["steamid"] for p in roster}
     return leak_check(out, all_opponent_names(matches) | all_stand_in_names(matches, sids))
 
 
