@@ -7,7 +7,7 @@ from pathlib import Path
 import markdown as md_lib
 
 from . import charts
-from .data import Match, player_rows, player_totals, roster_sid_names, team_record
+from .data import Match, motm, player_rows, player_totals, roster_sid_names, team_record
 from .privacy import (all_opponent_names, all_stand_in_names, display_name, opponent_map,
                       scrub_text, stand_in_map)
 
@@ -90,9 +90,16 @@ def _result_badge(m: Match) -> str:
     return f'<span class="badge {"win" if won else "loss"}">{"W" if won else "L"}</span>'
 
 
-def _top_adr(m: Match, roster_sids: set[str]) -> str:
-    best = max(m.summary["scoreboard"]["my_team"], key=lambda p: p["adr"] or 0)
-    return f'{escape(display_name(m, best, roster_sids))} ({best["adr"]})'
+MOTM_RULE = ("Man of the match: the MOD player with the best combined rank for ADR "
+             "and KAST (K/D breaks a tie). Stand-ins can't win.")
+
+
+def _motm_text(m: Match, roster_sids) -> str:
+    p = motm(m, roster_sids)
+    if p is None:
+        return "-"
+    return (f'{escape(display_name(m, p, roster_sids))} '
+            f'({_fmt(p["adr"])} ADR, {_fmt(p["kast_pct"], "%")} KAST)')
 
 
 def render_home(matches: list[Match], roster: list[dict], team_md: str) -> str:
@@ -107,7 +114,7 @@ def render_home(matches: list[Match], roster: list[dict], team_md: str) -> str:
             _map_visual(m.map, "thumb", "", maps),
             f'<a href="matches/{m.match_id}.html">Match {i}: {escape(map_label(m.map))}</a>',
             f'{s["my_team"]}-{s["opponents"]} {_result_badge(m)}',
-            _top_adr(m, sids),
+            _motm_text(m, sids),
         ])
     players = "".join(
         f'<li><a href="players/{p["slug"]}.html">{escape(p["name"])}</a></li>' for p in roster)
@@ -121,7 +128,8 @@ def render_home(matches: list[Match], roster: list[dict], team_md: str) -> str:
         + '</section><section class="prose">'
         + render_markdown(_cross_match_scrub(team_md, matches, roster))
         + '</section><section id="matches"><h2>Matches (newest first)</h2>'
-        + _table(["", "Match", "Score", "Top ADR (MOD)"], match_rows, "matches")
+        + _table(["", "Match", "Score", "MOTM"], match_rows, "matches")
+        + f'<p class="legend">{escape(MOTM_RULE)}</p>'
         + "</section>"
     )
     return _shell("Home", body, roster, "")
@@ -206,6 +214,8 @@ def render_match(match: Match, roster: list[dict], review_md: str | None,
         f'<p>MOD started on {escape(s["started_as"])}. Halves: '
         f'{hs["first_half"][0]}-{hs["first_half"][1]}, {hs["second_half"][0]}-{hs["second_half"][1]}.</p>'
     )
+    head += (f'<p class="motm" title="{escape(MOTM_RULE)}">Man of the match: '
+             f'<strong>{_motm_text(match, sids)}</strong></p>')
     if s.get("disconnects"):
         dc = ", ".join(f'{escape(names.get(d["player"], "a player"))} (round {d["round"]})'
                        for d in s["disconnects"])
