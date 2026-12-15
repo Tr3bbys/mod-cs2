@@ -189,7 +189,8 @@ def _round_table(m: Match, rounds: list[dict], names: dict[str, str]) -> str:
 
 
 def render_match(match: Match, roster: list[dict], review_md: str | None,
-                 number: int | None = None, other_opponents: set[str] | None = None) -> str:
+                 number: int | None = None, other_opponents: set[str] | None = None,
+                 other_stand_ins: set[str] | None = None) -> str:
     s = match.summary
     sids = {p["steamid"] for p in roster}
     opp = opponent_map(match)
@@ -216,8 +217,10 @@ def render_match(match: Match, roster: list[dict], review_md: str | None,
         f'<details><summary>{escape(names.get(n, n))}: round by round</summary>'
         f"{_round_table(match, rows, names)}</details>" for n, rows in tables)
     # This match's opponents become Opponent N; any other match's opponent named in
-    # the review (comparisons with earlier games) becomes "an opponent".
-    replacements = {n: "an opponent" for n in (other_opponents or set())}
+    # the review (comparisons with earlier games) becomes "an opponent". Stand-ins
+    # likewise, so a stand-in's name from another game (or an old name) is hidden too.
+    replacements = {n: "a stand-in" for n in (other_stand_ins or set())}
+    replacements.update({n: "an opponent" for n in (other_opponents or set())})
     replacements.update(stand_in_map(match, sids))
     replacements.update(opp)
     review = (render_markdown(scrub_text(review_md, replacements)) if review_md
