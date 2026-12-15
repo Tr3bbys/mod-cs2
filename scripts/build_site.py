@@ -12,7 +12,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from sitebuild import render  # noqa: E402
-from sitebuild.data import load_matches, load_roster  # noqa: E402
+from sitebuild.data import load_matches, load_roster, roster_sid_names  # noqa: E402
 from sitebuild.privacy import all_opponent_names, all_stand_in_names, leak_check  # noqa: E402
 
 PKG = Path(__file__).resolve().parent / "sitebuild"
@@ -55,7 +55,7 @@ def build(root: Path, out: Path) -> list[str]:
         profile_md = (root / p["profile_path"]).read_text(encoding="utf-8")
         _write(out / "players" / f'{p["slug"]}.html',
                render.render_player(p, matches, profile_md, roster))
-    sids = {p["steamid"] for p in roster}
+    sids = roster_sid_names(roster)
     for i, m in enumerate(matches, 1):
         review = m.review_path.read_text(encoding="utf-8") if m.review_path else None
         _write(out / "matches" / f"{m.match_id}.html",

@@ -7,7 +7,7 @@ from pathlib import Path
 import markdown as md_lib
 
 from . import charts
-from .data import Match, player_rows, player_totals, team_record
+from .data import Match, player_rows, player_totals, roster_sid_names, team_record
 from .privacy import (all_opponent_names, all_stand_in_names, display_name, opponent_map,
                       scrub_text, stand_in_map)
 
@@ -40,7 +40,7 @@ def clean_profile(md: str) -> str:
 
 
 def _cross_match_scrub(md: str, matches: list[Match], roster: list[dict]) -> str:
-    sids = {p["steamid"] for p in roster}
+    sids = roster_sid_names(roster)
     reps = {n: "a stand-in" for n in all_stand_in_names(matches, sids)}
     reps.update({n: "an opponent" for n in all_opponent_names(matches)})
     return scrub_text(clean_profile(md), reps)
@@ -96,7 +96,7 @@ def _top_adr(m: Match, roster_sids: set[str]) -> str:
 
 
 def render_home(matches: list[Match], roster: list[dict], team_md: str) -> str:
-    sids = {p["steamid"] for p in roster}
+    sids = roster_sid_names(roster)
     maps = _available_maps()
     rec = team_record(matches)
     map_rows = [[escape(map_label(k)), v[0], v[1]] for k, v in sorted(rec["by_map"].items())]
@@ -130,7 +130,7 @@ def render_home(matches: list[Match], roster: list[dict], team_md: str) -> str:
 def render_player(player: dict, matches: list[Match], profile_md: str,
                   roster: list[dict] | None = None) -> str:
     roster = roster or [player]
-    t = player_totals(matches, player["steamid"])
+    t = player_totals(matches, player.get("steamids", player["steamid"]))
     kd = round(t["kills"] / t["deaths"], 2) if t["deaths"] else None
     totals = _table(
         ["Matches", "Rounds", "K / D / A", "K/D", "ADR", "KAST", "HS", "Opening duels W-L",
@@ -140,7 +140,7 @@ def render_player(player: dict, matches: list[Match], profile_md: str,
           f'{t["opening_wins"]}-{t["opening_losses"]}', t["trade_kills"], t["traded_deaths"]]])
     adr_pts, kast_pts, log_rows = [], [], []
     for i, m in enumerate(matches, 1):
-        d = player_rows(m, player["steamid"])
+        d = player_rows(m, player.get("steamids", player["steamid"]))
         if d is None:
             continue
         short = map_label(m.map)
@@ -192,7 +192,7 @@ def render_match(match: Match, roster: list[dict], review_md: str | None,
                  number: int | None = None, other_opponents: set[str] | None = None,
                  other_stand_ins: set[str] | None = None) -> str:
     s = match.summary
-    sids = {p["steamid"] for p in roster}
+    sids = roster_sid_names(roster)
     opp = opponent_map(match)
     names = dict(opp)
     for p in s["scoreboard"]["my_team"]:

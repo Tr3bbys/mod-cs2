@@ -178,7 +178,8 @@ def analyse(demo_path, display_name, args, W):
     roster_file = Path(__file__).resolve().parent.parent / "team.json"
     if roster_file.exists():
         try:
-            roster_sids = {to_sid(m["steamid"]) for m in json.loads(roster_file.read_text(encoding="utf-8"))["players"]}
+            roster_sids = {to_sid(s) for m in json.loads(roster_file.read_text(encoding="utf-8"))["players"]
+                           for s in [m["steamid"], *m.get("alt_steamids", [])]}
         except Exception as e:
             log_warn(W, f"couldn't read team.json: {e}")
     print(f"Target player: {target_name} ({target})")

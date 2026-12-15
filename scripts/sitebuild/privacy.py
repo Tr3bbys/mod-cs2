@@ -42,7 +42,8 @@ def stand_in_map(match: Match, roster_sids: set[str]) -> dict[str, str]:
 
 def display_name(match: Match, player: dict, roster_sids: set[str]) -> str:
     if player["steamid"] in roster_sids:
-        return player["name"]
+        # A dict maps each account (alts included) to the roster name.
+        return roster_sids[player["steamid"]] if isinstance(roster_sids, dict) else player["name"]
     labels = opponent_map(match)
     if player["name"] in labels and any(p["steamid"] == player["steamid"]
                                         for p in match.summary["scoreboard"]["opponents"]):
