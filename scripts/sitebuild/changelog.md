@@ -6,6 +6,11 @@ an estimate and explains how it's worked out.
 
 ## 16 Dec 2026 (late, part 4): player badges
 
+- **Badges on match pages too.** Each of us has his badge next to his name in
+  the match scoreboard and the report card table, and the name links to his
+  player page. Stand-ins and opponents show their name only.
+- **Updated badges** for all five players.
+
 - **Every player has his own badge.** It heads his player page, glowing in
   his colour (Sy yellow, dP^ purple, rosso green, SandZ orange, TREB blue),
   and sits next to his name in the home page player list.
