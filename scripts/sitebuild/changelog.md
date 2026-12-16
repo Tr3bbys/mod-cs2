@@ -10,7 +10,9 @@ nothing is estimated.
 - Your game is graded in seven areas: **Firepower, Opening duels, Trading,
   Utility, Staying alive, Discipline** and **Aim** (headshot % only for now).
 - Each stat is ranked against **everyone in the same server** and scored 1 to
-  10, the same way as the server placing. 7 or more is Strong, 4 or less is
+  10, the same way as the server placing (Discipline is compared with our
+  side only, because the demos give that detail for us but not for opponents).
+  7 or more is Strong, 4 or less is
   Work on.
 - Each card shows your actual numbers next to the server average, plus your
   best and weakest areas.
