@@ -212,11 +212,6 @@ def _bar(score: float) -> str:
             f'style="width:{score * 10:.0f}%"></span></span>')
 
 
-def _area_cell(area: str) -> str:
-    meaning = reportcard.AREA_INFO[area][0]
-    return f'<b>{escape(area)}</b><br><span class="small">{escape(meaning)}</span>'
-
-
 def _best_worst_line(card: dict) -> str:
     best, worst = reportcard.strengths_and_work_ons(card)
     if not best:
@@ -225,16 +220,25 @@ def _best_worst_line(card: dict) -> str:
             f'<b>Weakest areas:</b> {escape(" and ".join(worst))}.</p>')
 
 
+def _area_box(area: str, score: float, body: str, label: str) -> str:
+    """One report card area as a single box: name, meaning, score, then detail."""
+    meaning = reportcard.AREA_INFO[area][0]
+    return (f'<div class="areabox {_cls(score)}"><div class="areahead"><b>{escape(area)}</b>'
+            f'{_grade(score)}</div>{_bar(score)}'
+            f'<p class="small">{escape(meaning)}</p>'
+            f'<p class="tip"><b>{escape(label)}</b> {body}</p></div>')
+
+
 def _match_card_table(card: dict) -> str:
-    rows = []
+    boxes = []
     for area in reportcard.AREA_NAMES:
         if area not in card:
             continue
         v = card[area]
         detail = "<br>".join(f"{escape(lab)}: <b>{escape(val)}</b> (game average {escape(avg)})"
                              for lab, val, avg in v["metrics"])
-        rows.append([_area_cell(area), _bar(v["score"]) + _grade(v["score"]), detail])
-    return _table(["Area", "Score", "His numbers"], rows, "card")
+        boxes.append(_area_box(area, v["score"], detail, "His numbers:"))
+    return '<div class="areagrid">' + "".join(boxes) + "</div>"
 
 
 def _career_card_html(matches: list[Match], ids) -> str:
@@ -242,12 +246,11 @@ def _career_card_html(matches: list[Match], ids) -> str:
     if not card:
         return ""
     games = max(v["games"] for v in card.values())
-    rows = [[_area_cell(a), _bar(card[a]["score"]) + _grade(card[a]["score"]),
-             escape(reportcard.AREA_INFO[a][1])]
-            for a in reportcard.AREA_NAMES if a in card]
+    boxes = [_area_box(a, card[a]["score"], escape(reportcard.AREA_INFO[a][1]), "How to improve:")
+             for a in reportcard.AREA_NAMES if a in card]
     html_ = (f"<section><h2>Report card</h2><p>Across all {games} of his games.</p>"
              + _best_worst_line(card)
-             + _table(["Area", "Score", "How to improve"], rows, "card"))
+             + '<div class="areagrid">' + "".join(boxes) + "</div>")
     own = [m for m in matches if reportcard.match_card(m, ids)]
     if own:
         last = own[-1]
@@ -330,12 +333,84 @@ def _aim_html(matches: list[Match], ids) -> str:
          f'{a["moving_shots"]} of {a["shots_with_speed"]} shots'],
     ]
     games = a["games"]
-    return ("<h3>Aim</h3>" + f"<p>From the {games} game{'s' if games != 1 else ''} that record it.</p>"
+    return ("<h3>Aim</h3>" + (f"<p>From the {games} games that record it.</p>" if games != 1 else "<p>From the one game that records it.</p>")
             + _table(["Measure", "Rate", "Count"], rows)
             + '<p class="legend">Gun shots only (no knife, zeus or grenades). A first shot is the '
               "first after a second or more without firing, and it counts if it hit. A shot is on "
               "the move if he was going faster than about a third of running speed, when shots "
               "start to spread.</p>")
+
+
+def _premier_html(matches: list[Match], ids, name: str) -> str:
+    """Actual Premier against the rating his play points to, with the working in words."""
+    model = insights.premier_model(matches)
+    e = insights.premier_estimate(matches, ids, model)
+    prem, pm = insights.latest_premier(matches, ids)
+    if not e:
+        return ""
+    n = escape(name)
+    lines = [f"<p><b>How {n} plays:</b> like a typical <b>{e['estimate']:,}</b> player "
+             f"(likely range {e['low']:,} to {e['high']:,}).</p>"]
+    if prem:
+        if prem > e["high"]:
+            verdict = (f"His actual rating ({prem:,}) is above that range. In the games we have, he "
+                       f"hasn't been playing at the level of his rating. That doesn't mean the rating "
+                       f"is wrong: it moves with match results and includes games we don't have. "
+                       f"But on this evidence he's playing like a {e['estimate']:,} player.")
+        elif prem < e["low"]:
+            verdict = (f"His actual rating ({prem:,}) is below that range. He's playing better than "
+                       f"his rating, so if he keeps this up his rating should climb.")
+        else:
+            verdict = f"His actual rating ({prem:,}) is inside that range, so it matches how he plays."
+        lines.append(f"<p><b>Actual Premier:</b> {prem:,} (after {escape(_game_label(pm))}). {verdict}</p>")
+    lines.append(
+        "<p><b>How we work it out:</b></p><ol>"
+        f"<li>We use the {e['games']} games that recorded everyone's Premier rating. In his games the "
+        f"lobby averaged {e['lobby']:,}.</li>"
+        f"<li>Across all {model['games']} rated games ({model['n']} player-games), we measured how "
+        f"performance changes with rating. Each 1,000 Premier above the lobby average goes with about "
+        f"{model['rating']['slope'] * 1000:+.3f} Rating 1.0 and {model['adr']['slope'] * 1000:+.1f} ADR.</li>"
+        f"<li>In each of his games we compare his Rating 1.0 and ADR with what an average player in "
+        f"that lobby gets, and turn the difference into Premier points. His Rating 1.0 points to "
+        f"{e['by_rating']:,} and his ADR to {e['by_adr']:,}. The estimate is the middle of the two, "
+        f"averaged over all his games.</li>"
+        "<li>The range is how sure we can be: single games vary a lot, so the range is narrower for "
+        "players with more games.</li></ol>")
+    lines.append(
+        "<p><b>Why it can differ from his actual rating:</b> Premier goes up and down with match "
+        "results and the team's average rating, not with how well each player plays. Everyone in a "
+        "game plays a lobby near the team average, so a high-rated player in a lower-rated team plays "
+        "easier lobbies, and the other way round. His rating also includes games that aren't in "
+        "this set.</p>")
+    lines.append(
+        f"<p><b>Rough FACEIT level:</b> {e['faceit']}"
+        + (f" (range {e['faceit_low']} to {e['faceit_high']})" if e["faceit_low"] != e["faceit_high"] else "")
+        + f". This comes from how he plays, not from his real level. There's no official link between "
+        f"Premier and FACEIT, so we use {insights.FACEIT_GUIDE_SOURCE} as a rough guide only.</p>")
+    return "<section><h2>Premier rating: actual and how he plays</h2>" + "".join(lines) + "</section>"
+
+
+def _premier_table_html(matches: list[Match], roster: list[dict]) -> str:
+    model = insights.premier_model(matches)
+    rows = []
+    for p in roster:
+        ids = p.get("steamids", [p["steamid"]])
+        e = insights.premier_estimate(matches, ids, model)
+        prem, _ = insights.latest_premier(matches, ids)
+        if not e:
+            continue
+        rows.append([f'<a href="players/{p["slug"]}.html">{escape(p["name"])}</a>',
+                     f"{prem:,}" if prem else "–", f"{e['estimate']:,}", f"{e['low']:,} to {e['high']:,}",
+                     e["faceit"] if e["faceit_low"] == e["faceit_high"] else f"{e['faceit_low']} to {e['faceit_high']}"])
+    if not rows:
+        return ""
+    return ("<section><h2>Premier: actual and how we play</h2>"
+            "<p>\"Plays like\" is the Premier rating that usually goes with how each player performs "
+            "against the lobbies we actually play, measured over every game that recorded the ratings. "
+            "Open a player for the full working.</p>"
+            + _table(["Player", "Actual Premier", "Plays like", "Likely range", "Rough FACEIT level"], rows)
+            + f'<p class="legend">FACEIT levels are a rough guide from {escape(insights.FACEIT_GUIDE_SOURCE)}. '
+              "There's no official conversion.</p></section>")
 
 
 def _pct(rec) -> str:
@@ -396,6 +471,7 @@ def render_home(matches: list[Match], roster: list[dict], team_md: str,
         + "</section><section><h2>Team stats</h2><p>Every match, counted from the demos.</p>"
         + _table(["Measure", "Rounds won"], _team_stats_rows(matches, notes))
         + "<h2>By caller</h2>" + _caller_table(matches, notes)
+        + "</section>" + _premier_table_html(matches, roster) + "<section>"
         + '</section><section id="rating">'
         + _home_explainer(matches, roster)
         + '</section><section class="prose">'
@@ -425,10 +501,6 @@ def render_player(player: dict, matches: list[Match], profile_md: str,
           _fmt(round(career, 2) if career is not None else None),
           _fmt(avg_place, "/10"), _fmt(t["hs_pct"], "%"),
           f'{t["opening_wins"]}-{t["opening_losses"]}', t["trade_kills"], t["traded_deaths"]]])
-    prem, pm = insights.latest_premier(matches, ids)
-    if prem:
-        totals += (f'<p>Premier rating: <b>{prem:,}</b> (after {escape(_game_label(pm))}, '
-                   "the latest game that recorded it).</p>")
     totals += f'<p class="legend">{escape(RATING_NOTE)}</p>'
     own = [m for m in matches if player_rows(m, ids)]
     if own:
@@ -478,7 +550,8 @@ def render_player(player: dict, matches: list[Match], profile_md: str,
         f'<h1>{escape(player["name"])}</h1>'
         + _career_card_html(matches, ids)
         + f'<section><h2>Totals (all {t["matches"]} games)</h2>{totals}</section>'
-        '<section class="charts"><div><h2>ADR by match</h2>'
+        + _premier_html(matches, ids, player["name"])
+        + '<section class="charts"><div><h2>ADR by match</h2>'
         + charts.trend_chart(adr_pts, f'{player["name"]} ADR', color=charts.T_GOLD)
         + "</div><div><h2>KAST % by match</h2>"
         + charts.trend_chart(kast_pts, f'{player["name"]} KAST %', y_max=100)

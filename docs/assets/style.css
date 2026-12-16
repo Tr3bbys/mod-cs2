@@ -93,3 +93,53 @@ table.card td { vertical-align: top; }
 .small { font-size: .85em; opacity: .85; }
 table.cardgrid td, table.cardgrid th { text-align: center; }
 table.cardgrid td:first-child { text-align: left; }
+
+/* ---- Report card boxes: one box per area, text wraps, no sideways scroll ---- */
+.areagrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: .85rem; margin: .75rem 0 1rem; }
+.areabox { background: var(--glass); border: 1px solid var(--edge); border-top: 3px solid var(--accent);
+  border-radius: 12px; padding: .8rem .95rem; transition: transform .15s ease, box-shadow .15s ease; }
+.areabox.strong { border-top-color: #5FBF77; }
+.areabox.weak { border-top-color: #E0705F; }
+.areabox:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+.areahead { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; flex-wrap: wrap; font-size: 1.02rem; }
+.areabox .bar { width: 100%; margin: .45rem 0 .35rem; }
+.areabox p { margin: .3rem 0 0; }
+.areabox .tip { font-size: .82rem; line-height: 1.45; color: var(--muted); }
+.areabox .tip b { color: var(--text); }
+
+/* ---- Theme: dark esports look with glass panels and team-colour glow ---- */
+:root { --glass: rgba(28, 33, 41, .72); --edge: rgba(255, 255, 255, .07); }
+body {
+  font-family: "Inter", "Segoe UI Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background:
+    radial-gradient(1100px 600px at 0% -10%, rgba(201, 146, 42, .16), transparent 60%),
+    radial-gradient(900px 600px at 100% 0%, rgba(91, 143, 214, .18), transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
+}
+header {
+  position: sticky; top: 0; z-index: 10; background: rgba(20, 23, 28, .75);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--edge); box-shadow: 0 2px 0 0 var(--t), 0 6px 20px rgba(0,0,0,.3);
+}
+.brand { background: linear-gradient(90deg, var(--t), #F0C26A 50%, var(--ct)); -webkit-background-clip: text;
+  background-clip: text; color: transparent; letter-spacing: .14em; }
+nav a { position: relative; }
+nav a::after { content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 2px; background: var(--accent);
+  transform: scaleX(0); transition: transform .15s ease; }
+nav a:hover::after, nav a:focus::after { transform: scaleX(1); }
+h1 { font-weight: 800; letter-spacing: -.01em; background: linear-gradient(90deg, var(--text), #C9D6E8);
+  -webkit-background-clip: text; background-clip: text; color: transparent; }
+h2 { border-left: 0; padding-left: 0; display: flex; align-items: center; gap: .55rem; letter-spacing: .02em; }
+h2::before { content: ""; width: 6px; height: 1.1em; border-radius: 3px; background: linear-gradient(180deg, var(--t), var(--ct)); }
+.tile, .players a, details, .chart, .tablewrap { background: var(--glass); border: 1px solid var(--edge); border-radius: 12px; }
+.tablewrap { padding: .15rem .25rem; }
+th { background: transparent; text-transform: uppercase; font-size: .75rem; letter-spacing: .06em; }
+tbody tr:hover td { background: rgba(127, 178, 240, .06); }
+.tile { transition: transform .15s ease, box-shadow .15s ease; }
+.tile:hover, .players a:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+.players a { transition: transform .15s ease, border-color .15s ease; }
+.players a:hover { border-color: var(--accent); }
+.tile .big { background: linear-gradient(90deg, var(--t), #F0C26A); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.mapimg, .thumb { box-shadow: 0 6px 18px rgba(0,0,0,.4); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
