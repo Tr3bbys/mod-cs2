@@ -143,3 +143,42 @@ tbody tr:hover td { background: rgba(127, 178, 240, .06); }
 .tile .big { background: linear-gradient(90deg, var(--t), #F0C26A); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .mapimg, .thumb { box-shadow: 0 6px 18px rgba(0,0,0,.4); }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* ---- Theme v2: bolder esports look ---- */
+:root { --bg: #090B10; --surface: #121620; --glass: rgba(18, 22, 32, .78); --edge: rgba(255, 255, 255, .08);
+  --t: #F2A93B; --ct: #4C9BFF; --accent: #6FC3FF; }
+body {
+  background:
+    radial-gradient(900px 520px at -5% -10%, rgba(242, 169, 59, .28), transparent 60%),
+    radial-gradient(900px 560px at 105% -5%, rgba(76, 155, 255, .30), transparent 60%),
+    linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px) 0 0 / 100% 32px,
+    linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px) 0 0 / 32px 100%,
+    var(--bg);
+  background-attachment: fixed;
+}
+header { background: rgba(9, 11, 16, .82); box-shadow: 0 1px 0 rgba(255,255,255,.06), 0 10px 30px rgba(0,0,0,.45); }
+header::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px;
+  background: linear-gradient(90deg, var(--t), #FFD37A 35%, var(--ct) 70%, var(--accent)); }
+.brand { font-size: 1.6rem; font-weight: 900; letter-spacing: .22em; }
+nav a { text-transform: uppercase; font-size: .82rem; font-weight: 700; letter-spacing: .08em; color: #C9D2DE; }
+h1 { font-size: 2.3rem; font-weight: 900; text-transform: uppercase; letter-spacing: .03em;
+  background: linear-gradient(90deg, #FFFFFF, var(--t) 55%, var(--ct)); -webkit-background-clip: text; background-clip: text; color: transparent;
+  margin: 1rem 0 1.25rem; }
+h2 { text-transform: uppercase; font-size: .95rem; font-weight: 800; letter-spacing: .14em; color: var(--t); }
+h2::before { width: 22px; height: 4px; border-radius: 2px; }
+main > section, main > .prose > section { background: var(--glass); border: 1px solid var(--edge); border-radius: 16px;
+  padding: .25rem 1.1rem 1rem; box-shadow: 0 10px 30px rgba(0,0,0,.35);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+main > section .tablewrap, main > section details, main > section .chart { background: rgba(255,255,255,.025); }
+.tile { border-left: 4px solid var(--t); padding: 1rem 1.3rem; min-width: 150px; }
+.tile .big { font-size: 2.4rem; font-weight: 900; }
+tbody tr:nth-child(even) td { background: rgba(255,255,255,.02); }
+.areabox { background: linear-gradient(160deg, rgba(255,255,255,.05), rgba(255,255,255,.01)); }
+.grade.strong, .bar .fill.strong { color: #4FE08A; }
+.bar .fill.strong { background: linear-gradient(90deg, #2EBD6B, #4FE08A); }
+.bar .fill.avg { background: linear-gradient(90deg, #3B82F6, var(--accent)); }
+.bar .fill.weak { background: linear-gradient(90deg, #D9433F, #FF7A66); }
+.bar { height: .55rem; background: rgba(255,255,255,.08); }
+@media (max-width: 600px) { h1 { font-size: 1.6rem; } main > section { padding: .1rem .75rem .75rem; } }
+th { white-space: normal; vertical-align: bottom; }
+main > section:empty { display: none; }

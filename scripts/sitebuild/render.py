@@ -1,5 +1,6 @@
 """Turn matches, roster and markdown into full HTML pages. All text passes through escape or scrub."""
 
+import hashlib
 import re
 from html import escape
 from pathlib import Path
@@ -50,6 +51,10 @@ def _available_maps() -> set[str]:
     return {p.stem for p in MAPS_DIR.glob("*.png")} if MAPS_DIR.exists() else set()
 
 
+# Changes whenever the stylesheet changes, so browsers fetch the new one instead of a cached copy.
+CSS_VERSION = hashlib.md5((Path(__file__).parent / "style.css").read_bytes()).hexdigest()[:8]
+
+
 def _shell(title: str, body: str, roster: list[dict], base: str) -> str:
     links = [f'<a href="{base}index.html">Home</a>', f'<a href="{base}whatsnew.html">What\'s new</a>']
     links += [f'<a href="{base}players/{p["slug"]}.html">{escape(p["name"])}</a>' for p in roster]
@@ -58,7 +63,7 @@ def _shell(title: str, body: str, roster: list[dict], base: str) -> str:
         "<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"utf-8\">"
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
         f"<title>{escape(title)} | MOD</title>"
-        f'<link rel="stylesheet" href="{base}assets/style.css"></head><body>'
+        f'<link rel="stylesheet" href="{base}assets/style.css?v={CSS_VERSION}"></head><body>'
         f'<header><a class="brand" href="{base}index.html">MOD</a>'
         f'<nav>{"".join(links)}</nav></header>'
         f"<main>{body}</main>"

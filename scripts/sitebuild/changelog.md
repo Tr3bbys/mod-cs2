@@ -4,6 +4,25 @@ Every change to the site, newest first. All stats are counted from our demos.
 The one estimate on the site, the Premier "plays like" figure, is labelled as
 an estimate and explains how it's worked out.
 
+## 16 Dec 2026 (late, part 2): coach's notes from a caller's view
+
+- **Every player's notes now read like a coach's verdict.** Each one starts
+  with his role and a "Caller's view": how a pro in-game leader would use him,
+  what he does that wins rounds and what costs us. It still uses only numbers
+  from our demos.
+- **New number: what it costs when each player dies early.** On full buys,
+  when this player dies in the first 30 seconds, how often do we still win?
+  TREB 30%, rosso 36%, Sy 37%, SandZ 43%, dP^ 48%. When they survive the
+  first 30 seconds, we win 59 to 64%. Losing the anchor or the caller early
+  hurts most. dP^'s aggression costs least, so it's buying us information.
+- **Team page has a role sheet, map pool advice and practice priorities**, in
+  the order a coach would work on them.
+- **Nuke call:** test dP^ as the one player Outside, with Sy kept back for the
+  retake.
+- **The new look should now show.** Some browsers were still using the old
+  style. That's fixed, and the theme is bolder: each section is its own
+  panel, with a gradient header and team colours.
+
 ## 16 Dec 2026 (late): old games filled in, Premier "plays like", new look
 
 - **Old games filled in.** We re-downloaded 13 of the older demos and read
