@@ -6,6 +6,14 @@ an estimate and explains how it's worked out.
 
 ## 16 Dec 2026 (late, part 6): every player on the match pages
 
+- **From the next game, the match review covers all five of us.** Each
+  review will have a match overview, a caller's view of the game, a section
+  for every player, the team's top areas to improve and a practice plan.
+- **Caller's view lines from the next game.** Each player's breakdown box gets
+  one or two lines on how a pro in-game leader would see your game: what won
+  or lost rounds and the one thing to change next time. There's also a line
+  for the team as a whole.
+
 - **Player breakdowns for all five.** Every match page now has a box for
   each of us: kills and deaths, ADR, KAST, rating and server placing, your
   overall score for that game, then opening duels, multi-kills, clutches,
