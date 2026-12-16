@@ -264,3 +264,6 @@ table.overalltable td .bar { width: 10rem; }
 .callers { margin: .55rem 0 0; padding: .5rem .65rem; font-size: .86rem; line-height: 1.45; border-radius: 8px;
   background: rgba(47, 216, 240, .07); border-left: 3px solid var(--cyan); }
 .callers.teamview { font-size: .95rem; margin: 0 0 .75rem; }
+.ainote { font-size: .82rem; color: var(--muted); padding: .45rem .7rem; margin: .5rem 0 .9rem; border-radius: 8px;
+  border: 1px dashed rgba(201, 209, 217, .25); background: rgba(255, 255, 255, .02); }
+.ainote b { color: var(--steel); }

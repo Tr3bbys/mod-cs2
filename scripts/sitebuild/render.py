@@ -78,6 +78,15 @@ def _slugs_by_sid(roster: list[dict]) -> dict[str, str]:
     return {sid: p["slug"] for p in roster for sid in p.get("steamids", [p["steamid"]])}
 
 
+AI_NOTE = ("The coach's notes, match reviews and caller's views on this site are written by AI "
+           "from our demo data. AI can get things wrong, so treat them as a guide and check "
+           "anything that doesn't look right. The numbers themselves are counted straight from the demos.")
+
+
+def _ai_note() -> str:
+    return f'<p class="ainote"><b>Written by AI:</b> {escape(AI_NOTE)}</p>'
+
+
 def _shell(title: str, body: str, roster: list[dict], base: str) -> str:
     links = [f'<a href="{base}index.html">Home</a>', f'<a href="{base}whatsnew.html">What\'s new</a>']
     links += [f'<a href="{base}players/{p["slug"]}.html">{escape(p["name"])}</a>' for p in roster]
@@ -91,7 +100,8 @@ def _shell(title: str, body: str, roster: list[dict], base: str) -> str:
         f'<header><a class="brand" href="{base}index.html"><img src="{base}assets/logo-small.png" alt="" class="logo">MOD</a>'
         f'<nav>{"".join(links)}</nav></header>'
         f"<main>{body}</main>"
-        "<footer>Numbers come from the match demos. Opponents are shown as Opponent 1 to 5.</footer>"
+        "<footer>Numbers come from the match demos. Opponents are shown as Opponent 1 to 5.<br>"
+        "Coach's notes, reviews and caller's views are written by AI and can get things wrong.</footer>"
         "</body></html>\n"
     )
 
@@ -641,7 +651,7 @@ def render_player(player: dict, matches: list[Match], profile_md: str,
         "Hover or tap a point for the map and the figure.</p></section>"
         + "<section><h2>When it matters</h2>" + matters + "</section>"
         + _more_numbers_html(matches, ids) + pos_html
-        + '<section class="prose"><h2>Coach\'s notes</h2>'
+        + '<section class="prose"><h2>Coach\'s notes</h2>' + _ai_note()
         + render_markdown(_cross_match_scrub(public_sections(profile_md), matches, roster))
         + "</section><section><h2>Matches</h2>"
         + _table(["Match", "Score", "K-D", "ADR", "KAST", "Rating 1.0", "Placing", "Overall"], log_rows)
@@ -751,7 +761,8 @@ def _player_breakdowns_html(match: Match, roster: list[dict], views: dict | None
     team = (f'<p class="callers teamview"><b>Caller\'s view:</b> {escape(views["team"])}</p>'
             if views.get("team") else "")
     return ("<section><h2>Player breakdowns</h2><p>Each player's game, straight from the demo. "
-            "The grade is his overall report card score for this game.</p>" + team
+            "The grade is his overall report card score for this game.</p>"
+            + (_ai_note() if views else "") + team
             + '<div class="areagrid pgrid">' + "".join(boxes) + "</div></section>")
 
 
@@ -815,9 +826,9 @@ def render_match(match: Match, roster: list[dict], review_md: str | None,
         + _player_breakdowns_html(match, roster, (notes.get(match.match_id) or {}).get("callers_view"))
         + _match_cards_html(match, roster)
         + f"<section><h2>Round by round</h2>{details}</section>"
-        + (f'<section class="prose review">{review}</section>' if review and team_review else
+        + (f'<section class="prose review">{_ai_note()}{review}</section>' if review and team_review else
            f'<section class="prose review"><details><summary>TREB\'s full review of this game</summary>'
-           f'{review}</details></section>' if review else "")
+           f'{_ai_note()}{review}</details></section>' if review else "")
     )
     return _shell(title, body, roster, "../")
 
