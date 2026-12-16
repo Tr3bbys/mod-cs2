@@ -204,6 +204,13 @@ def career_card(matches: list[Match], steamids) -> dict:
             for a in AREA_NAMES if (v := acc.get(a))}
 
 
+def overall(card: dict) -> float | None:
+    """The overall score: a plain average of the areas on the card, every area counted equally."""
+    if not card:
+        return None
+    return sum(v["score"] for v in card.values()) / len(card)
+
+
 def verdict(score: float) -> str:
     if score >= STRONG:
         return "Strong"

@@ -215,6 +215,21 @@ def _home_explainer(matches: list[Match], roster: list[dict]) -> str:
     return rating_explainer(ex, open_=True)
 
 
+OVERALL_NOTE = ("The overall score is the average of the area scores on the card, with every area "
+                "counted equally. It isn't a skill rating: it shows how his all-round game compares "
+                "with the players in the servers we play. Unlike the server placing, which only "
+                "looks at kills and survival, it also counts utility, trading and discipline.")
+
+
+def _overall_html(card: dict, label: str) -> str:
+    score = reportcard.overall(card)
+    if score is None:
+        return ""
+    return (f'<div class="overall {_cls(score)}"><div class="overallnum">{score:.1f}'
+            f'<span>/10</span></div><div><div class="overalllabel">{escape(label)}</div>'
+            f'{_grade(score)}{_bar(score)}<p class="small">{escape(OVERALL_NOTE)}</p></div></div>')
+
+
 CARD_NOTE = ("How the scores work: each stat is ranked against everyone in the same game (both "
              "teams) and scored from 1 to 10, the same way as the server placing, so 10 means best "
              "in that game. An area's score is the average of its stats, and the overall card "
@@ -278,6 +293,7 @@ def _career_card_html(matches: list[Match], ids) -> str:
     boxes = [_area_box(a, card[a]["score"], escape(reportcard.AREA_INFO[a][1]), "How to improve:")
              for a in reportcard.AREA_NAMES if a in card]
     html_ = (f"<section><h2>Report card</h2><p>Across all {games} of his games.</p>"
+             + _overall_html(card, "Overall score")
              + _best_worst_line(card)
              + '<div class="areagrid">' + "".join(boxes) + "</div>")
     own = [m for m in matches if reportcard.match_card(m, ids)]
@@ -285,6 +301,7 @@ def _career_card_html(matches: list[Match], ids) -> str:
         last = own[-1]
         lc = reportcard.match_card(last, ids)
         html_ += (f"<details><summary>His latest game: {escape(_game_label(last))}</summary>"
+                  + f'<p class="cardline"><b>Overall:</b> {_grade(reportcard.overall(lc))}</p>'
                   + _best_worst_line(lc) + _match_card_table(lc) + "</details>")
     return html_ + f'<p class="legend">{escape(CARD_NOTE)}</p></section>'
 
@@ -295,14 +312,16 @@ def _match_cards_html(match: Match, roster: list[dict]) -> str:
     if not cards:
         return ""
     areas = [a for a in reportcard.AREA_NAMES if any(a in c for _p, c in cards)]
-    grid = [[_name_cell(p["name"], p["slug"], "../")] + [
+    grid = [[_name_cell(p["name"], p["slug"], "../"),
+             f'<b class="grade {_cls(reportcard.overall(c))}">{reportcard.overall(c):.1f}</b>'] + [
         (f'<span class="grade {_cls(c[a]["score"])}">{c[a]["score"]:.1f}</span>' if a in c else "n/a")
         for a in areas] for p, c in cards]
     parts = [f"<details><summary>{escape(p['name'])}: the detail</summary>"
+             + f'<p class="cardline"><b>Overall:</b> {_grade(reportcard.overall(c))}</p>'
              + _best_worst_line(c) + _match_card_table(c) + "</details>" for p, c in cards]
     return ("<section><h2>Report cards</h2><p>Scores out of 10 against everyone in this game. "
             "Open a player for his numbers.</p>"
-            + _table(["Player"] + [_SHORT.get(a, a) for a in areas], grid, "cardgrid")
+            + _table(["Player", "Overall"] + [_SHORT.get(a, a) for a in areas], grid, "cardgrid")
             + "".join(parts) + f'<p class="legend">{escape(CARD_NOTE)}</p></section>')
 
 
@@ -419,6 +438,29 @@ def _premier_html(matches: list[Match], ids, name: str) -> str:
     return "<section><h2>Premier rating: actual and how he plays</h2>" + "".join(lines) + "</section>"
 
 
+def _overall_table_html(matches: list[Match], roster: list[dict]) -> str:
+    """Home page: every player's overall report card score next to his server placing."""
+    rows = []
+    for p in roster:
+        ids = p.get("steamids", [p["steamid"]])
+        card = reportcard.career_card(matches, ids)
+        score = reportcard.overall(card)
+        if score is None:
+            continue
+        pls = [pl["score"] for m in matches for sid, pl in insights.server_placings(m).items() if sid in ids]
+        place = f"{sum(pls) / len(pls):.1f}/10" if pls else "n/a"
+        rows.append((score, [_name_cell(p["name"], p["slug"], ""), _bar(score) + _grade(score), place]))
+    if not rows:
+        return ""
+    rows.sort(key=lambda r: -r[0])
+    return ("<section><h2>Report card: overall</h2><p>Each player's overall report card score across "
+            "all his games, next to his average server placing. The placing only looks at kills and "
+            "survival. The overall score also counts utility, trading and discipline, so support "
+            "players can score higher on it.</p>"
+            + _table(["Player", "Overall score", "Server placing (avg)"], [r for _s, r in rows], "overalltable")
+            + f'<p class="legend">{escape(OVERALL_NOTE)}</p></section>')
+
+
 def _premier_table_html(matches: list[Match], roster: list[dict]) -> str:
     model = insights.premier_model(matches)
     rows = []
@@ -428,7 +470,7 @@ def _premier_table_html(matches: list[Match], roster: list[dict]) -> str:
         prem, _ = insights.latest_premier(matches, ids)
         if not e:
             continue
-        rows.append([f'<a href="players/{p["slug"]}.html">{escape(p["name"])}</a>',
+        rows.append([_name_cell(p["name"], p["slug"], ""),
                      f"{prem:,}" if prem else "n/a", f"{e['estimate']:,}", f"{e['low']:,} to {e['high']:,}",
                      e["faceit"] if e["faceit_low"] == e["faceit_high"] else f"{e['faceit_low']} to {e['faceit_high']}"])
     if not rows:
@@ -502,7 +544,7 @@ def render_home(matches: list[Match], roster: list[dict], team_md: str,
         + "</section><section><h2>Team stats</h2><p>Every match, counted from the demos.</p>"
         + _table(["Measure", "Rounds won"], _team_stats_rows(matches, notes))
         + "<h2>By caller</h2>" + _caller_table(matches, notes)
-        + "</section>" + _premier_table_html(matches, roster) + "<section>"
+        + "</section>" + _overall_table_html(matches, roster) + _premier_table_html(matches, roster) + "<section>"
         + '</section><section id="rating">'
         + _home_explainer(matches, roster)
         + '</section><section class="prose">'
