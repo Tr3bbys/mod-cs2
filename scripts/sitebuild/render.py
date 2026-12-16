@@ -51,7 +51,8 @@ def _available_maps() -> set[str]:
 
 
 def _shell(title: str, body: str, roster: list[dict], base: str) -> str:
-    links = [f'<a href="{base}index.html">Home</a>', f'<a href="{base}plan.html">Team plan</a>']
+    links = [f'<a href="{base}index.html">Home</a>', f'<a href="{base}plan.html">Team plan</a>',
+             f'<a href="{base}whatsnew.html">What\'s new</a>']
     links += [f'<a href="{base}players/{p["slug"]}.html">{escape(p["name"])}</a>' for p in roster]
     links.append(f'<a href="{base}index.html#matches">Matches</a>')
     return (
@@ -425,6 +426,12 @@ def render_match(match: Match, roster: list[dict], review_md: str | None,
 # Sections of the plan kept off the public page: questions meant for one
 # player at a time, and the internal change log.
 _PLAN_PRIVATE_SECTIONS = ("Open questions", "Change log")
+
+
+def render_changelog(changelog_md: str, matches: list[Match], roster: list[dict]) -> str:
+    """Patch notes for the team: what changed on the site and why."""
+    body = '<section class="prose">' + render_markdown(_cross_match_scrub(changelog_md, matches, roster)) + "</section>"
+    return _shell("What's new", body, roster, "")
 
 
 def render_plan(plan_md: str, matches: list[Match], roster: list[dict]) -> str:

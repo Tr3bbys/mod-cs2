@@ -1,0 +1,64 @@
+# What's new
+
+Every change to the site, newest first. All stats are counted from our demos;
+nothing is estimated.
+
+## 16 Dec 2026: ratings, team stats and positions
+
+**An overall score for every player, every game**
+
+- **Rating 1.0:** HLTV's published rating. It combines kills per round,
+  rounds survived and multi-kill rounds, each compared with an average player.
+  **1.00 is average.** It's on every scoreboard and player page.
+- **Server placing (1 to 10):** where your rating finished among all 10
+  players in the server, both teams. 10 is the best in the game, 1 the worst.
+  Your page shows your average.
+- *Why:* ADR and K/D don't tell you how you did against the whole lobby. This
+  gives one comparable number per game. The full working, with a real example,
+  is under "How the rating and placing work" on the home page.
+- *Watch out:* it doesn't count damage, utility, trades or the bomb, so
+  support players can be worth more than their rating. Read it next to ADR
+  and KAST.
+
+**"When it matters" on each player page**
+
+- **Opening impact:** how often we win the round when you win your opening
+  duel, and when you lose it.
+- **Damage in won vs lost rounds:** do you still do damage when the round is
+  going badly?
+- **Untraded early deaths:** dying in the first 30 seconds with nobody trading
+  you. These are the cheapest rounds we give away.
+- *Why:* they show who swings rounds and where we lose them for free.
+
+**Team stats on the home page and every match page**
+
+- **After the first kill / first death:** we win 71% of rounds when we get
+  the first kill, and only 34% when we lose the first player.
+- **Record by buy type:** pistols, full buys against full buys, against
+  forces and against ecos, our own forces and our ecos.
+- **Post-plant and retake records.**
+- *Why:* they show where we win and lose rounds as a team, not just who
+  topped the scoreboard.
+
+**Caller record**
+
+- Results grouped by who called. rosso called most games and SandZ called the
+  last three. A game only counts once we know who called it.
+
+**Positions**
+
+- Where each player was 20 seconds into each round, and where they died, using
+  the game's own callout names (e.g. "Rafters", "Ramp").
+- *Why:* it's the first look at who plays where, and where we keep dying.
+- Only games added from now on have this, so so far it covers the last three.
+
+**Also**
+
+- Three new games: Dust2 13-2, Nuke 6-13 and Nuke 13-7 (our first Nuke win).
+  21 games in total, record 11-10.
+- Stand-in names are now hidden, the same way opponents' are.
+
+## Before this
+
+Match reviews with a round-by-round view, player pages, the team plan, and a
+man of the match on every game (the best combined rank for ADR and KAST).
