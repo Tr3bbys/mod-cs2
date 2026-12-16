@@ -159,8 +159,11 @@ GAMEDATA_EVENTS = [
     "decoy_started", "item_purchase", "player_spawn", "player_disconnect", "rank_update",
 ]
 EVENT_PLAYER_PROPS = ["X", "Y", "Z", "pitch", "yaw", "last_place_name", "team_num", "health"]
+# No velocity fields: the parser works them out between requested ticks, which is
+# meaningless for scattered ticks. Speed comes from positions (shot ticks and the tick
+# before each are saved for that).
 GAMEDATA_TICK_PROPS = [
-    "X", "Y", "Z", "pitch", "yaw", "velocity_X", "velocity_Y", "velocity_Z",
+    "X", "Y", "Z", "pitch", "yaw",
     "last_place_name", "is_alive", "health", "armor_value", "has_helmet", "has_defuser",
     "team_num", "active_weapon_name", "balance", "current_equip_value",
 ]
@@ -194,7 +197,10 @@ def collect_game_data(parser, rounds, tickrate, W):
         sample.update(range(int(rd["start"]), int(rd["end"]) + 1, int(tickrate)))
     for name in ("event_player_death", "event_weapon_fire", "event_player_hurt"):
         if name in tables and "tick" in tables[name].columns:
-            sample.update(int(x) for x in tables[name]["tick"].dropna())
+            ticks_ = [int(x) for x in tables[name]["tick"].dropna()]
+            sample.update(ticks_)
+            if name == "event_weapon_fire":
+                sample.update(x - 1 for x in ticks_)   # for speed at each shot
     try:
         tables["ticks"] = parser.parse_ticks(GAMEDATA_TICK_PROPS, ticks=sorted(sample))
     except Exception as e:
@@ -291,6 +297,10 @@ def main():
     ap.add_argument("--steamid", default=None, help="SteamID64 of the player (overrides name matching)")
     ap.add_argument("--team", default="MOD", help="Team name, for labelling only (matchmaking demos carry no clan tag)")
     ap.add_argument("--out", default="reports")
+    ap.add_argument("--backfill", action="store_true",
+                    help="Re-parse a game that's already been reviewed: overwrite its existing stats "
+                         "files (same name, so the review stays paired), after checking the main "
+                         "numbers match. The old stats file is kept as <name>_stats.json.bak.")
     args = ap.parse_args()
 
     orig = Path(args.demo_path)
@@ -306,7 +316,59 @@ def main():
         payload = analyse(demo_path, display_name, args, warnings_list)
     finally:
         cleanup()
-    write_outputs(out_dir, payload)
+    if args.backfill:
+        base = backfill_base(out_dir, payload)
+        if base is None:
+            sys.exit(1)
+        write_outputs(out_dir, payload, base=base)
+    else:
+        write_outputs(out_dir, payload)
+
+
+# Numbers that must match the existing stats file before a backfill overwrites it.
+BACKFILL_CHECK = ("kills", "deaths", "assists", "total_damage", "rounds_played")
+
+
+def backfill_base(out_dir: Path, payload):
+    """The existing stats file's base path for this match, after checking the new parse
+    agrees with it (same score, same main numbers for every player). None = don't write."""
+    s = payload.get("summary")
+    if not s:
+        print("ERROR: the parse failed, nothing to backfill.", file=sys.stderr)
+        return None
+    mid = s["demo_file"][:21]
+    found = []
+    for f in sorted(out_dir.glob("*_stats.json")):
+        old = json.loads(f.read_text(encoding="utf-8")).get("summary") or {}
+        if str(old.get("demo_file", ""))[:21] == mid:
+            found.append((f, old))
+    if len(found) != 1:
+        print(f"ERROR: expected one existing stats file for match {mid}, found {len(found)}. "
+              "Use the normal (non-backfill) run for a new game.", file=sys.stderr)
+        return None
+    f, old = found[0]
+    problems = []
+    if old.get("score") != s.get("score"):
+        problems.append(f"score {old.get('score')} vs {s.get('score')}")
+    def rows(summ):
+        sb = summ.get("scoreboard") or {}
+        return {p["steamid"]: p for side in ("my_team", "opponents") for p in sb.get(side, [])}
+    o, n = rows(old), rows(s)
+    if set(o) != set(n):
+        problems.append("different players")
+    for sid in set(o) & set(n):
+        for k in BACKFILL_CHECK:
+            if o[sid].get(k) != n[sid].get(k):
+                problems.append(f"{o[sid].get('name')}: {k} {o[sid].get(k)} vs {n[sid].get(k)}")
+    if problems:
+        print("ERROR: the new parse doesn't match the existing stats, so nothing was overwritten:\n  "
+              + "\n  ".join(problems[:20]), file=sys.stderr)
+        return None
+    bak = f.with_name(f.name + ".bak")
+    if not bak.exists():   # keep the original, not an earlier backfill
+        shutil.copyfile(f, bak)
+    print(f"Backfill: main numbers match {f.name}; original kept as {bak.name}")
+    return f.with_name(f.name[: -len("_stats.json")])
 
 
 def analyse(demo_path, display_name, args, W):
@@ -522,15 +584,20 @@ def analyse(demo_path, display_name, args, W):
             hits_list.append({"sid": a, "tick": int(row.tick),
                               "head": is_head(getattr(row, hg)) if hg else False})
     if shots:
+        # Speed from the player's own movement between the tick before the shot and the
+        # shot tick. (The parser's velocity fields are worked out between whichever ticks
+        # are requested, so they're meaningless for scattered ticks.)
         try:
-            vel = parser.parse_ticks(["velocity_X", "velocity_Y"], ticks=sorted({s["tick"] for s in shots}))
-            speed_at = {(int(r.tick), to_sid(r.steamid)): (float(r.velocity_X) ** 2 + float(r.velocity_Y) ** 2) ** 0.5
-                        for r in vel.itertuples(index=False)
-                        if not pd.isna(r.velocity_X) and not pd.isna(r.velocity_Y)}
+            want = sorted({s["tick"] for s in shots} | {s["tick"] - 1 for s in shots})
+            pos = parser.parse_ticks(["X", "Y"], ticks=want)
+            xy = {(int(r.tick), to_sid(r.steamid)): (r.X, r.Y) for r in pos.itertuples(index=False)
+                  if not pd.isna(r.X) and not pd.isna(r.Y)}
             for s in shots:
-                s["speed"] = speed_at.get((s["tick"], s["sid"]))
+                a, b = xy.get((s["tick"] - 1, s["sid"])), xy.get((s["tick"], s["sid"]))
+                if a and b:
+                    s["speed"] = ((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2) ** 0.5 * tickrate
         except Exception as e:
-            log_warn(W, f"couldn't read player speed ({e}): shots on the move unavailable.")
+            log_warn(W, f"couldn't read player positions at shots ({e}): shots on the move unavailable.")
     aim_by = aim_stats(shots, hits_list, tickrate)
 
     blind = safe_event(parser, "player_blind", W)
@@ -894,11 +961,12 @@ def analyse(demo_path, display_name, args, W):
             "_gamedata": gamedata}
 
 
-def write_outputs(out_dir, payload):
+def write_outputs(out_dir, payload, base=None):
     s = payload["summary"]
-    ts = datetime.now().strftime("%Y%m%d_%H%M%S")
-    map_name = (s or {}).get("map") or payload["header"].get("map_name", "unknown_map")
-    base = out_dir / f"{ts}_{str(map_name).replace('/', '_')}"
+    if base is None:
+        ts = datetime.now().strftime("%Y%m%d_%H%M%S")
+        map_name = (s or {}).get("map") or payload["header"].get("map_name", "unknown_map")
+        base = out_dir / f"{ts}_{str(map_name).replace('/', '_')}"
     json_path = Path(f"{base}_stats.json")
     md_path = Path(f"{base}_stats.md")
     gamedata = payload.pop("_gamedata", None)
