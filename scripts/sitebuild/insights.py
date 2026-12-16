@@ -18,6 +18,24 @@ EARLY_DEATH_SECONDS = 30
 
 # ---------- HLTV Rating 1.0 ----------
 
+def rating_parts(p: dict) -> dict | None:
+    """The pieces of Rating 1.0 for one player-game, for showing the working."""
+    r = p.get("rounds_played") or 0
+    if not r:
+        return None
+    mk = p.get("multi_kills") or {}
+    n2, n3, n4, n5 = (mk.get(k, 0) for k in ("2k", "3k", "4k", "5k"))
+    n1 = max(0, p["kills"] - (2 * n2 + 3 * n3 + 4 * n4 + 5 * n5))
+    points = n1 + 4 * n2 + 9 * n3 + 16 * n4 + 25 * n5
+    kill = p["kills"] / r / 0.679
+    survival = (r - p["deaths"]) / r / 0.317
+    multi = points / r / 1.277
+    return {"rounds": r, "kills": p["kills"], "survived": r - p["deaths"],
+            "counts": [n1, n2, n3, n4, n5], "points": points,
+            "kill": kill, "survival": survival, "multi": multi,
+            "rating": (kill + 0.7 * survival + multi) / 2.7}
+
+
 def rating1(p: dict) -> float | None:
     """HLTV Rating 1.0: (KillRating + 0.7 x SurvivalRating + MultiKillRating) / 2.7.
 

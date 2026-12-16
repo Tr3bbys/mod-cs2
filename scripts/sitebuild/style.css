@@ -76,3 +76,6 @@ summary { cursor: pointer; padding: .4rem 0; font-weight: 600; }
 }
 .legend .key { display: inline-flex; align-items: center; gap: .3rem; white-space: nowrap; }
 .matchhead p.motm { color: var(--t); }
+details.explainer { margin: .75rem 0; }
+details.explainer summary { cursor: pointer; font-weight: 600; color: var(--t); }
+details.explainer p, details.explainer li { line-height: 1.5; }

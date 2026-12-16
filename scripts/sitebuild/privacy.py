@@ -15,6 +15,13 @@ STEAMID_RE = re.compile(r"7656\d{13}")
 TEAM_JSON = Path(__file__).resolve().parents[2] / "team.json"
 
 
+def teammate_real_names() -> dict[str, str]:
+    """Teammates' real first names -> their handle, from the local team.json."""
+    if not TEAM_JSON.exists():
+        return {}
+    return dict(json.loads(TEAM_JSON.read_text(encoding="utf-8")).get("teammate_real_names", {}))
+
+
 def real_names() -> list[str]:
     """Real names to replace with TREB, from the local team.json."""
     if not TEAM_JSON.exists():
@@ -56,6 +63,8 @@ def scrub_text(text: str, replacements: dict[str, str]) -> str:
         text = _word(name).sub(lambda _m, r=replacements[name]: r, text)
     for real in real_names():
         text = _word(real).sub("TREB", text)
+    for real, handle in teammate_real_names().items():
+        text = _word(real).sub(lambda _m, h=handle: h, text)
     return "\n".join(line for line in text.split("\n") if not _DROP_LINE.match(line))
 
 
@@ -77,7 +86,7 @@ def leak_check(docs_dir: Path, private_names: set[str]) -> list[str]:
         rel = page.relative_to(docs_dir)
         if STEAMID_RE.search(text):
             problems.append(f"{rel}: contains a SteamID")
-        for real in real_names():
+        for real in list(real_names()) + list(teammate_real_names()):
             if _word(real).search(text):
                 problems.append(f"{rel}: contains a real name")
         for name, pat in patterns:
