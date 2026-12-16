@@ -2,20 +2,20 @@
 
 from html import escape
 
-# Palette (dark). T gold and CT blue pass the dataviz validator on BG
+# Palette (dark), matching the MOD logo theme in style.css. T gold and CT blue pass the dataviz validator on BG
 # (lightness band, chroma, colour-blind separation, 3:1 mark contrast).
-BG = "#14171C"
-SURFACE = "#1C2129"
-TEXT = "#E8EAED"
-MUTED = "#A3ABB6"
-ACCENT = "#7FB2F0"
-T_GOLD = "#C9922A"
-CT_BLUE = "#5B8FD6"
-GRID = "#2C323C"
+BG = "#070B0F"
+SURFACE = "#0E151C"
+TEXT = "#E6EDF3"
+MUTED = "#9AA7B4"
+ACCENT = "#2FD8F0"
+T_GOLD = "#E0A23A"
+CT_BLUE = "#4C9BFF"
+GRID = "#1E2A33"
 
 
 def trend_chart(points: list[tuple[str, float]], label: str, y_max: float | None = None,
-                color: str = CT_BLUE) -> str:
+                color: str = ACCENT) -> str:
     """One-series line chart, one point per match. No legend (single series)."""
     w, h, left, right, top, bottom = 640, 220, 40, 12, 14, 34
     pw, ph = w - left - right, h - top - bottom
@@ -65,7 +65,7 @@ def round_strip(rounds: list[dict]) -> str:
     for r in rounds:
         side = r["side"].lower()
         res = "won" if r["won"] else "lost"
-        tip = f'R{r["round"]} {r["side"]} {res} — {r["team_buy"]} vs {r["enemy_buy"]}'
+        tip = f'R{r["round"]} {r["side"]} {res}, {r["team_buy"]} vs {r["enemy_buy"]}'
         cells.append(f'<span class="cell {side} {res}" title="{escape(tip)}" tabindex="0">'
                      f'<span class="rn">{r["round"]}</span></span>')
     return ('<div class="strip" role="list" aria-label="Rounds: gold T side, blue CT side; '

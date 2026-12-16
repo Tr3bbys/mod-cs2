@@ -81,7 +81,7 @@ def _table(headers: list[str], rows: list[list], cls: str = "") -> str:
 
 
 def _fmt(v, suffix: str = "") -> str:
-    return "–" if v is None else escape(f"{v}{suffix}")
+    return "n/a" if v is None else escape(f"{v}{suffix}")
 
 
 def _map_visual(map_name: str, cls: str, base: str, maps: set[str]) -> str:
@@ -209,7 +209,7 @@ def _cls(score: float) -> str:
 
 
 def _grade(score: float) -> str:
-    return (f'<span class="grade {_cls(score)}">{score:.1f}/10 &middot; '
+    return (f'<span class="grade {_cls(score)}">{score:.1f}/10, '
             f'{reportcard.verdict(score)}</span>')
 
 
@@ -273,7 +273,7 @@ def _match_cards_html(match: Match, roster: list[dict]) -> str:
         return ""
     areas = [a for a in reportcard.AREA_NAMES if any(a in c for _p, c in cards)]
     grid = [[escape(p["name"])] + [
-        (f'<span class="grade {_cls(c[a]["score"])}">{c[a]["score"]:.1f}</span>' if a in c else "–")
+        (f'<span class="grade {_cls(c[a]["score"])}">{c[a]["score"]:.1f}</span>' if a in c else "n/a")
         for a in areas] for p, c in cards]
     parts = [f"<details><summary>{escape(p['name'])}: the detail</summary>"
              + _best_worst_line(c) + _match_card_table(c) + "</details>" for p, c in cards]
@@ -288,14 +288,14 @@ def _more_numbers_html(matches: list[Match], ids) -> str:
     if not d["games"]:
         return ""
     r, k, de = d["rounds"], d["kills"], d["deaths"]
-    pc = lambda a, b: f"{round(100 * a / b)}%" if b else "–"
+    pc = lambda a, b: f"{round(100 * a / b)}%" if b else "n/a"
     mk = d["mk"]
     general = _table(["Measure", "All his games"], [
         ["Rounds with 2 / 3 / 4 / 5 kills", f'{mk["2k"]} / {mk["3k"]} / {mk["4k"]} / {mk["5k"]}'],
         ["Clutches won (last player alive)", f'{d["clutch_won"]} of {d["clutch_tries"]}'],
         ["Clutches won against one or two", f'{d["small_won"]} of {d["small_tries"]}'],
         ["Flashes thrown", d["flashes"]],
-        ["Enemies blinded per flash", f'{d["enemies_flashed"] / d["flashes"]:.2f}' if d["flashes"] else "–"],
+        ["Enemies blinded per flash", f'{d["enemies_flashed"] / d["flashes"]:.2f}' if d["flashes"] else "n/a"],
         ["Teammates blinded", d["team_flashed"]],
         ["Grenade damage per round", f'{d["util_dmg"] / r:.1f}'],
         ["AWP kills", f'{d["awp"]} ({pc(d["awp"], k)} of his kills)'],
@@ -307,11 +307,11 @@ def _more_numbers_html(matches: list[Match], ids) -> str:
     style = insights.play_style(matches, ids)
     style_rows = [[s, v["rounds"], pc(v["duels"], v["rounds"]), f'{v["duels_won"]} of {v["duels"]}',
                    pc(v["survived"], v["rounds"]),
-                   f'{v["median_death"]:.0f} seconds' if v["median_death"] is not None else "–"]
+                   f'{v["median_death"]:.0f} seconds' if v["median_death"] is not None else "n/a"]
                   for s, v in style.items()]
     maps = insights.by_map(matches, ids)
     map_rows = [[escape(map_label(mp)), v["games"], f'{v["won"]}-{v["lost"]}', f'{v["adr"]:.1f}',
-                 f'{v["rating"]:.2f}' if v["rating"] is not None else "–"] for mp, v in maps.items()]
+                 f'{v["rating"]:.2f}' if v["rating"] is not None else "n/a"] for mp, v in maps.items()]
     return ("<section><h2>More numbers (all games)</h2>" + general
             + "<h3>By side</h3>" + _table(["Side", "Rounds", "ADR", "KAST"], side_rows)
             + "<h3>How he plays (full-buy rounds)</h3>"
@@ -329,7 +329,7 @@ def _aim_html(matches: list[Match], ids) -> str:
         return ("<h3>Aim</h3><p>Accuracy, head hits, first-shot accuracy and shots on the move are "
                 "recorded from games added after 16 December 2026, so they'll appear here once the "
                 "next games are in.</p>")
-    pc = lambda x, n: f"{100 * x / n:.0f}%" if n else "–"
+    pc = lambda x, n: f"{100 * x / n:.0f}%" if n else "n/a"
     rows = [
         ["Accuracy (shots that hit an enemy)", pc(a["hits"], a["shots"]), f'{a["hits"]} of {a["shots"]} shots'],
         ["Hits to the head", pc(a["head_hits"], a["hits"]), f'{a["head_hits"]} of {a["hits"]} hits'],
@@ -375,7 +375,7 @@ def _premier_html(matches: list[Match], ids, name: str) -> str:
         f"lobby averaged {e['lobby']:,}.</li>"
         f"<li>Across all {model['games']} rated games ({model['n']} player-games), we measured how "
         f"performance changes with rating. Each 1,000 Premier above the lobby average goes with about "
-        f"{model['rating']['slope'] * 1000:+.3f} Rating 1.0 and {model['adr']['slope'] * 1000:+.1f} ADR.</li>"
+        f"{model['rating']['slope'] * 1000:.3f} more Rating 1.0 and {model['adr']['slope'] * 1000:.1f} more ADR.</li>"
         f"<li>In each of his games we compare his Rating 1.0 and ADR with what an average player in "
         f"that lobby gets, and turn the difference into Premier points. His Rating 1.0 points to "
         f"{e['by_rating']:,} and his ADR to {e['by_adr']:,}. The estimate is the middle of the two, "
@@ -406,7 +406,7 @@ def _premier_table_html(matches: list[Match], roster: list[dict]) -> str:
         if not e:
             continue
         rows.append([f'<a href="players/{p["slug"]}.html">{escape(p["name"])}</a>',
-                     f"{prem:,}" if prem else "–", f"{e['estimate']:,}", f"{e['low']:,} to {e['high']:,}",
+                     f"{prem:,}" if prem else "n/a", f"{e['estimate']:,}", f"{e['low']:,} to {e['high']:,}",
                      e["faceit"] if e["faceit_low"] == e["faceit_high"] else f"{e['faceit_low']} to {e['faceit_high']}"])
     if not rows:
         return ""
@@ -421,7 +421,7 @@ def _premier_table_html(matches: list[Match], roster: list[dict]) -> str:
 
 def _pct(rec) -> str:
     won, n = rec
-    return f"{round(100 * won / n)}% ({won} of {n})" if n else "–"
+    return f"{round(100 * won / n)}% ({won} of {n})" if n else "n/a"
 
 
 def _team_stats_rows(matches: list[Match], notes: dict) -> list[list]:
@@ -530,7 +530,7 @@ def render_player(player: dict, matches: list[Match], profile_md: str,
         prow = []
         for mp, sides in sorted(pos.items()):
             for side, d in sorted(sides.items()):
-                fmt = lambda items: escape(", ".join(f"{n} ({c})" for n, c in items[:4])) or "–"
+                fmt = lambda items: escape(", ".join(f"{n} ({c})" for n, c in items[:4])) or "n/a"
                 prow.append([escape(map_label(mp)), side, fmt(d["setup"]), fmt(d["deaths"])])
         pos_html = ("<section><h2>Positions</h2><p>Where he was 20 seconds after the buy time ended, "
                     "and where he died, using the game's own names for each area of the map. The "
@@ -552,14 +552,14 @@ def render_player(player: dict, matches: list[Match], profile_md: str,
             f'<a href="../matches/{m.match_id}.html">Match {i}: {escape(short)}</a>',
             f'{s["my_team"]}-{s["opponents"]} {_result_badge(m)}',
             f'{d["kills"]}-{d["deaths"]}', _fmt(d["adr"]), _fmt(d["kast_pct"], "%"),
-            _fmt(pl["rating"] if pl else None), f'{pl["score"]}/10' if pl else "–"])
+            _fmt(pl["rating"] if pl else None), f'{pl["score"]}/10' if pl else "n/a"])
     body = (
         f'<h1>{escape(player["name"])}</h1>'
         + _career_card_html(matches, ids)
         + f'<section><h2>Totals (all {t["matches"]} games)</h2>{totals}</section>'
         + _premier_html(matches, ids, player["name"])
         + '<section class="charts"><div><h2>ADR by match</h2>'
-        + charts.trend_chart(adr_pts, f'{player["name"]} ADR', color=charts.T_GOLD)
+        + charts.trend_chart(adr_pts, f'{player["name"]} ADR', color=charts.ACCENT)
         + "</div><div><h2>KAST % by match</h2>"
         + charts.trend_chart(kast_pts, f'{player["name"]} KAST %', y_max=100)
         + "</div><div><h2>Server placing by match (out of 10)</h2>"
@@ -584,7 +584,7 @@ def _scoreboard(m: Match, side: str, sids: set[str]) -> str:
         rows.append([escape(display_name(m, p, sids)), p["kills"], p["deaths"], p["assists"],
                      _fmt(p["adr"]), _fmt(p["kast_pct"], "%"),
                      f'{p["opening_wins"]}-{p["opening_losses"]}',
-                     _fmt(pl["rating"] if pl else None), f'{pl["score"]}/10' if pl else "–"])
+                     _fmt(pl["rating"] if pl else None), f'{pl["score"]}/10' if pl else "n/a"])
     return _table(["Player", "K", "D", "A", "ADR", "KAST", "Opening W-L", "Rating 1.0", "Placing"],
                   rows, "score")
 

@@ -45,7 +45,7 @@ LOBBY_AREAS = [
     ]),
     ("Opening duels", "", [
         ("Opening duels won minus lost, per round",
-         lambda p: _per_round(p["opening_wins"] - p["opening_losses"], p), True, "{:+.2f}"),
+         lambda p: _per_round(p["opening_wins"] - p["opening_losses"], p), True, "{:.2f}"),
     ]),
     ("Trading", "", [
         ("Trade kills per round", lambda p: _per_round(p["trade_kills"], p), True, "{:.2f}"),

@@ -6,6 +6,13 @@ an estimate and explains how it's worked out.
 
 ## 16 Dec 2026 (late, part 3): MOD branding
 
+- **Everything now matches the logo.** Bold text, headings, links, score bars,
+  the man of the match line and the charts are all in the logo's steel and
+  cyan. Green and red are kept for strong and weak scores and for wins and
+  losses, and gold and blue only for T and CT.
+- **Cleaner wording in figures.** Scores now read "6.4/10, Average", and a
+  missing number shows as "n/a".
+
 - **Our logo and background are on the site.** The logo sits in the top bar
   on every page (and as the browser tab icon), with a large version on the
   home page.
