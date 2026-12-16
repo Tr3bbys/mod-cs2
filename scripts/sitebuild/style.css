@@ -182,3 +182,38 @@ tbody tr:nth-child(even) td { background: rgba(255,255,255,.02); }
 @media (max-width: 600px) { h1 { font-size: 1.6rem; } main > section { padding: .1rem .75rem .75rem; } }
 th { white-space: normal; vertical-align: bottom; }
 main > section:empty { display: none; }
+
+/* ---- Theme v3: MOD brand (steel and cyan, from the team logo and background) ---- */
+:root { --accent: #2FD8F0; --steel: #C9D1D9; --glass: rgba(10, 16, 22, .80); --edge: rgba(47, 216, 240, .14); }
+body {
+  background:
+    linear-gradient(180deg, rgba(5, 9, 13, .55), rgba(5, 9, 13, .88) 60%),
+    url("background.jpg") center top / cover no-repeat fixed,
+    #070B0F;
+}
+a { color: var(--accent); }
+header { background: rgba(5, 9, 13, .85); }
+header::after { background: linear-gradient(90deg, transparent, var(--steel) 20%, var(--accent) 50%, var(--steel) 80%, transparent); height: 2px;
+  box-shadow: 0 0 12px rgba(47, 216, 240, .7); }
+.brand { display: inline-flex; align-items: center; gap: .55rem; background: none; color: var(--steel); -webkit-text-fill-color: currentColor; }
+.brand .logo { width: 40px; height: 40px; filter: drop-shadow(0 0 6px rgba(47, 216, 240, .45)); }
+nav a::after { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+nav a:hover, nav a:focus { color: #FFFFFF; }
+h1 { background: linear-gradient(180deg, #FFFFFF, #AEB8C2 70%, #7E8A96); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 2px 0 rgba(0,0,0,.6)); }
+h2 { color: var(--steel); }
+h2::before { background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+main > section, main > .prose > section { border-color: var(--edge); box-shadow: 0 10px 30px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.04); }
+.areabox { border-top-color: var(--accent); }
+.tile { border-left-color: var(--accent); }
+.tile .big { background: linear-gradient(180deg, #FFFFFF, var(--steel)); -webkit-background-clip: text; background-clip: text; }
+.players a:hover { border-color: var(--accent); box-shadow: 0 0 14px rgba(47, 216, 240, .25); }
+details.explainer summary { color: var(--accent); }
+.grade.avg { color: var(--accent); }
+.bar .fill.avg { background: linear-gradient(90deg, #1596B0, var(--accent)); }
+.hero { display: flex; align-items: center; gap: 1.5rem; margin: 1rem 0 1.5rem; flex-wrap: wrap; }
+.herologo { width: 160px; height: 160px; filter: drop-shadow(0 0 24px rgba(47, 216, 240, .35)); }
+.hero h1 { margin: 0 0 .25rem; font-size: 2.6rem; }
+.hero p { margin: 0; color: var(--steel); font-size: 1.05rem; letter-spacing: .04em; }
+@media (max-width: 600px) { .herologo { width: 96px; height: 96px; } .hero h1 { font-size: 1.7rem; }
+  body { background-attachment: scroll; } }

@@ -67,6 +67,8 @@ def build(root: Path, out: Path) -> list[str]:
 
     (out / "assets" / "maps").mkdir(parents=True, exist_ok=True)
     shutil.copy2(PKG / "style.css", out / "assets" / "style.css")
+    for f in (PKG / "assets").glob("*"):
+        shutil.copy2(f, out / "assets" / f.name)
     for png in (PKG / "maps").glob("*.png"):
         shutil.copy2(png, out / "assets" / "maps" / png.name)
     (out / ".nojekyll").write_text("", encoding="utf-8")
