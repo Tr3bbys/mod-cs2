@@ -448,6 +448,40 @@ def _premier_html(matches: list[Match], ids, name: str) -> str:
     return "<section><h2>Premier rating: actual and how he plays</h2>" + "".join(lines) + "</section>"
 
 
+def _side_trends_html(matches: list[Match]) -> str:
+    tr = insights.side_trends(matches)
+    pc = lambda wl: f"{round(100 * wl[0] / wl[1])}% ({wl[0]} of {wl[1]})" if wl[1] else "n/a"
+    rows = [[escape(map_label(mp)), d["games"], pc(d["T"]), pc(d["CT"]),
+             f'T {d["latest"]["T"][0]}-{d["latest"]["T"][1] - d["latest"]["T"][0]}, '
+             f'CT {d["latest"]["CT"][0]}-{d["latest"]["CT"][1] - d["latest"]["CT"][0]}']
+            for mp, d in sorted(tr.items(), key=lambda kv: -kv[1]["games"])]
+    return ("<section><h2>Sides by map</h2><p>Rounds won on each side, across all our games on that map, "
+            "and the round score on each side in the latest game there.</p>"
+            + _table(["Map", "Games", "T rounds won", "CT rounds won", "Latest game"], rows) + "</section>")
+
+
+def _form_cell(f: dict | None) -> str:
+    if not f:
+        return "n/a"
+    cls = {"Up": "strong", "Down": "weak"}.get(f["trend"], "avg")
+    return (f'<span class="grade {cls}">{f["trend"]}</span> '
+            f'<span class="small">(Rating {f["rating"][0]:.2f} in his last {f["last"]}, {f["rating"][1]:.2f} overall)</span>')
+
+
+def _form_html(matches: list[Match], ids) -> str:
+    f = insights.form(matches, ids)
+    if not f:
+        return ""
+    row = lambda lab, pair, fmt: [lab, fmt.format(pair[0]) if pair[0] is not None else "n/a",
+                                  fmt.format(pair[1]) if pair[1] is not None else "n/a"]
+    return (f"<section><h2>Form guide</h2><p>His last {f['last']} games against all {f['games']} of his games. "
+            f"Form: {_form_cell(f)}. Up or down means his Rating 1.0 in the last {f['last']} games is at "
+            f"least {insights.FORM_STEP:.2f} above or below his overall average.</p>"
+            + _table(["Measure", f"Last {f['last']} games", "All games"],
+                     [row("Rating 1.0", f["rating"], "{:.2f}"), row("ADR", f["adr"], "{:.1f}"),
+                      row("Server placing", f["placing"], "{:.1f}/10")]) + "</section>")
+
+
 def _overall_table_html(matches: list[Match], roster: list[dict]) -> str:
     """Home page: every player's overall report card score next to his server placing."""
     rows = []
@@ -459,7 +493,8 @@ def _overall_table_html(matches: list[Match], roster: list[dict]) -> str:
             continue
         pls = [pl["score"] for m in matches for sid, pl in insights.server_placings(m).items() if sid in ids]
         place = f"{sum(pls) / len(pls):.1f}/10" if pls else "n/a"
-        rows.append((score, [_name_cell(p["name"], p["slug"], ""), _bar(score) + _grade(score), place]))
+        rows.append((score, [_name_cell(p["name"], p["slug"], ""), _bar(score) + _grade(score), place,
+                             _form_cell(insights.form(matches, ids))]))
     if not rows:
         return ""
     rows.sort(key=lambda r: -r[0])
@@ -467,7 +502,7 @@ def _overall_table_html(matches: list[Match], roster: list[dict]) -> str:
             "all his games, next to his average server placing. The placing only looks at kills and "
             "survival. The overall score also counts utility, trading and discipline, so support "
             "players can score higher on it.</p>"
-            + _table(["Player", "Overall score", "Server placing (avg)"], [r for _s, r in rows], "overalltable")
+            + _table(["Player", "Overall score", "Server placing (avg)", "Form (last 5)"], [r for _s, r in rows], "overalltable")
             + f'<p class="legend">{escape(OVERALL_NOTE)}</p></section>')
 
 
@@ -554,7 +589,8 @@ def render_home(matches: list[Match], roster: list[dict], team_md: str,
         + "</section><section><h2>Team stats</h2><p>Every match, counted from the demos.</p>"
         + _table(["Measure", "Rounds won"], _team_stats_rows(matches, notes))
         + "<h2>By caller</h2>" + _caller_table(matches, notes)
-        + "</section>" + _overall_table_html(matches, roster) + _premier_table_html(matches, roster) + "<section>"
+        + "</section>" + _side_trends_html(matches) + _overall_table_html(matches, roster)
+        + _premier_table_html(matches, roster) + "<section>"
         + '</section><section id="rating">'
         + _home_explainer(matches, roster)
         + '</section><section class="prose">'
@@ -638,6 +674,7 @@ def render_player(player: dict, matches: list[Match], profile_md: str,
         f'<div><h1>{escape(player["name"])}</h1><p>MOD player profile</p></div></div>'
         + _career_card_html(matches, ids)
         + f'<section><h2>Totals (all {t["matches"]} games)</h2>{totals}</section>'
+        + _form_html(matches, ids)
         + _premier_html(matches, ids, player["name"])
         + '<section class="charts"><div><h2>Overall score by match</h2>'
         + charts.trend_chart(overall_pts, f'{player["name"]} overall score', y_max=10, color=charts.ACCENT)
@@ -766,6 +803,64 @@ def _player_breakdowns_html(match: Match, roster: list[dict], views: dict | None
             + '<div class="areagrid pgrid">' + "".join(boxes) + "</div></section>")
 
 
+def _norm(s: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", s.lower())
+
+
+def split_player_sections(md: str) -> tuple[str, dict[str, str]]:
+    """Take the "## Player by player" section out of a review: returns the rest of the
+    review and each "### <name>" sub-section keyed by the normalised name."""
+    m = re.search(r"^## Player by player.*?(?=^## |\Z)", md, flags=re.M | re.S)
+    if not m:
+        return md, {}
+    block = m.group(0)
+    rest = md[:m.start()] + md[m.end():]
+    parts = {}
+    for sec in re.split(r"^(?=### )", block, flags=re.M)[1:]:
+        head, _, body = sec.partition("\n")
+        parts[_norm(head[4:])] = body.strip()
+    return rest, parts
+
+
+def _review_html(match: Match, roster: list[dict], review_md: str | None, scrub) -> str:
+    """The written review: the team part open, then one tab per MOD player who played.
+    Old reviews (before 2026-12-16) are TREB's own, so they become his tab."""
+    if not review_md:
+        return ""
+    rest, parts = split_player_sections(public_sections(review_md))
+    team_review = "## Caller's view" in rest
+    played = [p for p in roster if player_rows(match, p.get("steamids", [p["steamid"]])) is not None]
+    tabs = []
+    for p in played:
+        md = parts.get(_norm(p["name"])) or parts.get(_norm(p["slug"]))
+        if md is None and p["slug"] == "treb" and not team_review:
+            md = rest
+        tabs.append((p, md))
+    if not any(md for _p, md in tabs):
+        return ""
+    top = (f'<section class="prose review"><h2>Match review</h2>{_ai_note()}'
+           + render_markdown(scrub(rest)) + "</section>") if team_review else ""
+    first = next(i for i, (_p, md) in enumerate(tabs) if md)
+    inputs, labels, panels, css = [], [], [], []
+    for i, (p, md) in enumerate(tabs):
+        tid = f"rt-{p['slug']}"
+        inputs.append(f'<input type="radio" name="reviewtabs" id="{tid}" class="tabradio"'
+                      f'{" checked" if i == first else ""}>')
+        labels.append(f'<label for="{tid}" class="tablabel">'
+                      f'{_player_logo(p["slug"], "../", "namelogo", small=True)}{escape(p["name"])}</label>')
+        content = (render_markdown(scrub(md)) if md else
+                   "<p>No full review written for him in this game. His breakdown box above has his numbers.</p>")
+        panels.append(f'<div class="tabpanel p-{p["slug"]}">{content}</div>')
+        css.append(f"#{tid}:checked ~ .tabpanels .p-{p['slug']} {{ display: block; }}"
+                   f" #{tid}:checked ~ .tablabels label[for={tid}] {{ color: #FFFFFF; border-color: var(--cyan);"
+                   f" background: rgba(47, 216, 240, .12); }}")
+    return (top + '<section class="prose review"><h2>Player reviews</h2>'
+            + ("" if team_review else _ai_note())
+            + f"<style>{' '.join(css)}</style><div class=\"tabs\">" + "".join(inputs)
+            + '<div class="tablabels">' + "".join(labels) + "</div>"
+            + '<div class="tabpanels">' + "".join(panels) + "</div></div></section>")
+
+
 def render_match(match: Match, roster: list[dict], review_md: str | None,
                  number: int | None = None, other_opponents: set[str] | None = None,
                  other_stand_ins: set[str] | None = None, notes: dict | None = None) -> str:
@@ -789,6 +884,10 @@ def render_match(match: Match, roster: list[dict], review_md: str | None,
              f'<strong>{_motm_text(match, sids)}</strong></p>')
     caller = (notes.get(match.match_id) or {}).get("caller")
     head += f"<p>Caller: {escape(caller) if caller else 'not recorded'}.</p>"
+    lob = insights.lobby_strength(match)
+    if lob:
+        head += (f'<p>Lobby strength: average Premier {lob["all"]:,} ({lob["rated"]} of 10 rated). '
+                 f'MOD {lob["mod"]:,}' + (f', opponents {lob["opp"]:,}' if lob["opp"] else "") + ".</p>")
     if s.get("disconnects"):
         dc = ", ".join(f'{escape(names.get(d["player"], "a player"))} (round {d["round"]})'
                        for d in s["disconnects"])
@@ -806,9 +905,7 @@ def render_match(match: Match, roster: list[dict], review_md: str | None,
     replacements.update({n: "an opponent" for n in (other_opponents or set())})
     replacements.update(stand_in_map(match, sids))
     replacements.update(opp)
-    review = (render_markdown(scrub_text(public_sections(review_md), replacements)) if review_md
-              else "")
-    team_review = bool(review_md) and "## Player by player" in review_md
+    review = _review_html(match, roster, review_md, lambda md: scrub_text(md, replacements))
     body = (
         head
         + "<section><h2>Rounds</h2>" + charts.round_strip(s["rounds"])
@@ -826,9 +923,7 @@ def render_match(match: Match, roster: list[dict], review_md: str | None,
         + _player_breakdowns_html(match, roster, (notes.get(match.match_id) or {}).get("callers_view"))
         + _match_cards_html(match, roster)
         + f"<section><h2>Round by round</h2>{details}</section>"
-        + (f'<section class="prose review">{_ai_note()}{review}</section>' if review and team_review else
-           f'<section class="prose review"><details><summary>TREB\'s full review of this game</summary>'
-           f'{_ai_note()}{review}</details></section>' if review else "")
+        + review
     )
     return _shell(title, body, roster, "../")
 

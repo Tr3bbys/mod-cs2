@@ -453,3 +453,65 @@ def premier_estimate(matches: list[Match], steamids, model: dict | None) -> dict
             "lobby": rnd(sum(lobbies) / n), "by_rating": rnd(sum(ratings) / n),
             "by_adr": rnd(sum(adr_gaps) / n), "faceit": faceit_guide(mean),
             "faceit_low": faceit_guide(mean - se), "faceit_high": faceit_guide(mean + se)}
+
+
+def lobby_strength(match: Match) -> dict | None:
+    """Average Premier going into the game: the whole server, our side and theirs.
+    Only rated players count (unranked show 0); None when fewer than 6 were rated."""
+    ranks = match.summary.get("ranks") or {}
+    sb = match.summary["scoreboard"]
+
+    def rated(players):
+        return [v for v in ((ranks.get(p["name"]) or {}).get("rank_old") for p in players) if v]
+    mine, theirs = rated(sb["my_team"]), rated(sb["opponents"])
+    if len(mine) + len(theirs) < 6:
+        return None
+    avg = lambda xs: round(sum(xs) / len(xs)) if xs else None
+    return {"all": avg(mine + theirs), "mod": avg(mine), "opp": avg(theirs),
+            "rated": len(mine) + len(theirs)}
+
+
+FORM_STEP = 0.05  # Rating 1.0 change that counts as up or down
+
+
+def form(matches: list[Match], steamids, last: int = 5) -> dict | None:
+    """His last few games against all his games: Rating 1.0, ADR and server placing."""
+    from .data import player_rows
+    ids = list(steamids)
+    rows = []
+    for m in matches:
+        d = player_rows(m, ids)
+        if d is None:
+            continue
+        pl = server_placings(m).get(d["steamid"])
+        rows.append((pl["rating"] if pl else None, d["adr"], pl["score"] if pl else None))
+    if len(rows) < last + 1:
+        return None
+
+    def avg(rs, i):
+        xs = [r[i] for r in rs if r[i] is not None]
+        return sum(xs) / len(xs) if xs else None
+    recent, every = rows[-last:], rows
+    r_recent, r_all = avg(recent, 0), avg(every, 0)
+    diff = r_recent - r_all
+    trend = "Up" if diff >= FORM_STEP else "Down" if diff <= -FORM_STEP else "Steady"
+    return {"last": last, "games": len(rows), "trend": trend,
+            "rating": (r_recent, r_all), "adr": (avg(recent, 1), avg(every, 1)),
+            "placing": (avg(recent, 2), avg(every, 2))}
+
+
+def side_trends(matches: list[Match]) -> dict:
+    """Per map: T and CT rounds won across all games, and in the latest game on that map."""
+    out = {}
+    for m in matches:
+        d = out.setdefault(m.map, {"games": 0, "T": [0, 0], "CT": [0, 0], "latest": None})
+        d["games"] += 1
+        last = {"T": [0, 0], "CT": [0, 0]}
+        for r in m.summary["rounds"]:
+            side = r["side"]
+            if side not in ("T", "CT"):
+                continue
+            d[side][0] += bool(r["won"]); d[side][1] += 1
+            last[side][0] += bool(r["won"]); last[side][1] += 1
+        d["latest"] = last
+    return out

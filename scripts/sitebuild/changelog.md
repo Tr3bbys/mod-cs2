@@ -6,6 +6,22 @@ an estimate and explains how it's worked out.
 
 ## 16 Dec 2026
 
+### Review tabs, form guide, lobby strength and sides by map
+
+- **A review tab for every player** on each match page. Click your badge to
+  read your review. The last three games (Dust2 13-2 and both Nukes) now have
+  a full review for each of us, written from a caller's point of view.
+  Older games have TREB's review, and everyone's breakdown box above it.
+- **Caller's view lines** in the breakdown boxes for those three games, plus
+  a line for the team.
+- **Form guide** on each player page: your last 5 games against all your
+  games (Rating 1.0, ADR and server placing), marked Up, Steady or Down. The
+  home page shows everyone's form next to the overall score.
+- **Lobby strength** on each match page: the average Premier of the server,
+  and of each team, when most ratings were recorded.
+- **Sides by map** on the home page: T and CT rounds won on each map, and the
+  round score on each side in the latest game there.
+
 ### Written by AI, and a tidier What's new
 
 - **A clear note wherever the AI writes.** The coach's notes, match reviews
