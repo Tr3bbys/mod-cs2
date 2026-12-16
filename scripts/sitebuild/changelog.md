@@ -6,6 +6,16 @@ an estimate and explains how it's worked out.
 
 ## 16 Dec 2026
 
+### Caller page, and the Premier table in order
+
+- **New Caller page** in the menu. It shows how an AI pro caller would set us
+  up on Nuke and Cache: where each of us stands now, how often we win from
+  there, where to try each player, and what to check after the next game.
+  It's written by AI from our demos, so treat it as ideas to try, not a
+  fixed plan. Dust2 and Inferno come next.
+- **Premier table on the home page** is now sorted best to worst by
+  "Plays like".
+
 ### Review tabs, form guide, lobby strength and sides by map
 
 - **A review tab for every player** on each match page. Click your badge to

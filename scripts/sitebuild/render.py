@@ -88,7 +88,8 @@ def _ai_note() -> str:
 
 
 def _shell(title: str, body: str, roster: list[dict], base: str) -> str:
-    links = [f'<a href="{base}index.html">Home</a>', f'<a href="{base}whatsnew.html">What\'s new</a>']
+    links = [f'<a href="{base}index.html">Home</a>', f'<a href="{base}whatsnew.html">What\'s new</a>',
+             f'<a href="{base}caller.html">Caller</a>']
     links += [f'<a href="{base}players/{p["slug"]}.html">{escape(p["name"])}</a>' for p in roster]
     links.append(f'<a href="{base}index.html#matches">Matches</a>')
     return (
@@ -515,15 +516,16 @@ def _premier_table_html(matches: list[Match], roster: list[dict]) -> str:
         prem, _ = insights.latest_premier(matches, ids)
         if not e:
             continue
-        rows.append([_name_cell(p["name"], p["slug"], ""),
+        rows.append([e["estimate"], _name_cell(p["name"], p["slug"], ""),
                      f"{prem:,}" if prem else "n/a", f"{e['estimate']:,}", f"{e['low']:,} to {e['high']:,}",
                      e["faceit"] if e["faceit_low"] == e["faceit_high"] else f"{e['faceit_low']} to {e['faceit_high']}"])
     if not rows:
         return ""
+    rows = [r[1:] for r in sorted(rows, key=lambda r: -r[0])]
     return ("<section><h2>Premier: actual and how we play</h2>"
             "<p>\"Plays like\" is the Premier rating that usually goes with how each player performs "
             "against the lobbies we actually play, measured over every game that recorded the ratings. "
-            "Open a player for the full working.</p>"
+            "Sorted best to worst by \"Plays like\". Open a player for the full working.</p>"
             + _table(["Player", "Actual Premier", "Plays like", "Likely range", "Rough FACEIT level"], rows)
             + f'<p class="legend">FACEIT levels are a rough guide from {escape(insights.FACEIT_GUIDE_SOURCE)}. '
               "There's no official conversion.</p></section>")
@@ -944,3 +946,10 @@ def render_changelog(changelog_md: str, matches: list[Match], roster: list[dict]
     """Patch notes for the team: what changed on the site and why."""
     body = '<section class="prose">' + render_markdown(_cross_match_scrub(changelog_md, matches, roster)) + "</section>"
     return _shell("What's new", body, roster, "")
+
+
+def render_caller(caller_md: str, matches: list[Match], roster: list[dict]) -> str:
+    """The AI caller's suggested setups per map, marked as AI."""
+    body = (_ai_note() + '<section class="prose">'
+            + render_markdown(_cross_match_scrub(caller_md, matches, roster)) + "</section>")
+    return _shell("Caller", body, roster, "")

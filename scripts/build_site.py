@@ -52,6 +52,10 @@ def build(root: Path, out: Path) -> list[str]:
     if changelog.exists():
         _write(out / "whatsnew.html",
                render.render_changelog(changelog.read_text(encoding="utf-8"), matches, roster))
+    caller = Path(__file__).resolve().parent / "sitebuild" / "caller.md"
+    if caller.exists():
+        _write(out / "caller.html",
+               render.render_caller(caller.read_text(encoding="utf-8"), matches, roster))
     for p in roster:
         profile_md = (root / p["profile_path"]).read_text(encoding="utf-8")
         _write(out / "players" / f'{p["slug"]}.html',
