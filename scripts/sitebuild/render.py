@@ -6,7 +6,7 @@ from pathlib import Path
 
 import markdown as md_lib
 
-from . import charts, insights
+from . import charts, insights, reportcard
 from .data import Match, motm, player_rows, player_totals, roster_sid_names, team_record
 from .privacy import (all_opponent_names, all_stand_in_names, display_name, opponent_map,
                       scrub_text, stand_in_map)
@@ -183,6 +183,77 @@ def _home_explainer(matches: list[Match], roster: list[dict]) -> str:
     return rating_explainer(ex, open_=True)
 
 
+CARD_NOTE = ("How the report card works: each stat is ranked against every player in the same "
+             "server (both teams) and scored 1 to 10, the same way as the server placing (10 = best "
+             "in the game). An area's score is the average of its stats. 7 or more = Strong, "
+             "4 or less = Work on, in between = Average. The overall card averages his games. "
+             "Discipline compares with MOD's side only, because the demos give that detail for "
+             "our side but not for the opponents. Positioning isn't graded: the demos only give "
+             "area names, not angles.")
+
+_AREA_METRICS = {a: [m[0] for m in ms] for a, _n, ms in reportcard.LOBBY_AREAS + reportcard.SIDE_AREAS}
+
+
+def _grade(score: float) -> str:
+    v = reportcard.verdict(score)
+    cls = {"Strong": "strong", "Average": "avg", "Work on": "weak"}[v]
+    return f'<span class="grade {cls}">{score:.1f}/10 &middot; {v}</span>'
+
+
+def _best_worst_line(card: dict) -> str:
+    best, worst = reportcard.strengths_and_work_ons(card)
+    if not best:
+        return ""
+    return (f'<p class="cardline"><b>Best areas:</b> {escape(", ".join(best))}. '
+            f'<b>Weakest areas:</b> {escape(", ".join(worst))}.</p>')
+
+
+def _match_card_table(card: dict) -> str:
+    rows = []
+    for area in reportcard.AREA_NAMES:
+        if area not in card:
+            continue
+        v = card[area]
+        detail = "<br>".join(f"{escape(lab)}: <b>{escape(val)}</b> (avg {escape(avg)})"
+                             for lab, val, avg in v["metrics"])
+        rows.append([escape(area), _grade(v["score"]), detail])
+    return _table(["Area", "Score", "His numbers vs the average"], rows, "card")
+
+
+def _career_card_html(matches: list[Match], ids, name: str) -> str:
+    card = reportcard.career_card(matches, ids)
+    if not card:
+        return ""
+    rows = [[escape(a), _grade(card[a]["score"]), escape("; ".join(_AREA_METRICS[a])), card[a]["games"]]
+            for a in reportcard.AREA_NAMES if a in card]
+    html_ = ("<section><h2>Report card</h2>" + _best_worst_line(card)
+             + _table(["Area", "Score (all games)", "Made up of", "Games"], rows, "card"))
+    own = [m for m in matches if reportcard.match_card(m, ids)]
+    if own:
+        last = own[-1]
+        lc = reportcard.match_card(last, ids)
+        html_ += (f"<details><summary>Latest game: {escape(_game_label(last))}</summary>"
+                  + _best_worst_line(lc) + _match_card_table(lc) + "</details>")
+    return html_ + f'<p class="legend">{escape(CARD_NOTE)}</p></section>'
+
+
+def _match_cards_html(match: Match, roster: list[dict]) -> str:
+    parts = []
+    for p in roster:
+        card = reportcard.match_card(match, p.get("steamids", [p["steamid"]]))
+        if not card:
+            continue
+        best, worst = reportcard.strengths_and_work_ons(card)
+        summary = escape(p["name"])
+        if best:
+            summary += escape(f": best {', '.join(best)}; weakest {', '.join(worst)}")
+        parts.append(f"<details><summary>{summary}</summary>{_match_card_table(card)}</details>")
+    if not parts:
+        return ""
+    return ("<section><h2>Report cards</h2>" + "".join(parts)
+            + f'<p class="legend">{escape(CARD_NOTE)}</p></section>')
+
+
 def _pct(rec) -> str:
     won, n = rec
     return f"{round(100 * won / n)}% ({won} of {n})" if n else "–"
@@ -322,6 +393,7 @@ def render_player(player: dict, matches: list[Match], profile_md: str,
         + "</div><div><h2>Server placing by match (out of 10)</h2>"
         + charts.trend_chart(place_pts, f'{player["name"]} server placing', y_max=10)
         + '</div></section>'
+        + _career_card_html(matches, ids, player["name"])
         + "<section><h2>When it matters</h2>" + matters + "</section>" + pos_html
         + '<section class="prose">'
         + render_markdown(_cross_match_scrub(profile_md, matches, roster))
@@ -417,6 +489,7 @@ def render_match(match: Match, roster: list[dict], review_md: str | None,
         + rating_explainer(_match_example(match, sids)) + '</section>'
         + "<section><h2>Team stats this match</h2>"
         + _table(["Measure", "Rounds won"], _team_stats_rows([match], notes)) + "</section>"
+        + _match_cards_html(match, roster)
         + f"<section><h2>Round by round</h2>{details}</section>"
         + f'<section class="prose review">{review}</section>'
     )

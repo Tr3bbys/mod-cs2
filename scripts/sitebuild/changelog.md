@@ -3,6 +3,25 @@
 Every change to the site, newest first. All stats are counted from our demos;
 nothing is estimated.
 
+## 16 Dec 2026 (later): report cards
+
+**A report card for every player, on every game**
+
+- Your game is graded in seven areas: **Firepower, Opening duels, Trading,
+  Utility, Staying alive, Discipline** and **Aim** (headshot % only for now).
+- Each stat is ranked against **everyone in the same server** and scored 1 to
+  10, the same way as the server placing. 7 or more is Strong, 4 or less is
+  Work on.
+- Each card shows your actual numbers next to the server average, plus your
+  best and weakest areas.
+- On your player page: your overall card across all your games, plus your
+  latest game. On each match page: a card for everyone who played.
+- *Why:* the paid demo sites do this. Now we have our own, worked out from our
+  demos, so you can see what to work on.
+- *Not yet:* aim is only headshot % for now (accuracy and time to damage may
+  come later). Positioning isn't graded, because the demos only give area
+  names, not angles.
+
 ## 16 Dec 2026: ratings, team stats and positions
 
 **An overall score for every player, every game**
