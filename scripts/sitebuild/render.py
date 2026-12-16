@@ -63,8 +63,9 @@ def _shell(title: str, body: str, roster: list[dict], base: str) -> str:
         "<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"utf-8\">"
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
         f"<title>{escape(title)} | MOD</title>"
+        f'<link rel="icon" href="{base}assets/logo-small.png">'
         f'<link rel="stylesheet" href="{base}assets/style.css?v={CSS_VERSION}"></head><body>'
-        f'<header><a class="brand" href="{base}index.html">MOD</a>'
+        f'<header><a class="brand" href="{base}index.html"><img src="{base}assets/logo-small.png" alt="" class="logo">MOD</a>'
         f'<nav>{"".join(links)}</nav></header>'
         f"<main>{body}</main>"
         "<footer>Numbers come from the match demos. Opponents are shown as Opponent 1 to 5.</footer>"
@@ -467,7 +468,8 @@ def render_home(matches: list[Match], roster: list[dict], team_md: str,
     players = "".join(
         f'<li><a href="players/{p["slug"]}.html">{escape(p["name"])}</a></li>' for p in roster)
     body = (
-        "<h1>MOD match reviews</h1>"
+        '<div class="hero"><img src="assets/logo.png" alt="MOD team logo" class="herologo">'
+        "<div><h1>MOD match reviews</h1><p>Every game we play, broken down from the demos.</p></div></div>"
         f'<section class="tiles"><div class="tile"><span class="big">{rec["wins"]}-{rec["losses"]}</span>'
         f'<span>Record ({len(matches)} matches)</span></div></section>'
         f'<section><h2>Players</h2><ul class="players">{players}</ul></section>'

@@ -4,6 +4,15 @@ Every change to the site, newest first. All stats are counted from our demos.
 The one estimate on the site, the Premier "plays like" figure, is labelled as
 an estimate and explains how it's worked out.
 
+## 16 Dec 2026 (late, part 3): MOD branding
+
+- **Our logo and background are on the site.** The logo sits in the top bar
+  on every page (and as the browser tab icon), with a large version on the
+  home page.
+- **Colours now match the logo:** steel and cyan, with the metal background
+  behind every page. T and CT colours in the round strips and charts are
+  unchanged, so they still read the same as in game.
+
 ## 16 Dec 2026 (late, part 2): coach's notes from a caller's view
 
 - **Every player's notes now read like a coach's verdict.** Each one starts
