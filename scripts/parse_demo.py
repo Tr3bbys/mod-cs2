@@ -71,6 +71,83 @@ GRENADE_THROWS = {
 BUY_THRESHOLDS = [(1500, "eco"), (3500, "force/half"), (10**9, "full")]
 
 
+# ---------------- Aim ----------------
+# Weapons that don't count as aimed shots.
+NON_AIM_WEAPONS = {"knife", "knife_t", "bayonet", "taser", "c4", "hegrenade", "flashbang",
+                   "smokegrenade", "molotov", "incgrenade", "decoy", "inferno", "world"}
+FIRST_SHOT_GAP_SECONDS = 1.0   # a shot after this long without firing starts a new engagement
+HIT_WINDOW_TICKS = 2           # a hit within this many ticks of a shot counts as that shot's
+MOVING_SPEED = 75.0            # units per second; above this, shots spread (about a third of
+                               # running speed with a rifle)
+
+
+def weapon_name(w) -> str:
+    s = str(w or "").lower()
+    return s[7:] if s.startswith("weapon_") else s
+
+
+def is_aim_weapon(w) -> bool:
+    n = weapon_name(w)
+    return bool(n) and n not in NON_AIM_WEAPONS and not n.startswith("knife")
+
+
+def is_head(hitgroup) -> bool:
+    return str(hitgroup).strip().lower() in ("head", "1", "1.0", "hitgroup_head")
+
+
+def aim_stats(shots, hits, tickrate):
+    """Per-player aim numbers from gun shots and the enemy hits they caused.
+
+    shots: [{"sid", "tick", "speed" (or None)}], gun shots in live rounds.
+    hits:  [{"sid", "tick", "head"}], gun damage to enemies in live rounds.
+    Several hurt events on the same tick (shotgun pellets, one bullet through two
+    players) count as one hit. A shot is the first of an engagement when the player
+    hadn't fired for FIRST_SHOT_GAP_SECONDS; it hit if a hit landed within
+    HIT_WINDOW_TICKS."""
+    gap = FIRST_SHOT_GAP_SECONDS * tickrate
+    by_sid = defaultdict(list)
+    for s in shots:
+        by_sid[s["sid"]].append(s)
+    hit_ticks = defaultdict(set)
+    head_ticks = defaultdict(set)
+    for h in hits:
+        hit_ticks[h["sid"]].add(int(h["tick"]))
+        if h["head"]:
+            head_ticks[h["sid"]].add(int(h["tick"]))
+    out = {}
+    for sid in set(by_sid) | set(hit_ticks):
+        ss = sorted(by_sid.get(sid, []), key=lambda s: s["tick"])
+        hts = sorted(hit_ticks.get(sid, set()))
+        first = first_hit = 0
+        prev = None
+        for s in ss:
+            if prev is None or s["tick"] - prev > gap:
+                first += 1
+                if any(s["tick"] <= h <= s["tick"] + HIT_WINDOW_TICKS for h in hts):
+                    first_hit += 1
+            prev = s["tick"]
+        speeds = [s["speed"] for s in ss if s.get("speed") is not None]
+        out[sid] = {
+            "shots": len(ss), "hits": len(hts), "head_hits": len(head_ticks.get(sid, set())),
+            "first_shots": first, "first_shot_hits": first_hit,
+            "shots_with_speed": len(speeds),
+            "moving_shots": sum(1 for v in speeds if v > MOVING_SPEED),
+        }
+    return out
+
+
+def aim_summary(a):
+    """Percentages for the stats file (None where there's nothing to divide by)."""
+    if not a:
+        return None
+    pct = lambda x, n: round(100 * x / n, 1) if n else None
+    return dict(a,
+                accuracy_pct=pct(a["hits"], a["shots"]),
+                head_hit_pct=pct(a["head_hits"], a["hits"]),
+                first_shot_pct=pct(a["first_shot_hits"], a["first_shots"]),
+                moving_shot_pct=pct(a["moving_shots"], a["shots_with_speed"]))
+
+
 def log_warn(warnings_list, msg):
     print(f"WARNING: {msg}", file=sys.stderr)
     warnings_list.append(msg)
@@ -333,6 +410,38 @@ def analyse(demo_path, display_name, args, W):
     for row in fire[fire["weapon"].isin(GRENADE_THROWS.keys())].itertuples(index=False):
         thrown[row.u_sid][GRENADE_THROWS[row.weapon]] += 1
 
+    # Aim: gun shots and the enemy hits they caused, in live rounds only.
+    shots, hits_list = [], []
+    if not fire.empty:
+        gun = fire[fire["weapon"].map(is_aim_weapon)]
+        for row in gun.itertuples(index=False):
+            rn, live = round_of(row.tick)
+            if rn is not None and live:
+                shots.append({"sid": row.u_sid, "tick": int(row.tick), "speed": None})
+    if not hurt.empty and "weapon" in hurt.columns:
+        hg = "hitgroup" if "hitgroup" in hurt.columns else None
+        if hg is None:
+            log_warn(W, "player_hurt has no hitgroup column: head-hit rate unavailable.")
+        for row in hurt.itertuples(index=False):
+            rn, live = round_of(row.tick)
+            a, v = row.a_sid, row.v_sid
+            if (rn is None or not live or not a or a == v or not is_aim_weapon(row.weapon)
+                    or team(rn, a) is None or team(rn, a) == team(rn, v)):
+                continue
+            hits_list.append({"sid": a, "tick": int(row.tick),
+                              "head": is_head(getattr(row, hg)) if hg else False})
+    if shots:
+        try:
+            vel = parser.parse_ticks(["velocity_X", "velocity_Y"], ticks=sorted({s["tick"] for s in shots}))
+            speed_at = {(int(r.tick), to_sid(r.steamid)): (float(r.velocity_X) ** 2 + float(r.velocity_Y) ** 2) ** 0.5
+                        for r in vel.itertuples(index=False)
+                        if not pd.isna(r.velocity_X) and not pd.isna(r.velocity_Y)}
+            for s in shots:
+                s["speed"] = speed_at.get((s["tick"], s["sid"]))
+        except Exception as e:
+            log_warn(W, f"couldn't read player speed ({e}): shots on the move unavailable.")
+    aim_by = aim_stats(shots, hits_list, tickrate)
+
     blind = safe_event(parser, "player_blind", W)
     flash_stats = defaultdict(lambda: {"enemies_flashed": 0, "enemy_blind_seconds": 0.0, "teammates_flashed": 0})
     for row in blind.itertuples(index=False):
@@ -548,6 +657,7 @@ def analyse(demo_path, display_name, args, W):
             },
             "bomb_plants": len(plant_rounds.get(sid, [])),
             "bomb_defuses": len(defuse_rounds.get(sid, [])),
+            "aim": aim_summary(aim_by.get(sid)),
         }
 
     last_rn = rounds[-1]["n"]
@@ -673,6 +783,11 @@ def analyse(demo_path, display_name, args, W):
             "adr": "health damage to enemies, capped at victim's remaining hp, divided by rounds played",
             "buy_labels": "team-average equipment value at freeze end: <1500 eco, <3500 force/half, else full; rounds 1 and 13 = pistol",
             "kast": "round with a kill, assist, survival, or being traded",
+            "aim": ("gun shots in live rounds (no knife, zeus or grenades). accuracy = enemy hits / shots "
+                    "(hits on the same tick count once); head_hit = hits to the head / hits; first_shot = "
+                    f"first shot after {FIRST_SHOT_GAP_SECONDS:g}s without firing that hit within "
+                    f"{HIT_WINDOW_TICKS} ticks; moving_shot = shots fired faster than {MOVING_SPEED:g} "
+                    "units/s on the ground plane"),
             "exit_kills": "kills after the round had already been decided (counted in K/D only)",
             "places": f"in-game callout names (last_place_name); place_20s = where the player was {SETUP_SECONDS}s after freeze end (None if dead); death_place / killer_place / kill_places at the kill tick",
             "bomb_planted": "a live-round plant in this round (either team); plant_place = planter's callout",

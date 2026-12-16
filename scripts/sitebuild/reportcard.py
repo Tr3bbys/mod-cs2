@@ -19,6 +19,13 @@ WEAK = 4.0     # at or below this: an area to work on
 EARLY = insights.EARLY_DEATH_SECONDS
 
 
+def _aim(p, key):
+    """An aim percentage, or None for games recorded before aim details existed, or with
+    too few shots (under 20) to mean anything."""
+    a = p.get("aim") or {}
+    return a.get(key) if (a.get("shots") or 0) >= 20 else None
+
+
 def _per_round(x, p):
     r = p.get("rounds_played") or 0
     return x / r if r else None
@@ -59,10 +66,15 @@ LOBBY_AREAS = [
          lambda p: 100 * (p["rounds_played"] - p["deaths"]) / p["rounds_played"]
          if p.get("rounds_played") else None, True, "{:.0f}%"),
     ]),
-    ("Aim (headshot % only)",
-     "Headshot % is the only aim measure the demos give us so far, and it's a weak one "
-     "on its own (rifles and AWPs differ a lot).", [
-        ("Headshot %", lambda p: p.get("headshot_pct") if p.get("kills") else None, True, "{:.0f}%"),
+    ("Aim",
+     "Older games only record headshot %, which is a weak guide on its own. Games added "
+     "after 16 December 2026 also record accuracy, head hits, first-shot accuracy and "
+     "shots on the move.", [
+        ("Headshot % (of kills)", lambda p: p.get("headshot_pct") if p.get("kills") else None, True, "{:.0f}%"),
+        ("Accuracy (shots that hit an enemy)", lambda p: _aim(p, "accuracy_pct"), True, "{:.0f}%"),
+        ("Hits to the head", lambda p: _aim(p, "head_hit_pct"), True, "{:.0f}%"),
+        ("First-shot accuracy", lambda p: _aim(p, "first_shot_pct"), True, "{:.0f}%"),
+        ("Shots fired on the move", lambda p: _aim(p, "moving_shot_pct"), False, "{:.0f}%"),
     ]),
 ]
 
@@ -120,9 +132,11 @@ AREA_INFO = {
                    "damage. Compared with our side only.",
                    "In the first 30 seconds, only take fights you've been set up for, and stay near "
                    "a teammate so a death can be traded."),
-    "Aim (headshot % only)": ("Headshot percentage. A rough guide only, not a full measure of aim.",
-                              "Keep your crosshair at head height, and warm up with aim maps or "
-                              "deathmatch."),
+    "Aim": ("How well you shoot: headshots, how many shots hit, whether your first shot "
+            "lands, and how often you shoot while still moving (fewer is better). Older games "
+            "only have headshot %.",
+            "Stop before you shoot (counter-strafe), keep your crosshair at head height, and warm "
+            "up with aim maps or deathmatch."),
 }
 
 
@@ -171,19 +185,22 @@ def match_card(match: Match, steamids) -> dict | None:
                     avg = 0.0 if abs(avg) < 0.005 else avg
                     shown.append((label, fmt.format(values[sid]), fmt.format(avg)))
             if scores:
-                card[name] = {"score": sum(scores) / len(scores), "metrics": shown, "note": note}
+                card[name] = {"score": sum(scores) / len(scores), "metrics": shown, "note": note,
+                              "measures": len(scores)}
     return card
 
 
 def career_card(matches: list[Match], steamids) -> dict:
     """{area: {"score": average area score, "games": n, "note": str}} across his games."""
     acc: dict[str, list[float]] = {}
+    measures: dict[str, int] = {}
     notes = {a[0]: a[1] for a in LOBBY_AREAS + SIDE_AREAS}
     for m in matches:
         card = match_card(m, steamids)
         for area, v in (card or {}).items():
             acc.setdefault(area, []).append(v["score"])
-    return {a: {"score": sum(v) / len(v), "games": len(v), "note": notes[a]}
+            measures[area] = max(measures.get(area, 0), v["measures"])
+    return {a: {"score": sum(v) / len(v), "games": len(v), "note": notes[a], "measures": measures[a]}
             for a in AREA_NAMES if (v := acc.get(a))}
 
 
@@ -197,7 +214,8 @@ def verdict(score: float) -> str:
 
 def strengths_and_work_ons(card: dict, k: int = 2) -> tuple[list[str], list[str]]:
     """The player's k best and k weakest areas (relative to his own card).
-    "Aim (headshot % only)" is left out: it's too weak a measure to coach from."""
-    ranked = sorted((a for a in card if not a.startswith("Aim")), key=lambda a: -card[a]["score"])
+    Aim is left out while it's headshot % alone: too weak a measure to coach from."""
+    ranked = sorted((a for a in card if not (a == "Aim" and card[a].get("measures", 1) < 2)),
+                    key=lambda a: -card[a]["score"])
     k = min(k, len(ranked) // 2)
     return ranked[:k], ranked[::-1][:k]

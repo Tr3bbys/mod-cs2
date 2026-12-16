@@ -3,6 +3,26 @@
 Every change to the site, newest first. All stats are counted from our demos;
 nothing is estimated.
 
+## 16 Dec 2026 (night): better aim stats
+
+From the next game we add, every player gets four new aim numbers:
+
+- **Accuracy:** how many of your shots hit an enemy.
+- **Hits to the head:** of the shots that hit, how many hit the head. This is
+  a better guide to crosshair placement than headshot % of kills.
+- **First-shot accuracy:** whether your first shot of a fight lands. Good
+  players win fights with the first bullet.
+- **Shots on the move:** how often you shoot while still moving, when your
+  shots spread. Fewer is better. It shows whether you stop before you shoot.
+
+*Why:* until now aim on the report card was only headshot %, which says
+little on its own. These four are the same kind of measures the paid demo
+sites use. They're part of the Aim score on the report card and have their
+own table on your player page.
+
+*Note:* the 21 games we already have can't get these numbers, because the
+detail wasn't saved at the time. They start with the next game.
+
 ## 16 Dec 2026 (evening): tidy-up, all games, and roles from the demos
 
 - **Everything now covers all 21 games.** Some player notes still used
