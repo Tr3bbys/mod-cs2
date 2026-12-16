@@ -48,6 +48,10 @@ def build(root: Path, out: Path) -> list[str]:
 
     team_md = (root / "profiles" / "team-mod.md").read_text(encoding="utf-8")
     _write(out / "index.html", render.render_home(matches, roster, team_md, notes))
+    changelog = Path(__file__).resolve().parent / "sitebuild" / "changelog.md"
+    if changelog.exists():
+        _write(out / "whatsnew.html",
+               render.render_changelog(changelog.read_text(encoding="utf-8"), matches, roster))
     plan = root / "profiles" / "team-plan.md"
     if plan.exists():
         _write(out / "plan.html",
