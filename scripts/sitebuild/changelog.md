@@ -4,6 +4,13 @@ Every change to the site, newest first. All stats are counted from our demos.
 The one estimate on the site, the Premier "plays like" figure, is labelled as
 an estimate and explains how it's worked out.
 
+## 16 Dec 2026 (late, part 4): player badges
+
+- **Every player has his own badge.** It heads his player page, glowing in
+  his colour (Sy yellow, dP^ purple, rosso green, SandZ orange, TREB blue),
+  and sits next to his name in the home page player list.
+- **The MOD logo is on every match page**, next to the score and map.
+
 ## 16 Dec 2026 (late, part 3): MOD branding
 
 - **Everything now matches the logo.** Bold text, headings, links, score bars,

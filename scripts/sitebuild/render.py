@@ -55,6 +55,17 @@ def _available_maps() -> set[str]:
 CSS_VERSION = hashlib.md5((Path(__file__).parent / "style.css").read_bytes()).hexdigest()[:8]
 
 
+ASSETS_DIR = Path(__file__).parent / "assets"
+
+
+def _player_logo(slug: str, base: str, cls: str, small: bool = False) -> str:
+    """The player's own badge, if one has been added to sitebuild/assets."""
+    name = f"player-{slug}{'-small' if small else ''}.png"
+    if not (ASSETS_DIR / name).exists():
+        return ""
+    return f'<img src="{base}assets/{name}" alt="" class="{cls}">'
+
+
 def _shell(title: str, body: str, roster: list[dict], base: str) -> str:
     links = [f'<a href="{base}index.html">Home</a>', f'<a href="{base}whatsnew.html">What\'s new</a>']
     links += [f'<a href="{base}players/{p["slug"]}.html">{escape(p["name"])}</a>' for p in roster]
@@ -466,7 +477,8 @@ def render_home(matches: list[Match], roster: list[dict], team_md: str,
             _motm_text(m, sids),
         ])
     players = "".join(
-        f'<li><a href="players/{p["slug"]}.html">{escape(p["name"])}</a></li>' for p in roster)
+        f'<li><a href="players/{p["slug"]}.html">{_player_logo(p["slug"], "", "chiplogo", small=True)}'
+        f'{escape(p["name"])}</a></li>' for p in roster)
     body = (
         '<div class="hero"><img src="assets/logo.png" alt="MOD team logo" class="herologo">'
         "<div><h1>MOD match reviews</h1><p>Every game we play, broken down from the demos.</p></div></div>"
@@ -554,7 +566,8 @@ def render_player(player: dict, matches: list[Match], profile_md: str,
             f'{d["kills"]}-{d["deaths"]}', _fmt(d["adr"]), _fmt(d["kast_pct"], "%"),
             _fmt(pl["rating"] if pl else None), f'{pl["score"]}/10' if pl else "n/a"])
     body = (
-        f'<h1>{escape(player["name"])}</h1>'
+        f'<div class="hero player-{player["slug"]}">{_player_logo(player["slug"], "../", "herologo")}'
+        f'<div><h1>{escape(player["name"])}</h1><p>MOD player profile</p></div></div>'
         + _career_card_html(matches, ids)
         + f'<section><h2>Totals (all {t["matches"]} games)</h2>{totals}</section>'
         + _premier_html(matches, ids, player["name"])
@@ -632,7 +645,7 @@ def render_match(match: Match, roster: list[dict], review_md: str | None,
         dc = ", ".join(f'{escape(names.get(d["player"], "a player"))} (round {d["round"]})'
                        for d in s["disconnects"])
         head += f"<p>Disconnects: {dc}.</p>"
-    head += "</div></section>"
+    head += '</div><img src="../assets/logo.png" alt="MOD team logo" class="matchlogo"></section>'
     tables = [(s["treb"]["name"], s["rounds"])]
     tables += [(d["name"], d["rounds"]) for d in s.get("teammates_detail", {}).values()]
     details = "".join(
