@@ -4,6 +4,17 @@ Every change to the site, newest first. All stats are counted from our demos.
 The one estimate on the site, the Premier "plays like" figure, is labelled as
 an estimate and explains how it's worked out.
 
+## 16 Dec 2026 (late, part 6): every player on the match pages
+
+- **Player breakdowns for all five.** Every match page now has a box for
+  each of us: kills and deaths, ADR, KAST, rating and server placing, your
+  overall score for that game, then opening duels, multi-kills, clutches,
+  trades, flashes and grenade damage, early deaths, plants and defuses, and
+  your best and weakest areas. It's all straight from the demo, so it covers
+  every game we have.
+- **TREB's own review** of each game is still there, folded away at the
+  bottom of the page.
+
 ## 16 Dec 2026 (late, part 5): overall report card score
 
 - **Overall score for every game.** Each player page has a new "Overall score
