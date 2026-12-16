@@ -1,0 +1,227 @@
+"""Extra stats computed from the parser's stats files. Nothing here is estimated:
+every number is counted from the demo data, or uses a published formula.
+
+- HLTV Rating 1.0 (published formula; an average player scores about 1.00).
+- Server placing 1 to 10 (10 = best rating in the server that game).
+- Round win % after the first kill / first death, by buy type, by caller.
+- Damage in won vs lost rounds, untraded early deaths.
+- Post-plant and retake win %, positions: only demos parsed after 2026-12-16
+  carry the bomb and place fields, so older demos are skipped for these.
+"""
+
+from collections import Counter
+
+from .data import Match
+
+EARLY_DEATH_SECONDS = 30
+
+
+# ---------- HLTV Rating 1.0 ----------
+
+def rating1(p: dict) -> float | None:
+    """HLTV Rating 1.0: (KillRating + 0.7 x SurvivalRating + MultiKillRating) / 2.7.
+
+    Each part is the player's per-round number divided by the formula's average
+    (0.679 kills, 0.317 survival, 1.277 multi-kill points). Multi-kill points:
+    1, 4, 9, 16, 25 for a round with 1 to 5 kills. Single-kill rounds are kills
+    left over after the 2k to 5k rounds."""
+    r = p.get("rounds_played") or 0
+    if not r:
+        return None
+    mk = p.get("multi_kills") or {}
+    n2, n3, n4, n5 = (mk.get(k, 0) for k in ("2k", "3k", "4k", "5k"))
+    n1 = max(0, p["kills"] - (2 * n2 + 3 * n3 + 4 * n4 + 5 * n5))
+    kill_rating = p["kills"] / r / 0.679
+    survival_rating = (r - p["deaths"]) / r / 0.317
+    multi_rating = (n1 + 4 * n2 + 9 * n3 + 16 * n4 + 25 * n5) / r / 1.277
+    return (kill_rating + 0.7 * survival_rating + multi_rating) / 2.7
+
+
+def career_rating(matches: list[Match], steamids) -> float | None:
+    """Rating 1.0 over several games, from the player's summed kills, deaths, rounds
+    and multi-kill rounds (not an average of per-game ratings)."""
+    ids = set(steamids)
+    tot = {"kills": 0, "deaths": 0, "rounds_played": 0,
+           "multi_kills": {"2k": 0, "3k": 0, "4k": 0, "5k": 0}}
+    for m in matches:
+        for p in m.summary["scoreboard"]["my_team"]:
+            if p["steamid"] in ids:
+                for k in ("kills", "deaths", "rounds_played"):
+                    tot[k] += p[k]
+                for k in tot["multi_kills"]:
+                    tot["multi_kills"][k] += (p.get("multi_kills") or {}).get(k, 0)
+    return rating1(tot)
+
+
+def server_placings(match: Match) -> dict[str, dict]:
+    """Each player's Rating 1.0 and place in the server: rank 1 = best.
+    score runs 10 (best) to 1 (worst), spread evenly if the server had other than 10."""
+    sb = match.summary["scoreboard"]
+    players = [p for p in sb["my_team"] + sb["opponents"] if rating1(p) is not None]
+    ordered = sorted(players, key=lambda p: -rating1(p))
+    n = len(ordered)
+    out = {}
+    for i, p in enumerate(ordered):
+        score = 10 if n == 1 else round(1 + 9 * (n - 1 - i) / (n - 1))
+        out[p["steamid"]] = {"rating": round(rating1(p), 2), "rank": i + 1, "of": n, "score": score}
+    return out
+
+
+# ---------- Per-round helpers ----------
+
+def _side_rows(match: Match) -> list[tuple[str, list[dict]]]:
+    """(steamid, round rows) for every player on MOD's side, TREB first."""
+    s = match.summary
+    out = [(s["treb"]["steamid"], s["rounds"])]
+    out += [(d["steamid"], d.get("rounds", [])) for d in s.get("teammates_detail", {}).values()]
+    return out
+
+
+def _player_rows(matches: list[Match], steamids) -> list[dict]:
+    ids = set(steamids)
+    return [r for m in matches for sid, rows in _side_rows(m) if sid in ids for r in rows]
+
+
+# ---------- Opening duels and round wins ----------
+
+def opening_record(matches: list[Match]) -> dict:
+    """Round wins after MOD got the first kill, and after MOD lost the first player.
+    Values are [rounds won, rounds]."""
+    rec = {"first_kill": [0, 0], "first_death": [0, 0]}
+    for m in matches:
+        result = {r["round"]: r["won"] for r in m.summary["rounds"]}
+        first = {}
+        for _sid, rows in _side_rows(m):
+            for r in rows:
+                if r.get("opening_duel") == "won":
+                    first[r["round"]] = "first_kill"
+                elif r.get("opening_duel") == "lost":
+                    first[r["round"]] = "first_death"
+        for rn, kind in first.items():
+            if result.get(rn) is None:
+                continue
+            rec[kind][1] += 1
+            rec[kind][0] += 1 if result[rn] else 0
+    return rec
+
+
+def player_opening_record(matches: list[Match], steamids) -> dict:
+    """For one player: the team's round wins when he won / lost the opening duel."""
+    rec = {"won": [0, 0], "lost": [0, 0]}
+    for r in _player_rows(matches, steamids):
+        o = r.get("opening_duel")
+        if o in rec and r["won"] is not None:
+            rec[o][1] += 1
+            rec[o][0] += 1 if r["won"] else 0
+    return rec
+
+
+# ---------- Economy ----------
+
+BUY_ORDER = ["Pistol", "Full buy vs full buy", "Full buy vs force / half buy", "Full buy vs eco",
+             "Force / half buy", "Eco"]
+
+
+def buy_record(matches: list[Match]) -> dict:
+    """Round wins by MOD's buy (team-average equipment at freeze end). [won, rounds]."""
+    rec = {k: [0, 0] for k in BUY_ORDER}
+    for m in matches:
+        for r in m.summary["rounds"]:
+            tb, eb = r.get("team_buy"), r.get("enemy_buy")
+            if tb == "pistol":
+                key = "Pistol"
+            elif tb == "full":
+                key = {"full": "Full buy vs full buy", "eco": "Full buy vs eco"}.get(
+                    eb, "Full buy vs force / half buy")
+            elif tb == "force/half":
+                key = "Force / half buy"
+            elif tb == "eco":
+                key = "Eco"
+            else:
+                continue
+            if r["won"] is None:
+                continue
+            rec[key][1] += 1
+            rec[key][0] += 1 if r["won"] else 0
+    return rec
+
+
+# ---------- Player: when it matters ----------
+
+def won_lost_damage(matches: list[Match], steamids) -> dict:
+    """Average damage per round in rounds MOD won and in rounds MOD lost."""
+    won = [r["damage"] for r in _player_rows(matches, steamids) if r["won"] is True]
+    lost = [r["damage"] for r in _player_rows(matches, steamids) if r["won"] is False]
+    return {"won": round(sum(won) / len(won), 1) if won else None,
+            "lost": round(sum(lost) / len(lost), 1) if lost else None,
+            "won_rounds": len(won), "lost_rounds": len(lost)}
+
+
+def untraded_early_deaths(matches: list[Match], steamids) -> dict:
+    """Deaths in the first 30 seconds of a round that no teammate traded."""
+    rows = _player_rows(matches, steamids)
+    count = sum(1 for r in rows if r.get("died") and r.get("death_time_s") is not None
+                and r["death_time_s"] <= EARLY_DEATH_SECONDS and r.get("traded") is False)
+    return {"count": count, "deaths": sum(1 for r in rows if r.get("died")), "rounds": len(rows)}
+
+
+# ---------- Caller ----------
+
+def caller_record(matches: list[Match], notes: dict) -> dict:
+    """Matches and rounds won per caller, for matches where the caller is recorded
+    in reports/match_notes.json. Unrecorded matches are left out, not guessed."""
+    rec = {}
+    for m in matches:
+        caller = (notes.get(m.match_id) or {}).get("caller")
+        if not caller:
+            continue
+        c = rec.setdefault(caller, {"matches": [0, 0], "rounds": [0, 0]})
+        c["matches"][1] += 1
+        c["matches"][0] += 1 if m.summary["score"]["result"] == "win" else 0
+        rows = [r for r in m.summary["rounds"] if r["won"] is not None]
+        c["rounds"][1] += len(rows)
+        c["rounds"][0] += sum(1 for r in rows if r["won"])
+    return rec
+
+
+# ---------- Bomb (newer demos only) ----------
+
+def bomb_record(matches: list[Match]) -> dict | None:
+    """Post-plant win % (MOD on T, bomb planted) and retake win % (MOD on CT, bomb
+    planted). None if no demo has bomb data yet."""
+    rec = {"post_plant": [0, 0], "retake": [0, 0]}
+    seen = False
+    for m in matches:
+        for r in m.summary["rounds"]:
+            if "bomb_planted" not in r or r["won"] is None:
+                continue
+            seen = True
+            if not r["bomb_planted"]:
+                continue
+            key = "post_plant" if r["side"] == "T" else "retake"
+            rec[key][1] += 1
+            rec[key][0] += 1 if r["won"] else 0
+    return rec if seen else None
+
+
+# ---------- Positions (newer demos only) ----------
+
+def positions(matches: list[Match], steamids) -> dict:
+    """Per map and side: where the player was 20 seconds into the round (setup),
+    and where he died. Place names are the game's own callouts. Most common first."""
+    ids = set(steamids)
+    acc = {}
+    for m in matches:
+        for sid, rows in _side_rows(m):
+            if sid not in ids:
+                continue
+            for r in rows:
+                if not r.get("place_20s") and not r.get("death_place"):
+                    continue
+                d = acc.setdefault(m.map, {}).setdefault(r["side"], {"setup": Counter(), "deaths": Counter()})
+                if r.get("place_20s"):
+                    d["setup"][r["place_20s"]] += 1
+                if r.get("died") and r.get("death_place"):
+                    d["deaths"][r["death_place"]] += 1
+    return {mp: {side: {k: c.most_common() for k, c in v.items()} for side, v in sides.items()}
+            for mp, sides in acc.items()}

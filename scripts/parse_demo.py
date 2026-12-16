@@ -55,6 +55,7 @@ import pandas as pd
 
 TRADE_WINDOW_SECONDS = 5.0
 FALLBACK_TICKRATE = 64
+SETUP_SECONDS = 20  # where a player is this long after freeze end = their setup spot
 SIDE_NAME = {2: "T", 3: "CT"}
 SIDE_NUM = {"T": 2, "CT": 3}
 UTILITY_DAMAGE_WEAPONS = {"hegrenade", "inferno", "molotov", "incgrenade"}
@@ -354,6 +355,33 @@ def analyse(demo_path, display_name, args, W):
     for row in defuses.itertuples(index=False):
         defuse_rounds[to_sid(row.user_steamid)].append(round_of(row.tick)[0])
 
+    # ---------------- Places (the game's own callout names, e.g. "BombsiteB") ----------------
+    # Where each player was SETUP_SECONDS into the round, and where everyone was at each
+    # kill and bomb plant. Added 2026-12-16; older stats files don't have these fields.
+    setup_tick = {rd["n"]: rd["start"] + SETUP_SECONDS * tickrate for rd in rounds
+                  if rd["start"] + SETUP_SECONDS * tickrate < rd["end"]}
+    place_at = {}   # (tick, sid) -> (place name or None, alive)
+    try:
+        wanted = set(setup_tick.values()) | {int(x) for x in kills["tick"]} | \
+                 ({int(x) for x in plants["tick"]} if not plants.empty else set())
+        pl = parser.parse_ticks(["last_place_name", "is_alive"], ticks=sorted(wanted))
+        for row in pl.to_dict("records"):
+            name = row.get("last_place_name")
+            name = name if isinstance(name, str) and name else None
+            alive = row.get("is_alive")
+            place_at[(int(row["tick"]), to_sid(row["steamid"]))] = (name, alive is True)
+    except Exception as e:
+        log_warn(W, f"couldn't read player places ({e}); positions unavailable.")
+
+    def place(tick, sid):
+        return place_at.get((int(tick), sid), (None, False))[0]
+
+    plant_info = {}  # round -> place name of the plant
+    for row in plants.itertuples(index=False):
+        rn, live = round_of(row.tick)
+        if rn is not None and live:
+            plant_info[rn] = place(row.tick, to_sid(row.user_steamid))
+
     # ---------------- Per-round analysis for every player ----------------
     pstats = defaultdict(lambda: defaultdict(int))
     kast_rounds = defaultdict(set)
@@ -472,6 +500,15 @@ def analyse(demo_path, display_name, args, W):
                 "enemy_alive_at_start": len(roster.get(rn, {}).get(5 - my_t, [])),
                 "kast": rn in kast_rounds[sid],
                 "clutch": f"1v{clutch['vs']}" if clutch else None,
+                "place_20s": (place(setup_tick[rn], sid)
+                              if rn in setup_tick and place_at.get((setup_tick[rn], sid), (None, False))[1]
+                              else None),
+                "death_place": place(p_death["tick"], sid) if p_death else None,
+                "killer_place": (place(p_death["tick"], p_death["_attacker_steamid"])
+                                 if p_death and p_death["_attacker_steamid"] not in ("", sid) else None),
+                "kill_places": [place(k["tick"], sid) for k in p_kills],
+                "bomb_planted": rn in plant_info,
+                "plant_place": plant_info.get(rn),
             })
 
     # ---------------- Summaries ----------------
@@ -637,6 +674,8 @@ def analyse(demo_path, display_name, args, W):
             "buy_labels": "team-average equipment value at freeze end: <1500 eco, <3500 force/half, else full; rounds 1 and 13 = pistol",
             "kast": "round with a kill, assist, survival, or being traded",
             "exit_kills": "kills after the round had already been decided (counted in K/D only)",
+            "places": f"in-game callout names (last_place_name); place_20s = where the player was {SETUP_SECONDS}s after freeze end (None if dead); death_place / killer_place / kill_places at the kill tick",
+            "bomb_planted": "a live-round plant in this round (either team); plant_place = planter's callout",
         },
         "parsed_at": datetime.now(timezone.utc).isoformat(),
     }
@@ -675,24 +714,26 @@ def write_outputs(out_dir, payload):
                      f"{p['headshot_pct']} | {p['kast_pct']} | {p['opening_wins']}-{p['opening_losses']} | "
                      f"{p['traded_deaths']} | {u['flashes_thrown']} | {u['enemies_flashed']} |")
     L += ["", "## TREB round by round",
-          "| Rd | Side | Won | Team buy | Enemy buy | My equip | K | Dmg | Died @s | Killed by | Traded | Opening | Clutch |",
-          "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+          "| Rd | Side | Won | Team buy | Enemy buy | My equip | K | Dmg | Died @s | Killed by | Traded | Opening | Clutch | Spot @20s | Died at | Bomb |",
+          "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in s["rounds"]:
         died = (r["death_time_s"] if r["death_time_s"] is not None else "post") if r["died"] else "-"
         L.append(f"| {r['round']} | {r['side']} | {'W' if r['won'] else 'L'} | {r['team_buy']} | {r['enemy_buy']} | "
                  f"{r['my_equip']} | {r['kills']} | {r['damage']} | {died} | "
                  f"{(r['killed_by'] or '') + (' (' + str(r['killed_by_weapon']) + ')' if r['killed_by'] else '')} | "
-                 f"{'' if r['traded'] is None else ('yes' if r['traded'] else 'no')} | {r['opening_duel'] or ''} | {r['clutch'] or ''} |")
+                 f"{'' if r['traded'] is None else ('yes' if r['traded'] else 'no')} | {r['opening_duel'] or ''} | {r['clutch'] or ''} | "
+                 f"{r.get('place_20s') or ''} | {r.get('death_place') or ''} | {(r.get('plant_place') or 'planted') if r.get('bomb_planted') else ''} |")
     L += ["", "## TREB detail", "```json", json.dumps(s["treb"], indent=2, default=str), "```"]
     for name, d in s.get("teammates_detail", {}).items():
         L += ["", f"## {name}: round by round" + ("" if d.get("is_mod_roster") else " (not on MOD roster)"),
-              "| Rd | Side | Won | My equip | K | Dmg | Died @s | Killed by | Traded | Opening | Clutch |",
-              "|---|---|---|---|---|---|---|---|---|---|---|"]
+              "| Rd | Side | Won | My equip | K | Dmg | Died @s | Killed by | Traded | Opening | Clutch | Spot @20s | Died at |",
+              "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
         for r in d["rounds"]:
             died = (r["death_time_s"] if r["death_time_s"] is not None else "post") if r["died"] else "-"
             L.append(f"| {r['round']} | {r['side']} | {'W' if r['won'] else 'L'} | {r['my_equip']} | {r['kills']} | "
                      f"{r['damage']} | {died} | {r['killed_by'] or ''} | "
-                     f"{'' if r['traded'] is None else ('yes' if r['traded'] else 'no')} | {r['opening_duel'] or ''} | {r['clutch'] or ''} |")
+                     f"{'' if r['traded'] is None else ('yes' if r['traded'] else 'no')} | {r['opening_duel'] or ''} | {r['clutch'] or ''} | "
+                     f"{r.get('place_20s') or ''} | {r.get('death_place') or ''} |")
     md_path.write_text("\n".join(L), encoding="utf-8")
     print(f"\nWrote {json_path}\nWrote {md_path}")
     if payload["warnings"]:

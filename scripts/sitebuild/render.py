@@ -6,7 +6,7 @@ from pathlib import Path
 
 import markdown as md_lib
 
-from . import charts
+from . import charts, insights
 from .data import Match, motm, player_rows, player_totals, roster_sid_names, team_record
 from .privacy import (all_opponent_names, all_stand_in_names, display_name, opponent_map,
                       scrub_text, stand_in_map)
@@ -102,7 +102,45 @@ def _motm_text(m: Match, roster_sids) -> str:
             f'({_fmt(p["adr"])} ADR, {_fmt(p["kast_pct"], "%")} KAST)')
 
 
-def render_home(matches: list[Match], roster: list[dict], team_md: str) -> str:
+RATING_NOTE = ("Rating 1.0 is HLTV's published formula (kills, survival and multi-kill rounds "
+               "per round); about 1.00 is average. Placing is where that rating finished among "
+               "everyone in the server: 10/10 best, 1/10 worst. It doesn't count damage, utility "
+               "or trades, so read it next to ADR and KAST.")
+
+
+def _pct(rec) -> str:
+    won, n = rec
+    return f"{round(100 * won / n)}% ({won} of {n})" if n else "–"
+
+
+def _team_stats_rows(matches: list[Match], notes: dict) -> list[list]:
+    """Rows of (measure, value) for the team stats table, from the given matches."""
+    op = insights.opening_record(matches)
+    rows = [["Round wins after MOD's first kill", _pct(op["first_kill"])],
+            ["Round wins after MOD's first death", _pct(op["first_death"])]]
+    for k, v in insights.buy_record(matches).items():
+        if v[1]:
+            rows.append([escape(k), _pct(v)])
+    bomb = insights.bomb_record(matches)
+    if bomb:
+        rows.append(["Post-plant (MOD planted on T)", _pct(bomb["post_plant"])])
+        rows.append(["Retakes (enemy planted, MOD on CT)", _pct(bomb["retake"])])
+    return rows
+
+
+def _caller_table(matches: list[Match], notes: dict) -> str:
+    rec = insights.caller_record(matches, notes)
+    if not rec:
+        return "<p>No callers recorded yet.</p>"
+    rows = [[escape(c), f'{v["matches"][0]}-{v["matches"][1] - v["matches"][0]}', _pct(v["rounds"])]
+            for c, v in sorted(rec.items())]
+    return (_table(["Caller", "Matches W-L", "Rounds won"], rows)
+            + '<p class="legend">Only matches where the caller was recorded.</p>')
+
+
+def render_home(matches: list[Match], roster: list[dict], team_md: str,
+                notes: dict | None = None) -> str:
+    notes = notes or {}
     sids = roster_sid_names(roster)
     maps = _available_maps()
     rec = team_record(matches)
@@ -125,6 +163,9 @@ def render_home(matches: list[Match], roster: list[dict], team_md: str) -> str:
         f'<section><h2>Players</h2><ul class="players">{players}</ul></section>'
         "<section><h2>Record by map</h2>"
         + _table(["Map", "Won", "Lost"], map_rows)
+        + "</section><section><h2>Team stats</h2><p>Every match, counted from the demos.</p>"
+        + _table(["Measure", "Rounds won"], _team_stats_rows(matches, notes))
+        + "<h2>By caller</h2>" + _caller_table(matches, notes)
         + '</section><section class="prose">'
         + render_markdown(_cross_match_scrub(team_md, matches, roster))
         + '</section><section id="matches"><h2>Matches (newest first)</h2>'
@@ -138,52 +179,93 @@ def render_home(matches: list[Match], roster: list[dict], team_md: str) -> str:
 def render_player(player: dict, matches: list[Match], profile_md: str,
                   roster: list[dict] | None = None) -> str:
     roster = roster or [player]
-    t = player_totals(matches, player.get("steamids", player["steamid"]))
+    ids = player.get("steamids", [player["steamid"]])
+    t = player_totals(matches, ids)
     kd = round(t["kills"] / t["deaths"], 2) if t["deaths"] else None
+    placings = [pl for m in matches for sid, pl in insights.server_placings(m).items() if sid in ids]
+    career = insights.career_rating(matches, ids)
+    avg_place = round(sum(pl["score"] for pl in placings) / len(placings), 1) if placings else None
     totals = _table(
-        ["Matches", "Rounds", "K / D / A", "K/D", "ADR", "KAST", "HS", "Opening duels W-L",
-         "Trade kills", "Deaths traded"],
+        ["Matches", "Rounds", "K / D / A", "K/D", "ADR", "KAST", "Rating 1.0", "Server placing (avg)",
+         "HS", "Opening duels W-L", "Trade kills", "Deaths traded"],
         [[t["matches"], t["rounds"], f'{t["kills"]} / {t["deaths"]} / {t["assists"]}', _fmt(kd),
-          _fmt(t["adr"]), _fmt(t["kast_pct"], "%"), _fmt(t["hs_pct"], "%"),
+          _fmt(t["adr"]), _fmt(t["kast_pct"], "%"),
+          _fmt(round(career, 2) if career is not None else None),
+          _fmt(avg_place, "/10"), _fmt(t["hs_pct"], "%"),
           f'{t["opening_wins"]}-{t["opening_losses"]}', t["trade_kills"], t["traded_deaths"]]])
-    adr_pts, kast_pts, log_rows = [], [], []
+    totals += f'<p class="legend">{escape(RATING_NOTE)}</p>'
+    po = insights.player_opening_record(matches, ids)
+    wl = insights.won_lost_damage(matches, ids)
+    ue = insights.untraded_early_deaths(matches, ids)
+    matters = _table(["Measure", "Value"], [
+        ["Rounds won when he won the opening duel", _pct(po["won"])],
+        ["Rounds won when he lost the opening duel", _pct(po["lost"])],
+        ["Damage per round in rounds MOD won", f'{_fmt(wl["won"])} ({wl["won_rounds"]} rounds)'],
+        ["Damage per round in rounds MOD lost", f'{_fmt(wl["lost"])} ({wl["lost_rounds"]} rounds)'],
+        ["Untraded deaths in the first 30 seconds",
+         f'{ue["count"]} of {ue["deaths"]} deaths ({round(100 * ue["count"] / ue["deaths"]) if ue["deaths"] else 0}%)'],
+    ])
+    pos = insights.positions(matches, ids)
+    pos_html = ""
+    if pos:
+        prow = []
+        for mp, sides in sorted(pos.items()):
+            for side, d in sorted(sides.items()):
+                fmt = lambda items: escape(", ".join(f"{n} ({c})" for n, c in items[:4])) or "–"
+                prow.append([escape(map_label(mp)), side, fmt(d["setup"]), fmt(d["deaths"])])
+        pos_html = ("<section><h2>Positions</h2><p>From demos parsed since 2026-12-16. Spot = where he "
+                    "was 20 seconds into the round, in the game's own callout names; counts in brackets.</p>"
+                    + _table(["Map", "Side", "Spot at 20s", "Died at"], prow) + "</section>")
+    adr_pts, kast_pts, place_pts, log_rows = [], [], [], []
     for i, m in enumerate(matches, 1):
-        d = player_rows(m, player.get("steamids", player["steamid"]))
+        d = player_rows(m, ids)
         if d is None:
             continue
         short = map_label(m.map)
         adr_pts.append((short, d["adr"]))
         kast_pts.append((short, d["kast_pct"]))
+        pl = insights.server_placings(m).get(d["steamid"])
+        place_pts.append((short, pl["score"] if pl else None))
         s = m.summary["score"]
         log_rows.append([
             f'<a href="../matches/{m.match_id}.html">Match {i}: {escape(short)}</a>',
             f'{s["my_team"]}-{s["opponents"]} {_result_badge(m)}',
-            f'{d["kills"]}-{d["deaths"]}', _fmt(d["adr"]), _fmt(d["kast_pct"], "%")])
+            f'{d["kills"]}-{d["deaths"]}', _fmt(d["adr"]), _fmt(d["kast_pct"], "%"),
+            _fmt(pl["rating"] if pl else None), f'{pl["score"]}/10' if pl else "–"])
     body = (
         f'<h1>{escape(player["name"])}</h1><section>{totals}</section>'
         '<section class="charts"><div><h2>ADR by match</h2>'
         + charts.trend_chart(adr_pts, f'{player["name"]} ADR', color=charts.T_GOLD)
         + "</div><div><h2>KAST % by match</h2>"
         + charts.trend_chart(kast_pts, f'{player["name"]} KAST %', y_max=100)
-        + '</div></section><section class="prose">'
+        + "</div><div><h2>Server placing by match (out of 10)</h2>"
+        + charts.trend_chart(place_pts, f'{player["name"]} server placing', y_max=10)
+        + '</div></section>'
+        + "<section><h2>When it matters</h2>" + matters + "</section>" + pos_html
+        + '<section class="prose">'
         + render_markdown(_cross_match_scrub(profile_md, matches, roster))
         + "</section><section><h2>Matches</h2>"
-        + _table(["Match", "Score", "K-D", "ADR", "KAST"], log_rows)
+        + _table(["Match", "Score", "K-D", "ADR", "KAST", "Rating 1.0", "Placing"], log_rows)
         + "</section>"
     )
     return _shell(player["name"], body, roster, "../")
 
 
 def _scoreboard(m: Match, side: str, sids: set[str]) -> str:
+    placings = insights.server_placings(m)
     rows = []
     for p in m.summary["scoreboard"][side]:
+        pl = placings.get(p["steamid"])
         rows.append([escape(display_name(m, p, sids)), p["kills"], p["deaths"], p["assists"],
                      _fmt(p["adr"]), _fmt(p["kast_pct"], "%"),
-                     f'{p["opening_wins"]}-{p["opening_losses"]}'])
-    return _table(["Player", "K", "D", "A", "ADR", "KAST", "Opening W-L"], rows, "score")
+                     f'{p["opening_wins"]}-{p["opening_losses"]}',
+                     _fmt(pl["rating"] if pl else None), f'{pl["score"]}/10' if pl else "–"])
+    return _table(["Player", "K", "D", "A", "ADR", "KAST", "Opening W-L", "Rating 1.0", "Placing"],
+                  rows, "score")
 
 
 def _round_table(m: Match, rounds: list[dict], names: dict[str, str]) -> str:
+    has_places = any(r.get("place_20s") or r.get("death_place") for r in rounds)
     rows = []
     for r in rounds:
         killer = r.get("killed_by")
@@ -192,13 +274,16 @@ def _round_table(m: Match, rounds: list[dict], names: dict[str, str]) -> str:
                      escape(f'{r["team_buy"]} vs {r["enemy_buy"]}'), r["kills"], r["damage"],
                      escape(killer) if r["died"] else "survived",
                      escape(r["opening_duel"] or ""), "yes" if r["kast"] else "no"])
-    return _table(["Round", "Side", "Result", "Buy", "Kills", "Damage", "Died to", "Opening", "KAST"],
-                  rows, "rounds")
+        if has_places:
+            rows[-1] += [escape(r.get("place_20s") or ""), escape(r.get("death_place") or "")]
+    head = ["Round", "Side", "Result", "Buy", "Kills", "Damage", "Died to", "Opening", "KAST"]
+    return _table(head + (["Spot at 20s", "Died at"] if has_places else []), rows, "rounds")
 
 
 def render_match(match: Match, roster: list[dict], review_md: str | None,
                  number: int | None = None, other_opponents: set[str] | None = None,
-                 other_stand_ins: set[str] | None = None) -> str:
+                 other_stand_ins: set[str] | None = None, notes: dict | None = None) -> str:
+    notes = notes or {}
     s = match.summary
     sids = roster_sid_names(roster)
     opp = opponent_map(match)
@@ -216,6 +301,8 @@ def render_match(match: Match, roster: list[dict], review_md: str | None,
     )
     head += (f'<p class="motm" title="{escape(MOTM_RULE)}">Man of the match: '
              f'<strong>{_motm_text(match, sids)}</strong></p>')
+    caller = (notes.get(match.match_id) or {}).get("caller")
+    head += f"<p>Caller: {escape(caller) if caller else 'not recorded'}.</p>"
     if s.get("disconnects"):
         dc = ", ".join(f'{escape(names.get(d["player"], "a player"))} (round {d["round"]})'
                        for d in s["disconnects"])
@@ -244,7 +331,10 @@ def render_match(match: Match, roster: list[dict], review_md: str | None,
                                  ("ct won", "CT won"), ("ct lost", "CT lost")])
         + '<span>Tap or hover a round for the buys.</span></p></section>'
         + "<section><h2>MOD</h2>" + _scoreboard(match, "my_team", sids)
-        + "<h2>Opponents</h2>" + _scoreboard(match, "opponents", sids) + "</section>"
+        + "<h2>Opponents</h2>" + _scoreboard(match, "opponents", sids)
+        + f'<p class="legend">{escape(RATING_NOTE)}</p></section>'
+        + "<section><h2>Team stats this match</h2>"
+        + _table(["Measure", "Rounds won"], _team_stats_rows([match], notes)) + "</section>"
         + f"<section><h2>Round by round</h2>{details}</section>"
         + f'<section class="prose review">{review}</section>'
     )
