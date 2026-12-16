@@ -220,3 +220,15 @@ p.cardline { margin: .5rem 0; }
   main > section { padding: .1rem .75rem .75rem; }
   th, td { padding: .35rem .45rem; }
 }
+
+/* ---- Team and player logos ---- */
+.matchlogo { width: 120px; height: 120px; margin-left: auto; filter: drop-shadow(0 0 18px rgba(47, 216, 240, .35)); }
+.players a { display: inline-flex; align-items: center; gap: .5rem; padding: .35rem .9rem .35rem .4rem; }
+.chiplogo { width: 36px; height: 36px; }
+/* Each player's badge glows in its own colour; the rest of the page keeps the team theme. */
+.player-sy .herologo { filter: drop-shadow(0 0 24px rgba(255, 214, 0, .35)); }
+.player-dp .herologo { filter: drop-shadow(0 0 24px rgba(214, 64, 255, .35)); }
+.player-rosso .herologo { filter: drop-shadow(0 0 24px rgba(64, 230, 64, .35)); }
+.player-sandz .herologo { filter: drop-shadow(0 0 24px rgba(255, 150, 20, .35)); }
+.player-treb .herologo { filter: drop-shadow(0 0 24px rgba(40, 140, 255, .4)); }
+@media (max-width: 600px) { .matchlogo { width: 72px; height: 72px; } }
