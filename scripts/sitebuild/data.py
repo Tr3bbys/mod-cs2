@@ -14,6 +14,13 @@ class Match:
     summary: dict
 
 
+def load_notes(reports_dir: Path) -> dict:
+    """Facts the demos don't hold, keyed by match ID: e.g. {"<id>": {"caller": "SandZ"}}.
+    Kept locally in reports/match_notes.json. Missing file -> no notes."""
+    path = Path(reports_dir) / "match_notes.json"
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+
+
 def load_matches(reports_dir: Path) -> list[Match]:
     """All parsed matches, oldest first (by match ID). Failed parses are skipped."""
     matches = []
