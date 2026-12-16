@@ -79,3 +79,9 @@ summary { cursor: pointer; padding: .4rem 0; font-weight: 600; }
 details.explainer { margin: .75rem 0; }
 details.explainer summary { cursor: pointer; font-weight: 600; color: var(--t); }
 details.explainer p, details.explainer li { line-height: 1.5; }
+.grade { white-space: nowrap; font-weight: 600; }
+.grade.strong { color: #5FBF77; }
+.grade.avg { color: var(--accent); }
+.grade.weak { color: #E0705F; }
+p.cardline { margin: .5rem 0; }
+table.card td { vertical-align: top; }
