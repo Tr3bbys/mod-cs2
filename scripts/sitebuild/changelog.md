@@ -3,6 +3,31 @@
 Every change to the site, newest first. All stats are counted from our demos;
 nothing is estimated.
 
+## 16 Dec 2026 (evening): tidy-up, all games, and roles from the demos
+
+- **Everything now covers all 21 games.** Some player notes still used
+  figures from the first 13 games. Those have been recalculated, and the
+  player pages now work out their own numbers from every game each time the
+  site is built, so they can't go out of date.
+- **Report cards are easier to read.** They're now at the top of each player
+  page, with a bar for each score, a plain explanation of each area and a tip
+  on how to improve it. Match pages have a table of everyone's scores, with
+  the detail underneath.
+- **More numbers on player pages:** multi-kill rounds, clutches, flashes,
+  grenade damage, AWP kills, each side, each map, and how often you take the
+  first fight on full buys.
+- **Roles now come from the demos.** Each player's notes say how he plays and,
+  from the last three games, where he plays, with a suggestion on whether
+  he's in the right spot. Positions are read 20 seconds after the buy time
+  ends. For example, on Nuke CT Sy and dP^ both play Outside. The data
+  suggests dP^ keeps it and Sy moves to a crossfire on A.
+- **The team plan page has gone.** It was never trialled.
+- **Callers recorded:** rosso for the games he played in the first 18, SandZ
+  for the last three, and no set caller for the three games without rosso.
+- **Premier ratings** on player pages now come straight from the latest demo.
+  The old estimated bands have been removed.
+- A few old match notes were corrected where a "best ever" claim was wrong.
+
 ## 16 Dec 2026 (later): report cards
 
 **A report card for every player, on every game**

@@ -52,10 +52,6 @@ def build(root: Path, out: Path) -> list[str]:
     if changelog.exists():
         _write(out / "whatsnew.html",
                render.render_changelog(changelog.read_text(encoding="utf-8"), matches, roster))
-    plan = root / "profiles" / "team-plan.md"
-    if plan.exists():
-        _write(out / "plan.html",
-               render.render_plan(plan.read_text(encoding="utf-8"), matches, roster))
     for p in roster:
         profile_md = (root / p["profile_path"]).read_text(encoding="utf-8")
         _write(out / "players" / f'{p["slug"]}.html',

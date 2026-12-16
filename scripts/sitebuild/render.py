@@ -51,8 +51,7 @@ def _available_maps() -> set[str]:
 
 
 def _shell(title: str, body: str, roster: list[dict], base: str) -> str:
-    links = [f'<a href="{base}index.html">Home</a>', f'<a href="{base}plan.html">Team plan</a>',
-             f'<a href="{base}whatsnew.html">What\'s new</a>']
+    links = [f'<a href="{base}index.html">Home</a>', f'<a href="{base}whatsnew.html">What\'s new</a>']
     links += [f'<a href="{base}players/{p["slug"]}.html">{escape(p["name"])}</a>' for p in roster]
     links.append(f'<a href="{base}index.html#matches">Matches</a>')
     return (
@@ -119,16 +118,17 @@ def rating_explainer(example: tuple[str, str, dict] | None = None, open_: bool =
         "<ul>"
         "<li><b>Kills:</b> kills per round, divided by 0.679 (the average kills per round).</li>"
         "<li><b>Survival:</b> share of rounds you were alive at the end, divided by 0.317 "
-        "(the average). This part counts at 0.7 weight.</li>"
+        "(the average). This part counts at 70%.</li>"
         "<li><b>Multi-kills:</b> points per round, divided by 1.277 (the average). A round with "
         "1 kill scores 1 point, 2 kills 4, 3 kills 9, 4 kills 16, an ace 25, so big rounds count "
         "for a lot more.</li>"
         "</ul>",
-        "<p><b>Rating = (Kills + 0.7 &times; Survival + Multi-kills) &divide; 2.7</b></p>",
+        "<p><b>Rating:</b> add the kills score, 70% of the survival score and the multi-kill "
+        "score, then divide by 2.7.</p>",
         "<p>A player's overall rating comes from his totals across all his games, "
         "not an average of the game ratings.</p>",
         "<p><b>Server placing (1 to 10):</b> in each game, all 10 players in the server (both "
-        "teams) are ranked by their rating for that game. Best = 10, worst = 1. The average "
+        "teams) are ranked by their rating for that game. The best gets 10 and the worst gets 1. The average "
         "placing is the average of those scores across a player's games. 5.5 is the middle.</p>",
         "<p><b>What it doesn't count:</b> damage, assists, flashes and other utility, trades, "
         "the bomb, or how much a kill mattered. A support player who flashes, holds a site and "
@@ -141,14 +141,17 @@ def rating_explainer(example: tuple[str, str, dict] | None = None, open_: bool =
             n1, n2, n3, n4, n5 = rp["counts"]
             r = rp["rounds"]
             parts.append(
-                f"<p><b>Worked example: {escape(name)}, {escape(label)}.</b> "
-                f"{rp['kills']} kills in {r} rounds: {rp['kills']} &divide; {r} &divide; 0.679 = "
-                f"{rp['kill']:.2f}. Alive at the end of {rp['survived']} of {r} rounds: "
-                f"{rp['survived']} &divide; {r} &divide; 0.317 = {rp['survival']:.2f}. "
-                f"Multi-kill points {rp['points']} ({n1}&times;1 + {n2}&times;4 + {n3}&times;9 + "
-                f"{n4}&times;16 + {n5}&times;25): {rp['points']} &divide; {r} &divide; 1.277 = "
-                f"{rp['multi']:.2f}. Rating = ({rp['kill']:.2f} + 0.7 &times; {rp['survival']:.2f} "
-                f"+ {rp['multi']:.2f}) &divide; 2.7 = <b>{rp['rating']:.2f}</b>.</p>")
+                f"<p><b>Worked example: {escape(name)}, {escape(label)}.</b></p><ul>"
+                f"<li><b>Kills:</b> {rp['kills']} kills in {r} rounds is {rp['kills'] / r:.2f} a round. "
+                f"Divided by the average of 0.679, that scores {rp['kill']:.2f}.</li>"
+                f"<li><b>Survival:</b> alive at the end of {rp['survived']} of {r} rounds is "
+                f"{rp['survived'] / r:.2f}. Divided by the average of 0.317, that scores "
+                f"{rp['survival']:.2f}.</li>"
+                f"<li><b>Multi-kills:</b> {n1} one-kill, {n2} two-kill, {n3} three-kill, {n4} four-kill "
+                f"and {n5} five-kill rounds make {rp['points']} points, or {rp['points'] / r:.2f} a round. "
+                f"Divided by the average of 1.277, that scores {rp['multi']:.2f}.</li>"
+                f"<li><b>Rating:</b> {rp['kill']:.2f} plus 70% of {rp['survival']:.2f} plus "
+                f"{rp['multi']:.2f}, divided by 2.7, is <b>{rp['rating']:.2f}</b>.</li></ul>")
     attr = " open" if open_ else ""
     return (f'<details class="explainer"{attr}><summary>How the rating and placing work</summary>'
             + "".join(parts) + "</details>")
@@ -183,29 +186,43 @@ def _home_explainer(matches: list[Match], roster: list[dict]) -> str:
     return rating_explainer(ex, open_=True)
 
 
-CARD_NOTE = ("How the report card works: each stat is ranked against every player in the same "
-             "server (both teams) and scored 1 to 10, the same way as the server placing (10 = best "
-             "in the game). An area's score is the average of its stats. 7 or more = Strong, "
-             "4 or less = Work on, in between = Average. The overall card averages his games. "
-             "Discipline compares with MOD's side only, because the demos give that detail for "
-             "our side but not for the opponents. Positioning isn't graded: the demos only give "
-             "area names, not angles.")
+CARD_NOTE = ("How the scores work: each stat is ranked against everyone in the same game (both "
+             "teams) and scored from 1 to 10, the same way as the server placing, so 10 means best "
+             "in that game. An area's score is the average of its stats, and the overall card "
+             "averages all his games. 7 or more is Strong, 4 or less is Work on, and anything in "
+             "between is Average. Discipline is compared with our side only, because the demos "
+             "only give that detail for us. Positioning isn't scored, because the demos only show "
+             "which area of the map a player was in, not the angle he held.")
 
 _AREA_METRICS = {a: [m[0] for m in ms] for a, _n, ms in reportcard.LOBBY_AREAS + reportcard.SIDE_AREAS}
+_SHORT = {"Opening duels": "Openings", "Staying alive": "Alive", "Aim (headshot % only)": "Aim (HS%)"}
+
+
+def _cls(score: float) -> str:
+    return {"Strong": "strong", "Average": "avg", "Work on": "weak"}[reportcard.verdict(score)]
 
 
 def _grade(score: float) -> str:
-    v = reportcard.verdict(score)
-    cls = {"Strong": "strong", "Average": "avg", "Work on": "weak"}[v]
-    return f'<span class="grade {cls}">{score:.1f}/10 &middot; {v}</span>'
+    return (f'<span class="grade {_cls(score)}">{score:.1f}/10 &middot; '
+            f'{reportcard.verdict(score)}</span>')
+
+
+def _bar(score: float) -> str:
+    return (f'<span class="bar" aria-hidden="true"><span class="fill {_cls(score)}" '
+            f'style="width:{score * 10:.0f}%"></span></span>')
+
+
+def _area_cell(area: str) -> str:
+    meaning = reportcard.AREA_INFO[area][0]
+    return f'<b>{escape(area)}</b><br><span class="small">{escape(meaning)}</span>'
 
 
 def _best_worst_line(card: dict) -> str:
     best, worst = reportcard.strengths_and_work_ons(card)
     if not best:
         return ""
-    return (f'<p class="cardline"><b>Best areas:</b> {escape(", ".join(best))}. '
-            f'<b>Weakest areas:</b> {escape(", ".join(worst))}.</p>')
+    return (f'<p class="cardline"><b>Best areas:</b> {escape(" and ".join(best))}. '
+            f'<b>Weakest areas:</b> {escape(" and ".join(worst))}.</p>')
 
 
 def _match_card_table(card: dict) -> str:
@@ -214,44 +231,87 @@ def _match_card_table(card: dict) -> str:
         if area not in card:
             continue
         v = card[area]
-        detail = "<br>".join(f"{escape(lab)}: <b>{escape(val)}</b> (avg {escape(avg)})"
+        detail = "<br>".join(f"{escape(lab)}: <b>{escape(val)}</b> (game average {escape(avg)})"
                              for lab, val, avg in v["metrics"])
-        rows.append([escape(area), _grade(v["score"]), detail])
-    return _table(["Area", "Score", "His numbers vs the average"], rows, "card")
+        rows.append([_area_cell(area), _bar(v["score"]) + _grade(v["score"]), detail])
+    return _table(["Area", "Score", "His numbers"], rows, "card")
 
 
-def _career_card_html(matches: list[Match], ids, name: str) -> str:
+def _career_card_html(matches: list[Match], ids) -> str:
     card = reportcard.career_card(matches, ids)
     if not card:
         return ""
-    rows = [[escape(a), _grade(card[a]["score"]), escape("; ".join(_AREA_METRICS[a])), card[a]["games"]]
+    games = max(v["games"] for v in card.values())
+    rows = [[_area_cell(a), _bar(card[a]["score"]) + _grade(card[a]["score"]),
+             escape(reportcard.AREA_INFO[a][1])]
             for a in reportcard.AREA_NAMES if a in card]
-    html_ = ("<section><h2>Report card</h2>" + _best_worst_line(card)
-             + _table(["Area", "Score (all games)", "Made up of", "Games"], rows, "card"))
+    html_ = (f"<section><h2>Report card</h2><p>Across all {games} of his games.</p>"
+             + _best_worst_line(card)
+             + _table(["Area", "Score", "How to improve"], rows, "card"))
     own = [m for m in matches if reportcard.match_card(m, ids)]
     if own:
         last = own[-1]
         lc = reportcard.match_card(last, ids)
-        html_ += (f"<details><summary>Latest game: {escape(_game_label(last))}</summary>"
+        html_ += (f"<details><summary>His latest game: {escape(_game_label(last))}</summary>"
                   + _best_worst_line(lc) + _match_card_table(lc) + "</details>")
     return html_ + f'<p class="legend">{escape(CARD_NOTE)}</p></section>'
 
 
 def _match_cards_html(match: Match, roster: list[dict]) -> str:
-    parts = []
-    for p in roster:
-        card = reportcard.match_card(match, p.get("steamids", [p["steamid"]]))
-        if not card:
-            continue
-        best, worst = reportcard.strengths_and_work_ons(card)
-        summary = escape(p["name"])
-        if best:
-            summary += escape(f": best {', '.join(best)}; weakest {', '.join(worst)}")
-        parts.append(f"<details><summary>{summary}</summary>{_match_card_table(card)}</details>")
-    if not parts:
+    cards = [(p, reportcard.match_card(match, p.get("steamids", [p["steamid"]]))) for p in roster]
+    cards = [(p, c) for p, c in cards if c]
+    if not cards:
         return ""
-    return ("<section><h2>Report cards</h2>" + "".join(parts)
-            + f'<p class="legend">{escape(CARD_NOTE)}</p></section>')
+    areas = [a for a in reportcard.AREA_NAMES if any(a in c for _p, c in cards)]
+    grid = [[escape(p["name"])] + [
+        (f'<span class="grade {_cls(c[a]["score"])}">{c[a]["score"]:.1f}</span>' if a in c else "–")
+        for a in areas] for p, c in cards]
+    parts = [f"<details><summary>{escape(p['name'])}: the detail</summary>"
+             + _best_worst_line(c) + _match_card_table(c) + "</details>" for p, c in cards]
+    return ("<section><h2>Report cards</h2><p>Scores out of 10 against everyone in this game. "
+            "Open a player for his numbers.</p>"
+            + _table(["Player"] + [_SHORT.get(a, a) for a in areas], grid, "cardgrid")
+            + "".join(parts) + f'<p class="legend">{escape(CARD_NOTE)}</p></section>')
+
+
+def _more_numbers_html(matches: list[Match], ids) -> str:
+    d = insights.player_detail(matches, ids)
+    if not d["games"]:
+        return ""
+    r, k, de = d["rounds"], d["kills"], d["deaths"]
+    pc = lambda a, b: f"{round(100 * a / b)}%" if b else "–"
+    mk = d["mk"]
+    general = _table(["Measure", "All his games"], [
+        ["Rounds with 2 / 3 / 4 / 5 kills", f'{mk["2k"]} / {mk["3k"]} / {mk["4k"]} / {mk["5k"]}'],
+        ["Clutches won (last player alive)", f'{d["clutch_won"]} of {d["clutch_tries"]}'],
+        ["Clutches won against one or two", f'{d["small_won"]} of {d["small_tries"]}'],
+        ["Flashes thrown", d["flashes"]],
+        ["Enemies blinded per flash", f'{d["enemies_flashed"] / d["flashes"]:.2f}' if d["flashes"] else "–"],
+        ["Teammates blinded", d["team_flashed"]],
+        ["Grenade damage per round", f'{d["util_dmg"] / r:.1f}'],
+        ["AWP kills", f'{d["awp"]} ({pc(d["awp"], k)} of his kills)'],
+        ["Deaths in the first 30 seconds", f'{d["early_deaths"]} ({pc(d["early_deaths"], de)} of his deaths)'],
+        ["Rounds he died without doing damage", f'{d["zero_dmg_deaths"]} ({pc(d["zero_dmg_deaths"], r)} of rounds)'],
+    ])
+    side_rows = [[s, v["rounds"], f'{v["dmg"] / v["rounds"]:.1f}', f'{100 * v["kast"] / v["rounds"]:.0f}%']
+                 for s, v in d["side"].items() if v["rounds"]]
+    style = insights.play_style(matches, ids)
+    style_rows = [[s, v["rounds"], pc(v["duels"], v["rounds"]), f'{v["duels_won"]} of {v["duels"]}',
+                   pc(v["survived"], v["rounds"]),
+                   f'{v["median_death"]:.0f} seconds' if v["median_death"] is not None else "–"]
+                  for s, v in style.items()]
+    maps = insights.by_map(matches, ids)
+    map_rows = [[escape(map_label(mp)), v["games"], f'{v["won"]}-{v["lost"]}', f'{v["adr"]:.1f}',
+                 f'{v["rating"]:.2f}' if v["rating"] is not None else "–"] for mp, v in maps.items()]
+    return ("<section><h2>More numbers (all games)</h2>" + general
+            + "<h3>By side</h3>" + _table(["Side", "Rounds", "ADR", "KAST"], side_rows)
+            + "<h3>How he plays (full-buy rounds)</h3>"
+            + _table(["Side", "Rounds", "Takes the first fight", "First fights won", "Survives",
+                      "Typical time of death"], style_rows)
+            + '<p class="legend">Typical time of death is the middle value: half his deaths come '
+              "before it and half after. Later means he tends to stay alive longer.</p>"
+            + "<h3>By map</h3>" + _table(["Map", "Games", "Won-lost", "ADR", "Rating 1.0"], map_rows)
+            + "</section>")
 
 
 def _pct(rec) -> str:
@@ -315,7 +375,7 @@ def render_home(matches: list[Match], roster: list[dict], team_md: str,
         + '</section><section id="rating">'
         + _home_explainer(matches, roster)
         + '</section><section class="prose">'
-        + render_markdown(_cross_match_scrub(team_md, matches, roster))
+        + render_markdown(_cross_match_scrub(public_sections(team_md), matches, roster))
         + '</section><section id="matches"><h2>Matches (newest first)</h2>'
         + _table(["", "Match", "Score", "MOTM"], match_rows, "matches")
         + f'<p class="legend">{escape(MOTM_RULE)}</p>'
@@ -341,6 +401,10 @@ def render_player(player: dict, matches: list[Match], profile_md: str,
           _fmt(round(career, 2) if career is not None else None),
           _fmt(avg_place, "/10"), _fmt(t["hs_pct"], "%"),
           f'{t["opening_wins"]}-{t["opening_losses"]}', t["trade_kills"], t["traded_deaths"]]])
+    prem, pm = insights.latest_premier(matches, ids)
+    if prem:
+        totals += (f'<p>Premier rating: <b>{prem:,}</b> (after {escape(_game_label(pm))}, '
+                   "the latest game that recorded it).</p>")
     totals += f'<p class="legend">{escape(RATING_NOTE)}</p>'
     own = [m for m in matches if player_rows(m, ids)]
     if own:
@@ -365,8 +429,10 @@ def render_player(player: dict, matches: list[Match], profile_md: str,
             for side, d in sorted(sides.items()):
                 fmt = lambda items: escape(", ".join(f"{n} ({c})" for n, c in items[:4])) or "–"
                 prow.append([escape(map_label(mp)), side, fmt(d["setup"]), fmt(d["deaths"])])
-        pos_html = ("<section><h2>Positions</h2><p>From demos parsed since 2026-12-16. Spot = where he "
-                    "was 20 seconds into the round, in the game's own callout names; counts in brackets.</p>"
+        pos_html = ("<section><h2>Positions</h2><p>Where he was 20 seconds after the buy time ended, "
+                    "and where he died, using the game's own names for each area of the map. The "
+                    "number in brackets is how many rounds. Only games added from 16 December 2026 "
+                    "onwards record this.</p>"
                     + _table(["Map", "Side", "Spot at 20s", "Died at"], prow) + "</section>")
     adr_pts, kast_pts, place_pts, log_rows = [], [], [], []
     for i, m in enumerate(matches, 1):
@@ -385,7 +451,9 @@ def render_player(player: dict, matches: list[Match], profile_md: str,
             f'{d["kills"]}-{d["deaths"]}', _fmt(d["adr"]), _fmt(d["kast_pct"], "%"),
             _fmt(pl["rating"] if pl else None), f'{pl["score"]}/10' if pl else "–"])
     body = (
-        f'<h1>{escape(player["name"])}</h1><section>{totals}</section>'
+        f'<h1>{escape(player["name"])}</h1>'
+        + _career_card_html(matches, ids)
+        + f'<section><h2>Totals (all {t["matches"]} games)</h2>{totals}</section>'
         '<section class="charts"><div><h2>ADR by match</h2>'
         + charts.trend_chart(adr_pts, f'{player["name"]} ADR', color=charts.T_GOLD)
         + "</div><div><h2>KAST % by match</h2>"
@@ -393,10 +461,10 @@ def render_player(player: dict, matches: list[Match], profile_md: str,
         + "</div><div><h2>Server placing by match (out of 10)</h2>"
         + charts.trend_chart(place_pts, f'{player["name"]} server placing', y_max=10)
         + '</div></section>'
-        + _career_card_html(matches, ids, player["name"])
-        + "<section><h2>When it matters</h2>" + matters + "</section>" + pos_html
-        + '<section class="prose">'
-        + render_markdown(_cross_match_scrub(profile_md, matches, roster))
+        + "<section><h2>When it matters</h2>" + matters + "</section>"
+        + _more_numbers_html(matches, ids) + pos_html
+        + '<section class="prose"><h2>Coach\'s notes</h2>'
+        + render_markdown(_cross_match_scrub(public_sections(profile_md), matches, roster))
         + "</section><section><h2>Matches</h2>"
         + _table(["Match", "Score", "K-D", "ADR", "KAST", "Rating 1.0", "Placing"], log_rows)
         + "</section>"
@@ -496,23 +564,19 @@ def render_match(match: Match, roster: list[dict], review_md: str | None,
     return _shell(title, body, roster, "../")
 
 
-# Sections of the plan kept off the public page: questions meant for one
-# player at a time, and the internal change log.
-_PLAN_PRIVATE_SECTIONS = ("Open questions", "Change log")
+# Sections of a profile kept off the public page: the running match log (the page
+# builds its own from the demos), open questions and private notes.
+PRIVATE_SECTIONS = ("Match log", "Open questions", "Private notes", "Identity")
+
+
+def public_sections(md: str) -> str:
+    """The markdown without its private sections (matched by the start of the heading)."""
+    parts = re.split(r"\n(?=## )", md)
+    return "\n".join(s for s in parts
+                     if not any(s.startswith(f"## {name}") for name in PRIVATE_SECTIONS))
 
 
 def render_changelog(changelog_md: str, matches: list[Match], roster: list[dict]) -> str:
     """Patch notes for the team: what changed on the site and why."""
     body = '<section class="prose">' + render_markdown(_cross_match_scrub(changelog_md, matches, roster)) + "</section>"
     return _shell("What's new", body, roster, "")
-
-
-def render_plan(plan_md: str, matches: list[Match], roster: list[dict]) -> str:
-    """The locked team plan: roles, round structure, map setups and trial measures."""
-    sections = re.split(r"\n(?=## )", plan_md)
-    kept = [s for s in sections
-            if not any(s.startswith(f"## {name}") for name in _PLAN_PRIVATE_SECTIONS)]
-    paras = re.split(r"\n\s*\n", "\n".join(kept))
-    text = "\n\n".join(p for p in paras if not p.strip().startswith("Agreed by"))
-    body = '<section class="prose plan">' + render_markdown(_cross_match_scrub(text, matches, roster)) + "</section>"
-    return _shell("Team plan", body, roster, "")
