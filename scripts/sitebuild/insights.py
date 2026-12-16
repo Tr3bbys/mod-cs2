@@ -243,3 +243,99 @@ def positions(matches: list[Match], steamids) -> dict:
                     d["deaths"][r["death_place"]] += 1
     return {mp: {side: {k: c.most_common() for k, c in v.items()} for side, v in sides.items()}
             for mp, sides in acc.items()}
+
+
+# ---------- Full player numbers (all games) ----------
+
+def player_detail(matches: list[Match], steamids) -> dict:
+    """Totals across every game the player played: multi-kills, clutches, utility,
+    AWP kills, early and zero-damage deaths, and each side's ADR and KAST."""
+    from .data import player_rows
+    ids = list(steamids)
+    t = {"games": 0, "rounds": 0, "kills": 0, "deaths": 0, "mk": {"2k": 0, "3k": 0, "4k": 0, "5k": 0},
+         "clutch_won": 0, "clutch_tries": 0, "small_won": 0, "small_tries": 0,
+         "flashes": 0, "enemies_flashed": 0, "team_flashed": 0, "util_dmg": 0, "awp": 0,
+         "early_deaths": 0, "zero_dmg_deaths": 0,
+         "side": {s: {"rounds": 0, "dmg": 0.0, "kast": 0.0} for s in ("T", "CT")}}
+    for m in matches:
+        d = player_rows(m, ids)
+        if d is None:
+            continue
+        t["games"] += 1
+        t["rounds"] += d["rounds_played"]
+        t["kills"] += d["kills"]
+        t["deaths"] += d["deaths"]
+        for k in t["mk"]:
+            t["mk"][k] += (d.get("multi_kills") or {}).get(k, 0)
+        for c in d.get("clutches") or []:
+            t["clutch_tries"] += 1
+            t["clutch_won"] += bool(c.get("won"))
+            if c.get("vs", 9) <= 2:
+                t["small_tries"] += 1
+                t["small_won"] += bool(c.get("won"))
+        u = d.get("utility") or {}
+        t["flashes"] += u.get("flashes_thrown", 0)
+        t["enemies_flashed"] += u.get("enemies_flashed", 0)
+        t["team_flashed"] += u.get("teammates_flashed", 0)
+        t["util_dmg"] += u.get("utility_damage", 0)
+        t["awp"] += (d.get("kills_by_weapon") or {}).get("awp", 0)
+        rows = d.get("rounds") or []
+        t["early_deaths"] += sum(1 for r in rows if r.get("died") and r.get("death_time_s") is not None
+                                 and r["death_time_s"] <= EARLY_DEATH_SECONDS)
+        t["zero_dmg_deaths"] += sum(1 for r in rows if r.get("died") and not r.get("damage"))
+        for s, v in (d.get("by_side") or {}).items():
+            if s in t["side"] and v.get("rounds"):
+                t["side"][s]["rounds"] += v["rounds"]
+                t["side"][s]["dmg"] += (v.get("adr") or 0) * v["rounds"]
+                t["side"][s]["kast"] += (v.get("kast_pct") or 0) * v["rounds"] / 100
+    return t
+
+
+def by_map(matches: list[Match], steamids) -> dict:
+    """map -> {"games", "won", "lost", "adr", "rating"} for the player's games on it."""
+    from .data import player_rows
+    ids = list(steamids)
+    out = {}
+    for mp in sorted({m.map for m in matches}):
+        mine = [m for m in matches if m.map == mp and player_rows(m, ids)]
+        if not mine:
+            continue
+        rounds = sum(player_rows(m, ids)["rounds_played"] for m in mine)
+        dmg = sum(player_rows(m, ids)["total_damage"] for m in mine)
+        won = sum(1 for m in mine if m.summary["score"]["result"] == "win")
+        out[mp] = {"games": len(mine), "won": won, "lost": len(mine) - won,
+                   "adr": dmg / rounds if rounds else None, "rating": career_rating(mine, ids)}
+    return out
+
+
+def play_style(matches: list[Match], steamids) -> dict:
+    """Per side, on full-buy rounds: how often he takes the first fight, how often he
+    wins it, how often he survives, and the median time he dies."""
+    rows = [r for r in _player_rows(matches, steamids) if r.get("team_buy") == "full"]
+    out = {}
+    for side in ("T", "CT"):
+        rs = [r for r in rows if r.get("side") == side]
+        if not rs:
+            continue
+        duels = [r for r in rs if r.get("opening_duel") in ("won", "lost")]
+        won = sum(1 for r in duels if r["opening_duel"] == "won")
+        times = sorted(r["death_time_s"] for r in rs if r.get("died") and r.get("death_time_s") is not None)
+        mid = len(times) // 2
+        median = None if not times else (times[mid] if len(times) % 2 else (times[mid - 1] + times[mid]) / 2)
+        out[side] = {"rounds": len(rs), "duels": len(duels), "duels_won": won,
+                     "survived": sum(1 for r in rs if not r.get("died")), "median_death": median}
+    return out
+
+
+def latest_premier(matches: list[Match], steamids):
+    """(rating, match) from the newest demo that recorded the player's Premier rating."""
+    ids = set(steamids)
+    for m in reversed(matches):
+        ranks = m.summary.get("ranks") or {}
+        sb = m.summary["scoreboard"]
+        names = {p["name"] for p in sb["my_team"] + sb["opponents"] if p["steamid"] in ids}
+        for name in names:
+            v = ranks.get(name) or {}
+            if v.get("rank_new"):
+                return v["rank_new"], m
+    return None, None

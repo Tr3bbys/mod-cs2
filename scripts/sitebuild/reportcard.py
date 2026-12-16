@@ -89,13 +89,41 @@ def _zero_damage_death_share(d):
 SIDE_AREAS = [
     ("Discipline", "Compared with the five players on MOD's side only: the demos give per-round "
      "detail for our side, not the opponents'.", [
-        ("Deaths in the first 30s that nobody traded (share of deaths)", _early_untraded_share,
+        ("Deaths in the first 30 seconds that nobody traded (share of deaths)", _early_untraded_share,
          False, "{:.0f}%"),
         ("Rounds died without doing damage", _zero_damage_death_share, False, "{:.0f}%"),
     ]),
 ]
 
 AREA_NAMES = [a[0] for a in LOBBY_AREAS + SIDE_AREAS]
+
+# Plain-English meaning of each area, and one practical way to improve it.
+AREA_INFO = {
+    "Firepower": ("Damage and kills per round, and rounds where you get more than one kill.",
+                  "Take fights you can win: pre-aim common spots, flash before you peek, and avoid "
+                  "50/50 duels on your own."),
+    "Opening duels": ("Whether you win or lose the first fight of the round. More wins than losses "
+                      "scores higher; not taking them at all sits in the middle.",
+                      "If you're not the entry, leave the first fight to someone else. If you are, "
+                      "go in with a flash and a teammate ready to trade."),
+    "Trading": ("How often you kill the player who has just killed a teammate, and how often your "
+                "own deaths get traded.",
+                "Play in pairs: stay close enough to swing straight after your teammate goes down."),
+    "Utility": ("Grenade damage, enemies blinded and teammates blinded (fewer is better).",
+                "Learn two or three set flashes and molotovs for each map, and call your flashes "
+                "before you throw them."),
+    "Staying alive": ("KAST (rounds where you got a kill or assist, survived, or were traded) and how "
+                      "often you survive the round.",
+                      "Don't chase kills once the round is decided, and save your gun when the round "
+                      "can't be won."),
+    "Discipline": ("Early deaths that nobody traded, and rounds where you died without doing any "
+                   "damage. Compared with our side only.",
+                   "In the first 30 seconds, only take fights you've been set up for, and stay near "
+                   "a teammate so a death can be traded."),
+    "Aim (headshot % only)": ("Headshot percentage. A rough guide only, not a full measure of aim.",
+                              "Keep your crosshair at head height, and warm up with aim maps or "
+                              "deathmatch."),
+}
 
 
 def _scores(values: dict[str, float], higher: bool) -> dict[str, float]:

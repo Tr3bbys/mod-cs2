@@ -85,3 +85,11 @@ details.explainer p, details.explainer li { line-height: 1.5; }
 .grade.weak { color: #E0705F; }
 p.cardline { margin: .5rem 0; }
 table.card td { vertical-align: top; }
+.bar { display: block; width: 8rem; max-width: 100%; height: .5rem; background: var(--grid); border-radius: 4px; margin-bottom: .25rem; }
+.bar .fill { display: block; height: 100%; border-radius: 4px; }
+.bar .fill.strong { background: #5FBF77; }
+.bar .fill.avg { background: var(--accent); }
+.bar .fill.weak { background: #E0705F; }
+.small { font-size: .85em; opacity: .85; }
+table.cardgrid td, table.cardgrid th { text-align: center; }
+table.cardgrid td:first-child { text-align: left; }
