@@ -108,6 +108,80 @@ RATING_NOTE = ("Rating 1.0 is HLTV's published formula (kills, survival and mult
                "or trades, so read it next to ADR and KAST.")
 
 
+def rating_explainer(example: tuple[str, str, dict] | None = None, open_: bool = False) -> str:
+    """How Rating 1.0 and server placing are worked out, with a worked example from a
+    real game: (player name, game label, scoreboard row)."""
+    parts = [
+        "<p><b>Rating 1.0</b> is HLTV's published formula. It scores a player on three things, "
+        "each compared with an average player, so <b>1.00 is average</b>, above 1.00 is better "
+        "than average and below is worse.</p>",
+        "<ul>"
+        "<li><b>Kills:</b> kills per round, divided by 0.679 (the average kills per round).</li>"
+        "<li><b>Survival:</b> share of rounds you were alive at the end, divided by 0.317 "
+        "(the average). This part counts at 0.7 weight.</li>"
+        "<li><b>Multi-kills:</b> points per round, divided by 1.277 (the average). A round with "
+        "1 kill scores 1 point, 2 kills 4, 3 kills 9, 4 kills 16, an ace 25, so big rounds count "
+        "for a lot more.</li>"
+        "</ul>",
+        "<p><b>Rating = (Kills + 0.7 &times; Survival + Multi-kills) &divide; 2.7</b></p>",
+        "<p>A player's overall rating comes from his totals across all his games, "
+        "not an average of the game ratings.</p>",
+        "<p><b>Server placing (1 to 10):</b> in each game, all 10 players in the server (both "
+        "teams) are ranked by their rating for that game. Best = 10, worst = 1. The average "
+        "placing is the average of those scores across a player's games. 5.5 is the middle.</p>",
+        "<p><b>What it doesn't count:</b> damage, assists, flashes and other utility, trades, "
+        "the bomb, or how much a kill mattered. A support player who flashes, holds a site and "
+        "survives can be worth more than his rating shows, so read it next to ADR and KAST.</p>",
+    ]
+    if example:
+        name, label, row = example
+        rp = insights.rating_parts(row)
+        if rp:
+            n1, n2, n3, n4, n5 = rp["counts"]
+            r = rp["rounds"]
+            parts.append(
+                f"<p><b>Worked example: {escape(name)}, {escape(label)}.</b> "
+                f"{rp['kills']} kills in {r} rounds: {rp['kills']} &divide; {r} &divide; 0.679 = "
+                f"{rp['kill']:.2f}. Alive at the end of {rp['survived']} of {r} rounds: "
+                f"{rp['survived']} &divide; {r} &divide; 0.317 = {rp['survival']:.2f}. "
+                f"Multi-kill points {rp['points']} ({n1}&times;1 + {n2}&times;4 + {n3}&times;9 + "
+                f"{n4}&times;16 + {n5}&times;25): {rp['points']} &divide; {r} &divide; 1.277 = "
+                f"{rp['multi']:.2f}. Rating = ({rp['kill']:.2f} + 0.7 &times; {rp['survival']:.2f} "
+                f"+ {rp['multi']:.2f}) &divide; 2.7 = <b>{rp['rating']:.2f}</b>.</p>")
+    attr = " open" if open_ else ""
+    return (f'<details class="explainer"{attr}><summary>How the rating and placing work</summary>'
+            + "".join(parts) + "</details>")
+
+
+def _best_mod_row(match: Match, sids: dict) -> tuple[str, dict] | None:
+    rows = [p for p in match.summary["scoreboard"]["my_team"] if p["steamid"] in sids]
+    rows = [p for p in rows if insights.rating1(p) is not None]
+    if not rows:
+        return None
+    best = max(rows, key=insights.rating1)
+    return sids[best["steamid"]], best
+
+
+def _game_label(match: Match) -> str:
+    sc = match.summary["score"]
+    res = "W" if sc["result"] == "win" else "L"
+    return f'{match.map.replace("de_", "").capitalize()} {sc["my_team"]}-{sc["opponents"]} {res}'
+
+
+def _match_example(match: Match, sids: dict):
+    best = _best_mod_row(match, sids)
+    return (best[0], _game_label(match) + " (MOD's top rating this game)", best[1]) if best else None
+
+
+def _home_explainer(matches: list[Match], roster: list[dict]) -> str:
+    if not matches:
+        return rating_explainer(open_=True)
+    sids = roster_sid_names(roster)
+    best = _best_mod_row(matches[-1], sids)
+    ex = (best[0], _game_label(matches[-1]) + " (the latest game, MOD's top rating)", best[1]) if best else None
+    return rating_explainer(ex, open_=True)
+
+
 def _pct(rec) -> str:
     won, n = rec
     return f"{round(100 * won / n)}% ({won} of {n})" if n else "–"
@@ -166,6 +240,8 @@ def render_home(matches: list[Match], roster: list[dict], team_md: str,
         + "</section><section><h2>Team stats</h2><p>Every match, counted from the demos.</p>"
         + _table(["Measure", "Rounds won"], _team_stats_rows(matches, notes))
         + "<h2>By caller</h2>" + _caller_table(matches, notes)
+        + '</section><section id="rating">'
+        + _home_explainer(matches, roster)
         + '</section><section class="prose">'
         + render_markdown(_cross_match_scrub(team_md, matches, roster))
         + '</section><section id="matches"><h2>Matches (newest first)</h2>'
@@ -194,6 +270,10 @@ def render_player(player: dict, matches: list[Match], profile_md: str,
           _fmt(avg_place, "/10"), _fmt(t["hs_pct"], "%"),
           f'{t["opening_wins"]}-{t["opening_losses"]}', t["trade_kills"], t["traded_deaths"]]])
     totals += f'<p class="legend">{escape(RATING_NOTE)}</p>'
+    own = [m for m in matches if player_rows(m, ids)]
+    if own:
+        row = next(p for p in own[-1].summary["scoreboard"]["my_team"] if p["steamid"] in ids)
+        totals += rating_explainer((player["name"], _game_label(own[-1]) + " (his latest game)", row))
     po = insights.player_opening_record(matches, ids)
     wl = insights.won_lost_damage(matches, ids)
     ue = insights.untraded_early_deaths(matches, ids)
@@ -332,7 +412,8 @@ def render_match(match: Match, roster: list[dict], review_md: str | None,
         + '<span>Tap or hover a round for the buys.</span></p></section>'
         + "<section><h2>MOD</h2>" + _scoreboard(match, "my_team", sids)
         + "<h2>Opponents</h2>" + _scoreboard(match, "opponents", sids)
-        + f'<p class="legend">{escape(RATING_NOTE)}</p></section>'
+        + f'<p class="legend">{escape(RATING_NOTE)}</p>'
+        + rating_explainer(_match_example(match, sids)) + '</section>'
         + "<section><h2>Team stats this match</h2>"
         + _table(["Measure", "Rounds won"], _team_stats_rows([match], notes)) + "</section>"
         + f"<section><h2>Round by round</h2>{details}</section>"
