@@ -1,7 +1,44 @@
 # What's new
 
-Every change to the site, newest first. All stats are counted from our demos;
-nothing is estimated.
+Every change to the site, newest first. All stats are counted from our demos.
+The one estimate on the site, the Premier "plays like" figure, is labelled as
+an estimate and explains how it's worked out.
+
+## 16 Dec 2026 (late): old games filled in, Premier "plays like", new look
+
+- **Old games filled in.** We re-downloaded 13 of the older demos and read
+  them again. Every main number (score, kills, deaths, assists, damage) matched
+  what we had, so nothing you've seen before has changed. What's new is the
+  extra detail:
+  - **positions** are now recorded in 17 of the 21 games, up from 3;
+  - **aim stats** (accuracy, hits to the head, first-shot accuracy, shots on
+    the move) now cover 14 games.
+
+  The first three games and Cache 13-10 still have neither, and the last three
+  games have positions but no aim stats. Re-downloading those demos would fill
+  the gaps.
+- **Where each player plays** has been rewritten from the 17 games. The
+  anchor and AWP spots are confirmed. On Nuke CT the new data changes one
+  suggestion. When Sy and dP^ both started Outside we won only 2 of those 8
+  rounds, but with just one of them there we won 12 of 19. So the advice is
+  now one player Outside, not two, rather than moving Sy to A. The data
+  doesn't clearly say which of them it should be.
+- **Premier "plays like".** Each player page now compares the Premier rating
+  you actually have with the rating your games usually go with. It looks at
+  every game where most of the server's ratings were recorded (17 games), and
+  works out how much better or worse each player did than the server average.
+  It then turns that into Premier points, using how performance rises with
+  rating across all 154 player games in those lobbies. It gives a likely range,
+  not a single number, and says why the two can differ (team play, a few big
+  or bad games, and Premier being won by the team, not by individual stats).
+  It also gives a rough FACEIT level for that performance. There's no official
+  Premier to FACEIT conversion, so it uses a community table as a guide only.
+  The home page has the same figures for the whole team in one table.
+- **Report cards are tidier.** Each area is now its own box with its score,
+  what it means and how to improve, in smaller text that wraps. No more
+  scrolling sideways.
+- **New look.** A darker, more modern theme with glass panels, team-colour
+  highlights and a header that stays at the top as you scroll.
 
 ## 16 Dec 2026 (night): better aim stats
 
@@ -20,8 +57,9 @@ little on its own. These four are the same kind of measures the paid demo
 sites use. They're part of the Aim score on the report card and have their
 own table on your player page.
 
-*Note:* the 21 games we already have can't get these numbers, because the
-detail wasn't saved at the time. They start with the next game.
+*Note:* the 21 games we already had couldn't get these numbers at first,
+because the detail wasn't saved at the time. 14 of them have them now, after
+we re-downloaded the demos (see above).
 
 ## 16 Dec 2026 (evening): tidy-up, all games, and roles from the demos
 

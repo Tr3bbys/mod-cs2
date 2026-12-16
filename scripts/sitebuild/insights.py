@@ -354,3 +354,102 @@ def aim_totals(matches: list[Match], steamids) -> dict:
                 for k in keys:
                     t[k] += p["aim"].get(k, 0)
     return t
+
+
+# ---------- Premier estimate from performance ----------
+# FACEIT levels against Premier: Refrag's community table (published 23 Oct 2024). There
+# is no official conversion, so this is a rough guide only. Gaps in the published table
+# (6,000-7,000 and 8,000-9,000) go to the lower level.
+FACEIT_GUIDE = [(3000, 1), (5000, 2), (7000, 3), (9000, 4), (10000, 5), (12000, 6),
+                (15000, 7), (17000, 8), (20000, 9)]
+FACEIT_GUIDE_SOURCE = "Refrag's community table (October 2024)"
+
+
+def faceit_guide(premier: float) -> str:
+    for upper, level in FACEIT_GUIDE:
+        if premier < upper:
+            return str(level)
+    return "10"
+
+
+def _lobby_rows(matches: list[Match]):
+    """(match, player row, his Premier going in, lobby average Premier, lobby average ADR)
+    for every rated player in games where at least 6 players were rated."""
+    for m in matches:
+        ranks = m.summary.get("ranks") or {}
+        sb = m.summary["scoreboard"]
+        players = sb["my_team"] + sb["opponents"]
+        rated = {p["steamid"]: (ranks.get(p["name"]) or {}).get("rank_old") for p in players}
+        rated = {s: v for s, v in rated.items() if v}
+        if len(rated) < 6:
+            continue
+        lobby = sum(rated.values()) / len(rated)
+        adrs = [p["adr"] for p in players if p.get("adr") is not None]
+        lobby_adr = sum(adrs) / len(adrs)
+        for p in players:
+            yield m, p, rated.get(p["steamid"]), lobby, lobby_adr
+
+
+def premier_model(matches: list[Match]) -> dict | None:
+    """How performance changes with Premier in our lobbies: straight-line fits of Rating 1.0
+    and of ADR-above-the-lobby against Premier-above-the-lobby, over every rated player."""
+    xs, rs, ds = [], [], []
+    for _m, p, prem, lobby, lobby_adr in _lobby_rows(matches):
+        r = rating1(p)
+        if prem and r is not None and p.get("adr") is not None:
+            xs.append(prem - lobby)
+            rs.append(r)
+            ds.append(p["adr"] - lobby_adr)
+    n = len(xs)
+    if n < 30:
+        return None
+    mx = sum(xs) / n
+
+    def fit(ys):
+        my = sum(ys) / n
+        sxx = sum((x - mx) ** 2 for x in xs)
+        sxy = sum((x - mx) * (y - my) for x, y in zip(xs, ys))
+        syy = sum((y - my) ** 2 for y in ys)
+        slope = sxy / sxx
+        return {"slope": slope, "intercept": my - slope * mx,
+                "r": sxy / (sxx * syy) ** 0.5 if syy else 0.0}
+
+    games = len({m.match_id for m, *_ in _lobby_rows(matches)})
+    return {"n": n, "games": games, "rating": fit(rs), "adr": fit(ds)}
+
+
+def premier_estimate(matches: list[Match], steamids, model: dict | None) -> dict | None:
+    """What Premier rating usually goes with how he plays, judged against his own lobbies.
+
+    For each rated game: how far his Rating 1.0 and his ADR were above or below what an
+    average player in that lobby gets, turned into Premier points with the model's slopes,
+    and added to that lobby's average Premier. The estimate averages both measures over
+    all his rated games; the band is one standard error either side."""
+    if not model:
+        return None
+    ids = set(steamids)
+    per_game = []
+    lobbies, ratings, adr_gaps = [], [], []
+    for m, p, _prem, lobby, lobby_adr in _lobby_rows(matches):
+        if p["steamid"] not in ids:
+            continue
+        r = rating1(p)
+        if r is None or p.get("adr") is None:
+            continue
+        by_rating = lobby + (r - model["rating"]["intercept"]) / model["rating"]["slope"]
+        by_adr = lobby + ((p["adr"] - lobby_adr) - model["adr"]["intercept"]) / model["adr"]["slope"]
+        per_game.append((by_rating + by_adr) / 2)
+        lobbies.append(lobby)
+        ratings.append(by_rating)
+        adr_gaps.append(by_adr)
+    n = len(per_game)
+    if n < 5:
+        return None
+    mean = sum(per_game) / n
+    sd = (sum((v - mean) ** 2 for v in per_game) / (n - 1)) ** 0.5
+    se = sd / n ** 0.5
+    rnd = lambda v: int(round(v / 100.0)) * 100
+    return {"games": n, "estimate": rnd(mean), "low": rnd(mean - se), "high": rnd(mean + se),
+            "lobby": rnd(sum(lobbies) / n), "by_rating": rnd(sum(ratings) / n),
+            "by_adr": rnd(sum(adr_gaps) / n), "faceit": faceit_guide(mean),
+            "faceit_low": faceit_guide(mean - se), "faceit_high": faceit_guide(mean + se)}
