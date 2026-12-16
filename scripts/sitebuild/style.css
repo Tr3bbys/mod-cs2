@@ -261,3 +261,6 @@ table.overalltable td .bar { width: 10rem; }
 .pbox .facts li { margin: .1rem 0; }
 .pbox > p { margin: .45rem 0 0; }
 .review details > summary { color: var(--cyan); }
+.callers { margin: .55rem 0 0; padding: .5rem .65rem; font-size: .86rem; line-height: 1.45; border-radius: 8px;
+  background: rgba(47, 216, 240, .07); border-left: 3px solid var(--cyan); }
+.callers.teamview { font-size: .95rem; margin: 0 0 .75rem; }

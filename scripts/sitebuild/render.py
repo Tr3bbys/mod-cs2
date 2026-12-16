@@ -683,7 +683,7 @@ def _count_phrase(n: int, word: str, plural: str | None = None) -> str:
     return f"{n} {word if n == 1 else (plural or word + 's')}"
 
 
-def _player_breakdown_box(match: Match, p: dict) -> str:
+def _player_breakdown_box(match: Match, p: dict, view: str | None = None) -> str:
     """One MOD player's game in plain facts from the demo: no opinions, no opponent names."""
     ids = p.get("steamids", [p["steamid"]])
     d = player_rows(match, ids)
@@ -735,18 +735,24 @@ def _player_breakdown_box(match: Match, p: dict) -> str:
             best = (f'<p class="tip"><b>Best areas:</b> {escape(" and ".join(b))}. '
                     f'<b>Weakest:</b> {escape(" and ".join(w))}.</p>')
     cls = _cls(ov) if ov is not None else "avg"
+    callers = f'<p class="callers"><b>Caller\'s view:</b> {escape(view)}</p>' if view else ""
     return (f'<div class="areabox pbox {cls}">{head}{line}<ul class="facts">'
-            + "".join(f"<li>{escape(f)}</li>" for f in facts) + f"</ul>{best}</div>")
+            + "".join(f"<li>{escape(f)}</li>" for f in facts) + f"</ul>{best}{callers}</div>")
 
 
-def _player_breakdowns_html(match: Match, roster: list[dict]) -> str:
-    boxes = [_player_breakdown_box(match, p) for p in roster]
+def _player_breakdowns_html(match: Match, roster: list[dict], views: dict | None = None) -> str:
+    """views: the caller's view lines for this game from match_notes.json, keyed by player
+    slug, plus "team" for the whole side. Games reviewed before 2026-12-16 have none."""
+    views = views or {}
+    boxes = [_player_breakdown_box(match, p, views.get(p["slug"])) for p in roster]
     boxes = [b for b in boxes if b]
     if not boxes:
         return ""
+    team = (f'<p class="callers teamview"><b>Caller\'s view:</b> {escape(views["team"])}</p>'
+            if views.get("team") else "")
     return ("<section><h2>Player breakdowns</h2><p>Each player's game, straight from the demo. "
-            "The grade is his overall report card score for this game.</p>"
-            '<div class="areagrid pgrid">' + "".join(boxes) + "</div></section>")
+            "The grade is his overall report card score for this game.</p>" + team
+            + '<div class="areagrid pgrid">' + "".join(boxes) + "</div></section>")
 
 
 def render_match(match: Match, roster: list[dict], review_md: str | None,
@@ -789,8 +795,9 @@ def render_match(match: Match, roster: list[dict], review_md: str | None,
     replacements.update({n: "an opponent" for n in (other_opponents or set())})
     replacements.update(stand_in_map(match, sids))
     replacements.update(opp)
-    review = (render_markdown(scrub_text(review_md, replacements)) if review_md
+    review = (render_markdown(scrub_text(public_sections(review_md), replacements)) if review_md
               else "")
+    team_review = bool(review_md) and "## Player by player" in review_md
     body = (
         head
         + "<section><h2>Rounds</h2>" + charts.round_strip(s["rounds"])
@@ -805,10 +812,11 @@ def render_match(match: Match, roster: list[dict], review_md: str | None,
         + rating_explainer(_match_example(match, sids)) + '</section>'
         + "<section><h2>Team stats this match</h2>"
         + _table(["Measure", "Rounds won"], _team_stats_rows([match], notes)) + "</section>"
-        + _player_breakdowns_html(match, roster)
+        + _player_breakdowns_html(match, roster, (notes.get(match.match_id) or {}).get("callers_view"))
         + _match_cards_html(match, roster)
         + f"<section><h2>Round by round</h2>{details}</section>"
-        + (f'<section class="prose review"><details><summary>TREB\'s full review of this game</summary>'
+        + (f'<section class="prose review">{review}</section>' if review and team_review else
+           f'<section class="prose review"><details><summary>TREB\'s full review of this game</summary>'
            f'{review}</details></section>' if review else "")
     )
     return _shell(title, body, roster, "../")
