@@ -254,3 +254,10 @@ table.overalltable td .bar { width: 10rem; }
 .charts h2 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .charts .chartnote { grid-column: 1 / -1; margin: 0; }
 @media (max-width: 700px) { .charts { grid-template-columns: 1fr; } }
+
+/* ---- Player breakdowns on match pages ---- */
+.pgrid { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+.pbox .facts { margin: .4rem 0 0; padding-left: 1.1rem; font-size: .86rem; line-height: 1.5; color: var(--muted); }
+.pbox .facts li { margin: .1rem 0; }
+.pbox > p { margin: .45rem 0 0; }
+.review details > summary { color: var(--cyan); }

@@ -679,6 +679,76 @@ def _round_table(m: Match, rounds: list[dict], names: dict[str, str]) -> str:
     return _table(head + (["Spot at 20s", "Died at"] if has_places else []), rows, "rounds")
 
 
+def _count_phrase(n: int, word: str, plural: str | None = None) -> str:
+    return f"{n} {word if n == 1 else (plural or word + 's')}"
+
+
+def _player_breakdown_box(match: Match, p: dict) -> str:
+    """One MOD player's game in plain facts from the demo: no opinions, no opponent names."""
+    ids = p.get("steamids", [p["steamid"]])
+    d = player_rows(match, ids)
+    if d is None:
+        return ""
+    card = reportcard.match_card(match, ids)
+    ov = reportcard.overall(card)
+    pl = insights.server_placings(match).get(d["steamid"])
+    head = (f'<div class="areahead">{_name_cell(p["name"], p["slug"], "../")}'
+            + (_grade(ov) if ov is not None else "") + "</div>")
+    line = (f'<p><b>{d["kills"]}-{d["deaths"]}</b>, {_fmt(d["adr"])} ADR, {_fmt(d["kast_pct"], "%")} KAST'
+            + (f', Rating 1.0 {pl["rating"]:.2f} ({pl["score"]}/10 in the server)' if pl else "") + ".</p>")
+    facts = []
+    ow, ol = d.get("opening_wins", 0), d.get("opening_losses", 0)
+    if ow or ol:
+        facts.append(f"Opening duels: won {ow}, lost {ol}.")
+    mk = d.get("multi_kills") or {}
+    big = [(_count_phrase(mk.get(k, 0), f"{w}-kill round")) for k, w in (("5k", "five"), ("4k", "four"), ("3k", "three"))
+           if mk.get(k, 0)]
+    if big:
+        facts.append("Multi-kills: " + ", ".join(big) + ".")
+    cl = d.get("clutches") or []
+    if cl:
+        won = sum(bool(c.get("won")) for c in cl)
+        facts.append(f"Clutches: won {won} of {len(cl)}.")
+    tk, td, deaths = d.get("trade_kills", 0), d.get("traded_deaths", 0), d.get("deaths", 0)
+    facts.append(f"Trades: {_count_phrase(tk, 'trade kill')}; {td} of his {deaths} deaths were traded.")
+    u = d.get("utility") or {}
+    if u.get("flashes_thrown"):
+        facts.append(f'Utility: {_count_phrase(u["flashes_thrown"], "flash", "flashes")} '
+                     f'({_count_phrase(u.get("enemies_flashed", 0), "enemy", "enemies")} and '
+                     f'{_count_phrase(u.get("teammates_flashed", 0), "teammate")} blinded), '
+                     f'{u.get("utility_damage", 0)} grenade damage.')
+    elif u.get("utility_damage"):
+        facts.append(f'Utility: no flashes, {u["utility_damage"]} grenade damage.')
+    else:
+        facts.append("Utility: no flashes or grenade damage.")
+    early = d.get("deaths_in_first_30s", 0)
+    if deaths:
+        facts.append(f"Early deaths: {early} of {deaths} in the first 30 seconds of a round.")
+    bp, bd = d.get("bomb_plants", 0), d.get("bomb_defuses", 0)
+    if bp or bd:
+        facts.append("Bomb: " + ", ".join(x for x in [_count_phrase(bp, "plant") if bp else "",
+                                                       _count_phrase(bd, "defuse") if bd else ""] if x) + ".")
+    best = ""
+    if card:
+        b, w = reportcard.strengths_and_work_ons(card)
+        if b:
+            best = (f'<p class="tip"><b>Best areas:</b> {escape(" and ".join(b))}. '
+                    f'<b>Weakest:</b> {escape(" and ".join(w))}.</p>')
+    cls = _cls(ov) if ov is not None else "avg"
+    return (f'<div class="areabox pbox {cls}">{head}{line}<ul class="facts">'
+            + "".join(f"<li>{escape(f)}</li>" for f in facts) + f"</ul>{best}</div>")
+
+
+def _player_breakdowns_html(match: Match, roster: list[dict]) -> str:
+    boxes = [_player_breakdown_box(match, p) for p in roster]
+    boxes = [b for b in boxes if b]
+    if not boxes:
+        return ""
+    return ("<section><h2>Player breakdowns</h2><p>Each player's game, straight from the demo. "
+            "The grade is his overall report card score for this game.</p>"
+            '<div class="areagrid pgrid">' + "".join(boxes) + "</div></section>")
+
+
 def render_match(match: Match, roster: list[dict], review_md: str | None,
                  number: int | None = None, other_opponents: set[str] | None = None,
                  other_stand_ins: set[str] | None = None, notes: dict | None = None) -> str:
@@ -720,7 +790,7 @@ def render_match(match: Match, roster: list[dict], review_md: str | None,
     replacements.update(stand_in_map(match, sids))
     replacements.update(opp)
     review = (render_markdown(scrub_text(review_md, replacements)) if review_md
-              else "<p>Review not written yet.</p>")
+              else "")
     body = (
         head
         + "<section><h2>Rounds</h2>" + charts.round_strip(s["rounds"])
@@ -735,9 +805,11 @@ def render_match(match: Match, roster: list[dict], review_md: str | None,
         + rating_explainer(_match_example(match, sids)) + '</section>'
         + "<section><h2>Team stats this match</h2>"
         + _table(["Measure", "Rounds won"], _team_stats_rows([match], notes)) + "</section>"
+        + _player_breakdowns_html(match, roster)
         + _match_cards_html(match, roster)
         + f"<section><h2>Round by round</h2>{details}</section>"
-        + f'<section class="prose review">{review}</section>'
+        + (f'<section class="prose review"><details><summary>TREB\'s full review of this game</summary>'
+           f'{review}</details></section>' if review else "")
     )
     return _shell(title, body, roster, "../")
 
