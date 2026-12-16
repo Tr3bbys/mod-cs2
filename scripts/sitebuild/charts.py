@@ -44,12 +44,14 @@ def trend_chart(points: list[tuple[str, float]], label: str, y_max: float | None
         parts.append(f'<polyline points="{path}" fill="none" stroke="{color}" '
                      f'stroke-width="2" stroke-linejoin="round"/>')
     for i, (name, v) in enumerate(points):
+        # Long names crowd the axis: show just the match number when the name starts with one.
+        tick = name.split(":")[0].replace("Match ", "") if name.startswith("Match ") else name
         parts.append(f'<text x="{x(i):.1f}" y="{h - 12}" text-anchor="middle" '
-                     f'class="axis">{escape(name)}</text>')
+                     f'class="axis">{escape(tick)}</text>')
         if v is None:
             continue
         # Large invisible hit target with the tooltip, then the visible marker.
-        parts.append(f'<g class="pt"><title>Match {i + 1} ({escape(name)}): '
+        parts.append(f'<g class="pt"><title>{escape(name) if name.startswith("Match ") else f"Match {i + 1} ({escape(name)})"}: '
                      f'{escape(label)} {v:g}</title>'
                      f'<circle cx="{x(i):.1f}" cy="{y(v):.1f}" r="5" fill="{color}" '
                      f'stroke="{BG}" stroke-width="2"/>'

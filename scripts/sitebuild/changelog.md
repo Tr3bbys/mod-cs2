@@ -6,6 +6,13 @@ an estimate and explains how it's worked out.
 
 ## 16 Dec 2026 (late, part 5): overall report card score
 
+- **Overall score for every game.** Each player page has a new "Overall score
+  by match" chart, and the Matches list at the bottom shows your overall score
+  for each game.
+- **Charts tidied up.** The four charts now sit two by two and line up. Along
+  the bottom they show our match number instead of crowded map names. Hover
+  or tap a point to see the map.
+
 - **Every report card now has an overall score out of 10.** It's the plain
   average of the areas on the card, with every area counted equally. It sits
   at the top of each player's report card, in a new Overall column on every

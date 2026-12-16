@@ -603,41 +603,48 @@ def render_player(player: dict, matches: list[Match], profile_md: str,
                     "number in brackets is how many rounds. Only games added from 16 December 2026 "
                     "onwards record this.</p>"
                     + _table(["Map", "Side", "Spot at 20s", "Died at"], prow) + "</section>")
-    adr_pts, kast_pts, place_pts, log_rows = [], [], [], []
+    adr_pts, kast_pts, place_pts, overall_pts, log_rows = [], [], [], [], []
     for i, m in enumerate(matches, 1):
         d = player_rows(m, ids)
         if d is None:
             continue
         short = map_label(m.map)
-        adr_pts.append((short, d["adr"]))
-        kast_pts.append((short, d["kast_pct"]))
+        tag = f"Match {i}: {short}"
+        adr_pts.append((tag, d["adr"]))
+        kast_pts.append((tag, d["kast_pct"]))
         pl = insights.server_placings(m).get(d["steamid"])
-        place_pts.append((short, pl["score"] if pl else None))
+        place_pts.append((tag, pl["score"] if pl else None))
+        ov = reportcard.overall(reportcard.match_card(m, ids))
+        overall_pts.append((tag, round(ov, 1) if ov is not None else None))
         s = m.summary["score"]
         log_rows.append([
             f'<a href="../matches/{m.match_id}.html">Match {i}: {escape(short)}</a>',
             f'{s["my_team"]}-{s["opponents"]} {_result_badge(m)}',
             f'{d["kills"]}-{d["deaths"]}', _fmt(d["adr"]), _fmt(d["kast_pct"], "%"),
-            _fmt(pl["rating"] if pl else None), f'{pl["score"]}/10' if pl else "n/a"])
+            _fmt(pl["rating"] if pl else None), f'{pl["score"]}/10' if pl else "n/a",
+            f'<span class="grade {_cls(ov)}">{ov:.1f}</span>' if ov is not None else "n/a"])
     body = (
         f'<div class="hero player-{player["slug"]}">{_player_logo(player["slug"], "../", "herologo")}'
         f'<div><h1>{escape(player["name"])}</h1><p>MOD player profile</p></div></div>'
         + _career_card_html(matches, ids)
         + f'<section><h2>Totals (all {t["matches"]} games)</h2>{totals}</section>'
         + _premier_html(matches, ids, player["name"])
-        + '<section class="charts"><div><h2>ADR by match</h2>'
+        + '<section class="charts"><div><h2>Overall score by match</h2>'
+        + charts.trend_chart(overall_pts, f'{player["name"]} overall score', y_max=10, color=charts.ACCENT)
+        + "</div><div><h2>Server placing by match</h2>"
+        + charts.trend_chart(place_pts, f'{player["name"]} server placing', y_max=10, color=charts.ACCENT)
+        + "</div><div><h2>ADR by match</h2>"
         + charts.trend_chart(adr_pts, f'{player["name"]} ADR', color=charts.ACCENT)
         + "</div><div><h2>KAST % by match</h2>"
-        + charts.trend_chart(kast_pts, f'{player["name"]} KAST %', y_max=100)
-        + "</div><div><h2>Server placing by match (out of 10)</h2>"
-        + charts.trend_chart(place_pts, f'{player["name"]} server placing', y_max=10)
-        + '</div></section>'
+        + charts.trend_chart(kast_pts, f'{player["name"]} KAST %', y_max=100, color=charts.ACCENT)
+        + '</div><p class="legend chartnote">Along the bottom: our match number. '
+        "Hover or tap a point for the map and the figure.</p></section>"
         + "<section><h2>When it matters</h2>" + matters + "</section>"
         + _more_numbers_html(matches, ids) + pos_html
         + '<section class="prose"><h2>Coach\'s notes</h2>'
         + render_markdown(_cross_match_scrub(public_sections(profile_md), matches, roster))
         + "</section><section><h2>Matches</h2>"
-        + _table(["Match", "Score", "K-D", "ADR", "KAST", "Rating 1.0", "Placing"], log_rows)
+        + _table(["Match", "Score", "K-D", "ADR", "KAST", "Rating 1.0", "Placing", "Overall"], log_rows)
         + "</section>"
     )
     return _shell(player["name"], body, roster, "../")

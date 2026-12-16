@@ -248,3 +248,9 @@ p.cardline { margin: .5rem 0; }
 .overalllabel { text-transform: uppercase; letter-spacing: .12em; font-size: .8rem; font-weight: 800; color: var(--steel); }
 .overall .bar { max-width: 22rem; }
 table.overalltable td .bar { width: 10rem; }
+
+/* ---- Player charts: two by two, headings on one line so the charts line up ---- */
+.charts { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+.charts h2 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.charts .chartnote { grid-column: 1 / -1; margin: 0; }
+@media (max-width: 700px) { .charts { grid-template-columns: 1fr; } }
