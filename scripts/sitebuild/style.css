@@ -235,3 +235,16 @@ p.cardline { margin: .5rem 0; }
 .pname { display: inline-flex; align-items: center; gap: .45rem; color: var(--text); text-decoration: none; font-weight: 600; }
 .pname:hover { color: var(--cyan); }
 .namelogo { width: 36px; height: 36px; flex: none; margin: -4px 0; }
+
+/* ---- Overall report card score ---- */
+.overall { display: flex; gap: 1.25rem; align-items: center; flex-wrap: wrap; margin: .75rem 0 1rem; padding: 1rem 1.2rem;
+  border-radius: 14px; border: 1px solid var(--edge); border-left: 5px solid var(--cyan);
+  background: linear-gradient(120deg, rgba(47, 216, 240, .10), rgba(255, 255, 255, .02)); }
+.overall.strong { border-left-color: var(--good); }
+.overall.weak { border-left-color: var(--bad); }
+.overall > div:last-child { flex: 1 1 260px; }
+.overallnum { font-size: 3.4rem; font-weight: 900; line-height: 1; color: #FFFFFF; text-shadow: 0 0 18px var(--glow); }
+.overallnum span { font-size: 1.1rem; color: var(--muted); font-weight: 700; margin-left: .15rem; text-shadow: none; }
+.overalllabel { text-transform: uppercase; letter-spacing: .12em; font-size: .8rem; font-weight: 800; color: var(--steel); }
+.overall .bar { max-width: 22rem; }
+table.overalltable td .bar { width: 10rem; }

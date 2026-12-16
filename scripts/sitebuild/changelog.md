@@ -4,6 +4,20 @@ Every change to the site, newest first. All stats are counted from our demos.
 The one estimate on the site, the Premier "plays like" figure, is labelled as
 an estimate and explains how it's worked out.
 
+## 16 Dec 2026 (late, part 5): overall report card score
+
+- **Every report card now has an overall score out of 10.** It's the plain
+  average of the areas on the card, with every area counted equally. It sits
+  at the top of each player's report card, in a new Overall column on every
+  match page, and in a new table on the home page.
+- *Why:* the server placing only looks at kills and survival, so it favours
+  fraggers. The overall score also counts utility, trading and discipline,
+  the work support players do. Across all 21 games: Sy 7.0, dP^ 6.4, TREB
+  6.2, rosso 5.8, SandZ 4.7. TREB is 4.3 on server placing but third on the
+  overall score, which is the anchor's work showing up.
+- It isn't a skill rating. It shows how your all-round game compares with the
+  players in the servers we play.
+
 ## 16 Dec 2026 (late, part 4): player badges
 
 - **Badges on match pages too.** Each of us has his badge next to his name in
