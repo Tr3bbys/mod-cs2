@@ -4,7 +4,17 @@ Every change to the site, newest first. All stats are counted from our demos.
 The one estimate on the site, the Premier "plays like" figure, is labelled as
 an estimate and explains how it's worked out.
 
-## 16 Dec 2026 (late, part 6): every player on the match pages
+## 16 Dec 2026
+
+### Written by AI, and a tidier What's new
+
+- **A clear note wherever the AI writes.** The coach's notes, match reviews
+  and caller's views are written by AI from our demo data, and AI can get
+  things wrong. Each of those sections now says so, and so does the bottom of
+  every page. The numbers themselves are counted straight from the demos.
+- **What's new is grouped by day**, with each change as its own heading.
+
+### Every player on the match pages
 
 - **From the next game, the match review covers all five of us.** Each
   review will have a match overview, a caller's view of the game, a section
@@ -23,7 +33,7 @@ an estimate and explains how it's worked out.
 - **TREB's own review** of each game is still there, folded away at the
   bottom of the page.
 
-## 16 Dec 2026 (late, part 5): overall report card score
+### Overall report card score
 
 - **Overall score for every game.** Each player page has a new "Overall score
   by match" chart, and the Matches list at the bottom shows your overall score
@@ -44,7 +54,7 @@ an estimate and explains how it's worked out.
 - It isn't a skill rating. It shows how your all-round game compares with the
   players in the servers we play.
 
-## 16 Dec 2026 (late, part 4): player badges
+### Player badges
 
 - **Badges on match pages too.** Each of us has his badge next to his name in
   the match scoreboard and the report card table, and the name links to his
@@ -56,7 +66,7 @@ an estimate and explains how it's worked out.
   and sits next to his name in the home page player list.
 - **The MOD logo is on every match page**, next to the score and map.
 
-## 16 Dec 2026 (late, part 3): MOD branding
+### MOD branding
 
 - **Everything now matches the logo.** Bold text, headings, links, score bars,
   the man of the match line and the charts are all in the logo's steel and
@@ -72,7 +82,7 @@ an estimate and explains how it's worked out.
   behind every page. T and CT colours in the round strips and charts are
   unchanged, so they still read the same as in game.
 
-## 16 Dec 2026 (late, part 2): coach's notes from a caller's view
+### Coach's notes from a caller's view
 
 - **Every player's notes now read like a coach's verdict.** Each one starts
   with his role and a "Caller's view": how a pro in-game leader would use him,
@@ -91,7 +101,7 @@ an estimate and explains how it's worked out.
   style. That's fixed, and the theme is bolder: each section is its own
   panel, with a gradient header and team colours.
 
-## 16 Dec 2026 (late): old games filled in, Premier "plays like", new look
+### Old games filled in, Premier "plays like", new look
 
 - **Old games filled in.** We re-downloaded 13 of the older demos and read
   them again. Every main number (score, kills, deaths, assists, damage) matched
@@ -127,7 +137,7 @@ an estimate and explains how it's worked out.
 - **New look.** A darker, more modern theme with glass panels, team-colour
   highlights and a header that stays at the top as you scroll.
 
-## 16 Dec 2026 (night): better aim stats
+### Better aim stats
 
 From the next game we add, every player gets four new aim numbers:
 
@@ -148,7 +158,7 @@ own table on your player page.
 because the detail wasn't saved at the time. 14 of them have them now, after
 we re-downloaded the demos (see above).
 
-## 16 Dec 2026 (evening): tidy-up, all games, and roles from the demos
+### Tidy-up, all games, and roles from the demos
 
 - **Everything now covers all 21 games.** Some player notes still used
   figures from the first 13 games. Those have been recalculated, and the
@@ -173,7 +183,7 @@ we re-downloaded the demos (see above).
   The old estimated bands have been removed.
 - A few old match notes were corrected where a "best ever" claim was wrong.
 
-## 16 Dec 2026 (later): report cards
+### Report cards
 
 **A report card for every player, on every game**
 
@@ -194,7 +204,7 @@ we re-downloaded the demos (see above).
   come later). Positioning isn't graded, because the demos only give area
   names, not angles.
 
-## 16 Dec 2026: ratings, team stats and positions
+### Ratings, team stats and positions
 
 **An overall score for every player, every game**
 
