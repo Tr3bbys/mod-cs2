@@ -14,3 +14,9 @@ tests/
 .venv/
 __pycache__/
 .pytest_cache/
+
+# Downloads in progress never go to GitHub
+*.crdownload
+*.part
+*.tmp
+*.dem.gz

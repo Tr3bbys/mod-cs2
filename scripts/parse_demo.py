@@ -148,6 +148,97 @@ def aim_summary(a):
                 moving_shot_pct=pct(a["moving_shots"], a["shots_with_speed"]))
 
 
+# ---------------- Game data (compact copy of each game) ----------------
+# Saved next to the stats so new stats can be worked out for old games without the
+# demo. Events keep every column the parser gives, plus where the players involved were.
+GAMEDATA_EVENTS = [
+    "round_start", "round_freeze_end", "round_end", "round_officially_ended",
+    "player_death", "player_hurt", "weapon_fire", "player_blind",
+    "bomb_beginplant", "bomb_planted", "bomb_begindefuse", "bomb_defused", "bomb_exploded",
+    "hegrenade_detonate", "flashbang_detonate", "smokegrenade_detonate", "inferno_startburn",
+    "decoy_started", "item_purchase", "player_spawn", "player_disconnect", "rank_update",
+]
+EVENT_PLAYER_PROPS = ["X", "Y", "Z", "pitch", "yaw", "last_place_name", "team_num", "health"]
+GAMEDATA_TICK_PROPS = [
+    "X", "Y", "Z", "pitch", "yaw", "velocity_X", "velocity_Y", "velocity_Z",
+    "last_place_name", "is_alive", "health", "armor_value", "has_helmet", "has_defuser",
+    "team_num", "active_weapon_name", "balance", "current_equip_value",
+]
+
+
+def _arrow_safe(df):
+    """Object columns can hold mixed types, which parquet can't store: make them text."""
+    df = df.copy()
+    for c in df.columns:
+        if df[c].dtype == object:
+            df[c] = df[c].map(lambda v: None if v is None or (isinstance(v, float) and pd.isna(v)) else str(v))
+    return df
+
+
+def collect_game_data(parser, rounds, tickrate, W):
+    """Tables for the compact copy: every listed event, player state once a second in
+    live rounds and at every kill and shot, and grenade paths."""
+    tables = {}
+    for name in GAMEDATA_EVENTS:
+        try:
+            df = parser.parse_event(name, player=EVENT_PLAYER_PROPS)
+        except Exception:
+            try:
+                df = parser.parse_event(name)
+            except Exception:
+                continue
+        if isinstance(df, pd.DataFrame) and not df.empty:
+            tables[f"event_{name}"] = df
+    sample = set()
+    for rd in rounds:
+        sample.update(range(int(rd["start"]), int(rd["end"]) + 1, int(tickrate)))
+    for name in ("event_player_death", "event_weapon_fire", "event_player_hurt"):
+        if name in tables and "tick" in tables[name].columns:
+            sample.update(int(x) for x in tables[name]["tick"].dropna())
+    try:
+        tables["ticks"] = parser.parse_ticks(GAMEDATA_TICK_PROPS, ticks=sorted(sample))
+    except Exception as e:
+        log_warn(W, f"game data: couldn't read player state ({e}); trying fewer fields.")
+        try:
+            tables["ticks"] = parser.parse_ticks(["X", "Y", "Z", "last_place_name", "is_alive",
+                                                  "health", "team_num"], ticks=sorted(sample))
+        except Exception as e2:
+            log_warn(W, f"game data: player state not saved ({e2}).")
+    try:
+        g = parser.parse_grenades()
+        if isinstance(g, pd.DataFrame) and not g.empty:
+            tables["grenades"] = g
+    except Exception as e:
+        log_warn(W, f"game data: grenade paths not saved ({e}).")
+    meta = {"tickrate": tickrate, "rounds": [{k: rd.get(k) for k in ("n", "start", "end", "winner_side", "reason")}
+                                             for rd in rounds],
+            "saved_at": datetime.now(timezone.utc).isoformat(),
+            "tables": sorted(tables)}
+    return {"meta": meta, "tables": tables}
+
+
+def write_game_data(folder: Path, gamedata) -> int:
+    """Write the tables as parquet files plus meta.json. Returns total bytes written."""
+    folder.mkdir(parents=True, exist_ok=True)
+    total = 0
+    for name, df in gamedata["tables"].items():
+        path = folder / f"{name}.parquet"
+        _arrow_safe(df).to_parquet(path, compression="zstd", index=False)
+        total += path.stat().st_size
+    meta_path = folder / "meta.json"
+    meta_path.write_text(json.dumps(gamedata["meta"], indent=2, default=str), encoding="utf-8")
+    return total + meta_path.stat().st_size
+
+
+def load_game_data(folder: Path) -> dict:
+    """Read a saved game back: {"meta": {...}, "<table>": DataFrame, ...}."""
+    folder = Path(folder)
+    out = {"meta": json.loads((folder / "meta.json").read_text(encoding="utf-8"))}
+    for f in folder.glob("*.parquet"):
+        out[f.stem] = pd.read_parquet(f)
+    return out
+
+
 def log_warn(warnings_list, msg):
     print(f"WARNING: {msg}", file=sys.stderr)
     warnings_list.append(msg)
@@ -794,7 +885,13 @@ def analyse(demo_path, display_name, args, W):
         },
         "parsed_at": datetime.now(timezone.utc).isoformat(),
     }
-    return {"header": header, "summary": summary, "warnings": W, "source_demo": display_name}
+    try:
+        gamedata = collect_game_data(parser, rounds, tickrate, W)
+    except Exception as e:
+        log_warn(W, f"game data: compact copy not saved ({e}). Keep the demo until this is fixed.")
+        gamedata = None
+    return {"header": header, "summary": summary, "warnings": W, "source_demo": display_name,
+            "_gamedata": gamedata}
 
 
 def write_outputs(out_dir, payload):
@@ -804,6 +901,15 @@ def write_outputs(out_dir, payload):
     base = out_dir / f"{ts}_{str(map_name).replace('/', '_')}"
     json_path = Path(f"{base}_stats.json")
     md_path = Path(f"{base}_stats.md")
+    gamedata = payload.pop("_gamedata", None)
+    if gamedata:
+        folder = out_dir / "gamedata" / base.name
+        size = write_game_data(folder, gamedata)
+        payload["game_data"] = {"folder": str(folder.relative_to(out_dir)), "bytes": size,
+                                "tables": gamedata["meta"]["tables"]}
+        print(f"Wrote game data to {folder} ({size / 1e6:.1f} MB)")
+    else:
+        payload["game_data"] = None
     json_path.write_text(json.dumps(payload, indent=2, default=str), encoding="utf-8")
 
     L = [f"# Demo stats: {payload['source_demo']}", ""]
