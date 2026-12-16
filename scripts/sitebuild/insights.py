@@ -339,3 +339,18 @@ def latest_premier(matches: list[Match], steamids):
             if v.get("rank_new"):
                 return v["rank_new"], m
     return None, None
+
+
+def aim_totals(matches: list[Match], steamids) -> dict:
+    """Summed aim counts over the games that recorded them (newer demos only)."""
+    ids = set(steamids)
+    keys = ("shots", "hits", "head_hits", "first_shots", "first_shot_hits", "shots_with_speed", "moving_shots")
+    t = dict.fromkeys(keys, 0)
+    t["games"] = 0
+    for m in matches:
+        for p in m.summary["scoreboard"]["my_team"]:
+            if p["steamid"] in ids and p.get("aim"):
+                t["games"] += 1
+                for k in keys:
+                    t[k] += p["aim"].get(k, 0)
+    return t

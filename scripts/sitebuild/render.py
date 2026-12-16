@@ -195,7 +195,7 @@ CARD_NOTE = ("How the scores work: each stat is ranked against everyone in the s
              "which area of the map a player was in, not the angle he held.")
 
 _AREA_METRICS = {a: [m[0] for m in ms] for a, _n, ms in reportcard.LOBBY_AREAS + reportcard.SIDE_AREAS}
-_SHORT = {"Opening duels": "Openings", "Staying alive": "Alive", "Aim (headshot % only)": "Aim (HS%)"}
+_SHORT = {"Opening duels": "Openings", "Staying alive": "Alive"}
 
 
 def _cls(score: float) -> str:
@@ -311,7 +311,31 @@ def _more_numbers_html(matches: list[Match], ids) -> str:
             + '<p class="legend">Typical time of death is the middle value: half his deaths come '
               "before it and half after. Later means he tends to stay alive longer.</p>"
             + "<h3>By map</h3>" + _table(["Map", "Games", "Won-lost", "ADR", "Rating 1.0"], map_rows)
-            + "</section>")
+            + _aim_html(matches, ids) + "</section>")
+
+
+def _aim_html(matches: list[Match], ids) -> str:
+    a = insights.aim_totals(matches, ids)
+    if not a["games"]:
+        return ("<h3>Aim</h3><p>Accuracy, head hits, first-shot accuracy and shots on the move are "
+                "recorded from games added after 16 December 2026, so they'll appear here once the "
+                "next games are in.</p>")
+    pc = lambda x, n: f"{100 * x / n:.0f}%" if n else "–"
+    rows = [
+        ["Accuracy (shots that hit an enemy)", pc(a["hits"], a["shots"]), f'{a["hits"]} of {a["shots"]} shots'],
+        ["Hits to the head", pc(a["head_hits"], a["hits"]), f'{a["head_hits"]} of {a["hits"]} hits'],
+        ["First-shot accuracy", pc(a["first_shot_hits"], a["first_shots"]),
+         f'{a["first_shot_hits"]} of {a["first_shots"]} first shots'],
+        ["Shots fired on the move (fewer is better)", pc(a["moving_shots"], a["shots_with_speed"]),
+         f'{a["moving_shots"]} of {a["shots_with_speed"]} shots'],
+    ]
+    games = a["games"]
+    return ("<h3>Aim</h3>" + f"<p>From the {games} game{'s' if games != 1 else ''} that record it.</p>"
+            + _table(["Measure", "Rate", "Count"], rows)
+            + '<p class="legend">Gun shots only (no knife, zeus or grenades). A first shot is the '
+              "first after a second or more without firing, and it counts if it hit. A shot is on "
+              "the move if he was going faster than about a third of running speed, when shots "
+              "start to spread.</p>")
 
 
 def _pct(rec) -> str:
