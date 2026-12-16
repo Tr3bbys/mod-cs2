@@ -232,3 +232,6 @@ p.cardline { margin: .5rem 0; }
 .player-sandz .herologo { filter: drop-shadow(0 0 24px rgba(255, 150, 20, .35)); }
 .player-treb .herologo { filter: drop-shadow(0 0 24px rgba(40, 140, 255, .4)); }
 @media (max-width: 600px) { .matchlogo { width: 72px; height: 72px; } }
+.pname { display: inline-flex; align-items: center; gap: .45rem; color: var(--text); text-decoration: none; font-weight: 600; }
+.pname:hover { color: var(--cyan); }
+.namelogo { width: 36px; height: 36px; flex: none; margin: -4px 0; }

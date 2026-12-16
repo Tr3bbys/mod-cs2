@@ -66,6 +66,18 @@ def _player_logo(slug: str, base: str, cls: str, small: bool = False) -> str:
     return f'<img src="{base}assets/{name}" alt="" class="{cls}">'
 
 
+def _name_cell(name: str, slug: str | None, base: str) -> str:
+    """A MOD player's name with his badge, linked to his page. Others get the plain name."""
+    if not slug:
+        return escape(name)
+    return (f'<a class="pname" href="{base}players/{slug}.html">'
+            f'{_player_logo(slug, base, "namelogo", small=True)}{escape(name)}</a>')
+
+
+def _slugs_by_sid(roster: list[dict]) -> dict[str, str]:
+    return {sid: p["slug"] for p in roster for sid in p.get("steamids", [p["steamid"]])}
+
+
 def _shell(title: str, body: str, roster: list[dict], base: str) -> str:
     links = [f'<a href="{base}index.html">Home</a>', f'<a href="{base}whatsnew.html">What\'s new</a>']
     links += [f'<a href="{base}players/{p["slug"]}.html">{escape(p["name"])}</a>' for p in roster]
@@ -283,7 +295,7 @@ def _match_cards_html(match: Match, roster: list[dict]) -> str:
     if not cards:
         return ""
     areas = [a for a in reportcard.AREA_NAMES if any(a in c for _p, c in cards)]
-    grid = [[escape(p["name"])] + [
+    grid = [[_name_cell(p["name"], p["slug"], "../")] + [
         (f'<span class="grade {_cls(c[a]["score"])}">{c[a]["score"]:.1f}</span>' if a in c else "n/a")
         for a in areas] for p, c in cards]
     parts = [f"<details><summary>{escape(p['name'])}: the detail</summary>"
@@ -589,12 +601,12 @@ def render_player(player: dict, matches: list[Match], profile_md: str,
     return _shell(player["name"], body, roster, "../")
 
 
-def _scoreboard(m: Match, side: str, sids: set[str]) -> str:
+def _scoreboard(m: Match, side: str, sids: set[str], slugs: dict[str, str] | None = None) -> str:
     placings = insights.server_placings(m)
     rows = []
     for p in m.summary["scoreboard"][side]:
         pl = placings.get(p["steamid"])
-        rows.append([escape(display_name(m, p, sids)), p["kills"], p["deaths"], p["assists"],
+        rows.append([_name_cell(display_name(m, p, sids), (slugs or {}).get(p["steamid"]), "../"), p["kills"], p["deaths"], p["assists"],
                      _fmt(p["adr"]), _fmt(p["kast_pct"], "%"),
                      f'{p["opening_wins"]}-{p["opening_losses"]}',
                      _fmt(pl["rating"] if pl else None), f'{pl["score"]}/10' if pl else "n/a"])
@@ -668,7 +680,7 @@ def render_match(match: Match, roster: list[dict], review_md: str | None,
                   for c, lab in [("t won", "T won"), ("t lost", "T lost"),
                                  ("ct won", "CT won"), ("ct lost", "CT lost")])
         + '<span>Tap or hover a round for the buys.</span></p></section>'
-        + "<section><h2>MOD</h2>" + _scoreboard(match, "my_team", sids)
+        + "<section><h2>MOD</h2>" + _scoreboard(match, "my_team", sids, _slugs_by_sid(roster))
         + "<h2>Opponents</h2>" + _scoreboard(match, "opponents", sids)
         + f'<p class="legend">{escape(RATING_NOTE)}</p>'
         + rating_explainer(_match_example(match, sids)) + '</section>'
