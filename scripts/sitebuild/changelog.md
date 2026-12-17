@@ -11,6 +11,7 @@ an estimate and explains how it's worked out.
 - **Each map now has its own tab** on the Caller page, so the maps can be shown bigger.
 - **Each tab opens with the numbers for that map:** games played, won and lost, and rounds won on CT and on T.
 - **New playbook boards** show where each of us starts on CT and on T, with your badge on the spot. The spots come from where each player usually is early in the round in our own games, not made up.
+- **Zoom in and out** with the plus and minus buttons on each board. When zoomed in, drag the map to move around it. Reset takes it back to the full map.
 - Mirage only has a CT board for now, as we haven't got enough T games there yet.
 
 ### Profiles: matches newest first

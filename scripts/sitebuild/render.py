@@ -986,5 +986,5 @@ def render_caller(caller_md: str, matches: list[Match], roster: list[dict]) -> s
             + f"<style>{' '.join(css)}</style><div class=\"tabs\">" + "".join(inputs)
             + '<div class="tablabels">' + "".join(labels) + "</div>"
             + '<div class="tabpanels">' + "".join(panels) + "</div></div></section>")
-    return _shell("Caller", body, roster, "")
+    return _shell("Caller", body + playbook.ZOOM_SCRIPT, roster, "")
 
