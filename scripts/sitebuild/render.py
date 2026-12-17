@@ -7,7 +7,7 @@ from pathlib import Path
 
 import markdown as md_lib
 
-from . import charts, insights, reportcard
+from . import deathmaps, charts, insights, reportcard
 from .data import Match, motm, player_rows, player_totals, roster_sid_names, team_record
 from .privacy import (all_opponent_names, all_stand_in_names, display_name, opponent_map,
                       scrub_text, stand_in_map)
@@ -690,6 +690,7 @@ def render_player(player: dict, matches: list[Match], profile_md: str,
         "Hover or tap a point for the map and the figure.</p></section>"
         + "<section><h2>When it matters</h2>" + matters + "</section>"
         + _more_numbers_html(matches, ids) + pos_html
+        + deathmaps.deathmaps_html(matches, ids, player["name"], "../")
         + '<section class="prose"><h2>Coach\'s notes</h2>' + _ai_note()
         + render_markdown(_cross_match_scrub(public_sections(profile_md), matches, roster))
         + "</section><section><h2>Matches</h2>"

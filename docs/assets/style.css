@@ -277,3 +277,11 @@ table.overalltable td .bar { width: 10rem; }
 .tabradio:focus-visible ~ .tablabels label { outline: 1px dashed var(--muted); }
 .tabpanel { display: none; padding: .25rem .2rem; }
 .prose.review { max-width: none; }
+
+/* Death maps */
+.deathgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+.deathmap { margin: 0; background: #070B0F; border: 1px solid #1E2A33; border-radius: 8px; padding: 8px; }
+.deathmap svg { width: 100%; height: auto; display: block; }
+.deathmap figcaption { text-align: center; font-size: 0.9rem; margin-top: 6px; color: #9fb3c0; }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; vertical-align: middle; }
+.dot.t { background: #E0A23A; } .dot.ct { background: #4C9BFF; }
