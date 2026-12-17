@@ -14,9 +14,22 @@ CT_BLUE = "#4C9BFF"
 GRID = "#1E2A33"
 
 
+def trend_fit(points: list[tuple[str, float]]) -> tuple[float, float] | None:
+    """Straight best-fit line through the games played: its value at the first and the last game."""
+    xy = [(i, v) for i, (_, v) in enumerate(points) if v is not None]
+    if len(xy) < 3:
+        return None
+    n = len(xy)
+    mx, my = sum(i for i, _ in xy) / n, sum(v for _, v in xy) / n
+    sxx = sum((i - mx) ** 2 for i, _ in xy)
+    slope = sum((i - mx) * (v - my) for i, v in xy) / sxx if sxx else 0.0
+    first, last = xy[0][0], xy[-1][0]
+    return my + slope * (first - mx), my + slope * (last - mx)
+
+
 def trend_chart(points: list[tuple[str, float]], label: str, y_max: float | None = None,
-                color: str = ACCENT) -> str:
-    """One-series line chart, one point per match. No legend (single series)."""
+                color: str = ACCENT, trend: bool = False) -> str:
+    """Line chart, one point per match. With trend, a dashed straight best-fit line is added."""
     w, h, left, right, top, bottom = 640, 220, 40, 12, 14, 34
     pw, ph = w - left - right, h - top - bottom
     vals = [v for _, v in points if v is not None]
@@ -43,6 +56,11 @@ def trend_chart(points: list[tuple[str, float]], label: str, y_max: float | None
         path = " ".join(f"{cx:.1f},{cy:.1f}" for cx, cy in coords)
         parts.append(f'<polyline points="{path}" fill="none" stroke="{color}" '
                      f'stroke-width="2" stroke-linejoin="round"/>')
+    fit = trend_fit(points) if trend else None
+    if fit:
+        idx = [i for i, (_, v) in enumerate(points) if v is not None]
+        parts.append(f'<line x1="{x(idx[0]):.1f}" y1="{y(fit[0]):.1f}" x2="{x(idx[-1]):.1f}" y2="{y(fit[1]):.1f}" '
+                     f'stroke="{TEXT}" stroke-width="2" stroke-dasharray="7 5" opacity="0.85"/>')
     for i, (name, v) in enumerate(points):
         # Long names crowd the axis: show just the match number when the name starts with one.
         tick = name.split(":")[0].replace("Match ", "") if name.startswith("Match ") else name

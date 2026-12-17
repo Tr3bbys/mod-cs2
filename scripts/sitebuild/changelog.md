@@ -6,6 +6,11 @@ an estimate and explains how it's worked out.
 
 ## 17 Dec 2026
 
+### Trend line on the overall score chart
+
+- **The Overall score by match chart** on each player page now has a dashed trend line: the straight line that best fits all of that player's scores.
+- Under the chart it says where the line starts and ends, and whether the score is going up, going down or about level.
+
 ### Caller page: a tab per map with playbook boards
 
 - **Each map now has its own tab** on the Caller page, so the maps can be shown bigger.
