@@ -6,6 +6,12 @@ an estimate and explains how it's worked out.
 
 ## 17 Dec 2026
 
+### Full player reviews for more games
+
+- **Every player now has a full review** for the last ten games, in the same layout: numbers, report card, what went well, what to work on, a practice focus and a caller's view. Click your badge on a match page to read yours.
+- That covers the three games from 16 Dec, which had short reviews before, plus the five games from 15 Dec (Dust2 13-3, Anubis 13-6, both Caches and Inferno 9-13).
+- The older games still have TREB's review and everyone's breakdown box. Full reviews for those are next.
+
 ### Death maps
 
 - **Each player page now shows where he dies**, as dots on the radar for every map: gold for T, blue for CT. Nuke has its upper and lower levels shown separately.
