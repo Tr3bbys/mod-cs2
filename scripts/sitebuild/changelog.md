@@ -6,6 +6,12 @@ an estimate and explains how it's worked out.
 
 ## 17 Dec 2026
 
+### Caller page: Dust2, Inferno and Mirage
+
+- **The Caller page now covers Dust2, Inferno and Mirage** as well as Nuke and Cache.
+- **Inferno is the big one.** In the 3 Inferno games with positions, they planted at A in 15 of 20 rounds, and Sy, our best player, was usually at B. The AI caller's suggestion is to set up for A with Sy there.
+- **Mirage** has only two games, both lost, so the calls are marked as the least certain.
+
 ### Two new games: Inferno and Mirage
 
 - **Inferno 5-13 and Mirage 10-13** are on the site, both called by SandZ.
