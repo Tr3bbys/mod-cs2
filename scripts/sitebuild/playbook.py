@@ -73,7 +73,10 @@ def _board(mp: str, side: str, spots: dict, roster: dict, base: str) -> str:
         where = place_label(place) + (" (lower level)" if low is not None and places[place][2] < low else "")
         legend.append(f"<li><b>{escape(', '.join(roster.get(s, s) for s in slugs))}:</b> {escape(where)}</li>")
     vx, vy, vw, vh = _crop(mp)
-    return (f'<figure class="pboard"><svg viewBox="{vx} {vy} {vw} {vh}" role="img" '
+    return (f'<figure class="pboard"><div class="pzoom"><button type="button" data-z="in" aria-label="Zoom in">+</button>'
+            f'<button type="button" data-z="out" aria-label="Zoom out">&minus;</button>'
+            f'<button type="button" data-z="reset">Reset</button></div>'
+            f'<svg viewBox="{vx} {vy} {vw} {vh}" data-home="{vx} {vy} {vw} {vh}" role="img" '
             f'aria-label="{escape(SIDE_NAMES[side])}"><image href="{base}assets/maps/{mp}.png" width="1024" height="1024"/>'
             f'{"".join(marks)}</svg><figcaption><span class="dot {side.lower()}"></span> {SIDE_NAMES[side]}'
             f'<ul>{"".join(legend)}</ul></figcaption></figure>')
@@ -86,3 +89,36 @@ def boards_html(mp: str, roster_list: list[dict], base: str = "") -> str:
     roster = {p["slug"]: p["name"] for p in roster_list}
     figs = [_board(mp, side, setups[side], roster, base) for side in ("CT", "T") if side in setups]
     return f'<div class="pboards">{"".join(figs)}</div>'
+
+
+# Zoom buttons and drag to move for the boards. Zoom changes the SVG viewBox, so the map stays sharp.
+ZOOM_SCRIPT = """<script>
+document.querySelectorAll('.pboard').forEach(function (fig) {
+  var svg = fig.querySelector('svg'), home = svg.dataset.home.split(' ').map(Number);
+  var v = home.slice(), drag = null;
+  function set() { svg.setAttribute('viewBox', v.join(' ')); svg.classList.toggle('zoomed', v[2] < home[2] - 1); }
+  function zoom(f) {
+    var cx = v[0] + v[2] / 2, cy = v[1] + v[3] / 2;
+    var w = Math.min(home[2], Math.max(home[2] / 6, v[2] * f)), h = w * home[3] / home[2];
+    v = [cx - w / 2, cy - h / 2, w, h]; clamp(); set();
+  }
+  function clamp() {
+    v[0] = Math.min(Math.max(v[0], home[0]), home[0] + home[2] - v[2]);
+    v[1] = Math.min(Math.max(v[1], home[1]), home[1] + home[3] - v[3]);
+  }
+  fig.querySelectorAll('button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (b.dataset.z === 'in') zoom(0.7); else if (b.dataset.z === 'out') zoom(1 / 0.7);
+      else { v = home.slice(); set(); }
+    });
+  });
+  svg.addEventListener('pointerdown', function (e) { drag = [e.clientX, e.clientY]; svg.setPointerCapture(e.pointerId); });
+  svg.addEventListener('pointermove', function (e) {
+    if (!drag) return;
+    var k = v[2] / svg.getBoundingClientRect().width;
+    v[0] -= (e.clientX - drag[0]) * k; v[1] -= (e.clientY - drag[1]) * k;
+    drag = [e.clientX, e.clientY]; clamp(); set();
+  });
+  ['pointerup', 'pointercancel'].forEach(function (t) { svg.addEventListener(t, function () { drag = null; }); });
+});
+</script>"""
