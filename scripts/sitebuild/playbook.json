@@ -1,0 +1,22 @@
+{
+  "_note": "The AI caller's suggested starting spots, from caller.md. Place names are the game's own; positions come from maps/places.json.",
+  "de_nuke": {
+    "CT": {"dp": "Outside", "rosso": "BombsiteA", "treb": "Rafters", "sandz": "Ramp", "sy": "Secret"},
+    "T": {"rosso": "Outside", "sandz": "Outside", "dp": "Lobby", "treb": "Ramp", "sy": "Ramp"}
+  },
+  "de_cache": {
+    "CT": {"sy": "Mid", "dp": "Highway", "sandz": "Catwalk", "treb": "BombsiteB", "rosso": "BombsiteB"},
+    "T": {"treb": "BHalls", "rosso": "BHalls", "dp": "Garage", "sandz": "AStairs", "sy": "OutsideA"}
+  },
+  "de_dust2": {
+    "CT": {"sy": "LongA", "rosso": "LongDoors", "sandz": "BombsiteB", "treb": "BombsiteB", "dp": "MidDoors"},
+    "T": {"sy": "LongDoors", "rosso": "OutsideLong", "sandz": "OutsideLong", "treb": "TopofMid", "dp": "TopofMid"}
+  },
+  "de_inferno": {
+    "CT": {"rosso": "BombsiteB", "sy": "BombsiteA", "treb": "BombsiteA", "sandz": "Pit", "dp": "Arch"},
+    "T": {"sy": "Banana", "rosso": "Banana", "sandz": "Banana", "treb": "Middle", "dp": "Apartments"}
+  },
+  "de_mirage": {
+    "CT": {"rosso": "BombsiteA", "sy": "Connector", "dp": "SnipersNest", "sandz": "BombsiteB", "treb": "Apartments"}
+  }
+}
