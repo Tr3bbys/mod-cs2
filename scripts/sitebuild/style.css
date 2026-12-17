@@ -106,7 +106,7 @@ main > section.tiles { padding: 1rem 1.1rem; }
   font-size: 2.4rem; font-weight: 900;
   background: linear-gradient(180deg, #FFFFFF, var(--steel)); -webkit-background-clip: text; background-clip: text; color: transparent;
 }
-.tile span:last-child { color: var(--muted); }
+.tile > span:last-child { color: var(--muted); }
 .players { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
 .players a {
   display: block; padding: .5rem 1rem; text-decoration: none; color: var(--cyan);
@@ -305,3 +305,16 @@ table.overalltable td .bar { width: 10rem; }
 .mapstats div { background: #0B1218; border: 1px solid #1E2A33; border-radius: 8px; padding: 8px 12px; }
 .mapstats span { display: block; font-size: .8rem; color: #9fb3c0; text-transform: uppercase; letter-spacing: .05em; }
 .mapstats b { font-size: 1.1rem; color: #fff; }
+
+.hometiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.tile .big.badges { background: none; -webkit-text-fill-color: initial; display: flex; gap: 6px; align-items: center; min-height: 3.3rem; }
+.tile .big.badges .badge { font-size: 1.1rem; }
+.formcards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: .7rem; }
+.formcard { display: flex; flex-direction: column; gap: .25rem; padding: .8rem 1rem; text-decoration: none; color: var(--muted);
+  background: var(--inset); border: 1px solid var(--edge-soft); border-radius: 12px;
+  transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease; }
+.formcard:hover { transform: translateY(-2px); border-color: var(--cyan); box-shadow: 0 0 14px rgba(47, 216, 240, .25); }
+.formcard .chiplogo { width: 44px; height: 44px; }
+.formcard .fname { color: var(--cyan); font-weight: 700; font-size: 1.1rem; }
+.formcard .fnum b { color: #fff; font-size: 1.4rem; }
+.formcard .grade { align-self: flex-start; margin-top: .2rem; }
