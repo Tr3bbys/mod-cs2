@@ -4,6 +4,20 @@ Every change to the site, newest first. All stats are counted from our demos.
 The one estimate on the site, the Premier "plays like" figure, is labelled as
 an estimate and explains how it's worked out.
 
+## 17 Dec 2026
+
+### Two new games: Inferno and Mirage
+
+- **Inferno 5-13 and Mirage 10-13** are on the site, both called by SandZ.
+  Each has a full review for all five of us, with a tab each, plus caller's
+  view lines in the breakdown boxes.
+- **Every profile and the team page** now cover all 23 games.
+- **Inferno:** they planted at A in 8 of the 10 rounds they got the bomb down
+  on our CT half, and we won 1 of 10 retakes. Sy, the best player in the
+  server, started at B in 10 of 12 of those rounds.
+- **Mirage:** we led 5-3 and 10-9 and lost the last four rounds of both
+  halves. Sy and dP^ had 24 kills each.
+
 ## 16 Dec 2026
 
 ### Caller page, and the Premier table in order
