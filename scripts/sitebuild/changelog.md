@@ -6,6 +6,17 @@ an estimate and explains how it's worked out.
 
 ## 17 Dec 2026
 
+### Caller page: a tab per map with playbook boards
+
+- **Each map now has its own tab** on the Caller page, so the maps can be shown bigger.
+- **Each tab opens with the numbers for that map:** games played, won and lost, and rounds won on CT and on T.
+- **New playbook boards** show where each of us starts on CT and on T, with your badge on the spot. The spots come from where each player usually is early in the round in our own games, not made up.
+- Mirage only has a CT board for now, as we haven't got enough T games there yet.
+
+### Profiles: matches newest first
+
+- The Matches table on each player page now has the most recent game at the top and the first game at the bottom. The charts still read left to right, oldest to newest.
+
 ### Full player reviews for more games
 
 - **Every player now has a full review** for the last ten games, in the same layout: numbers, report card, what went well, what to work on, a practice focus and a caller's view. Click your badge on a match page to read yours.

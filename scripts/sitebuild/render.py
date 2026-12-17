@@ -7,7 +7,7 @@ from pathlib import Path
 
 import markdown as md_lib
 
-from . import deathmaps, charts, insights, reportcard
+from . import deathmaps, playbook, charts, insights, reportcard
 from .data import Match, motm, player_rows, player_totals, roster_sid_names, team_record
 from .privacy import (all_opponent_names, all_stand_in_names, display_name, opponent_map,
                       scrub_text, stand_in_map)
@@ -693,8 +693,8 @@ def render_player(player: dict, matches: list[Match], profile_md: str,
         + deathmaps.deathmaps_html(matches, ids, player["name"], "../")
         + '<section class="prose"><h2>Coach\'s notes</h2>' + _ai_note()
         + render_markdown(_cross_match_scrub(public_sections(profile_md), matches, roster))
-        + "</section><section><h2>Matches</h2>"
-        + _table(["Match", "Score", "K-D", "ADR", "KAST", "Rating 1.0", "Placing", "Overall"], log_rows)
+        + "</section><section><h2>Matches (newest first)</h2>"
+        + _table(["Match", "Score", "K-D", "ADR", "KAST", "Rating 1.0", "Placing", "Overall"], log_rows[::-1])
         + "</section>"
     )
     return _shell(player["name"], body, roster, "../")
@@ -950,7 +950,41 @@ def render_changelog(changelog_md: str, matches: list[Match], roster: list[dict]
 
 
 def render_caller(caller_md: str, matches: list[Match], roster: list[dict]) -> str:
-    """The AI caller's suggested setups per map, marked as AI."""
-    body = (_ai_note() + '<section class="prose">'
-            + render_markdown(_cross_match_scrub(caller_md, matches, roster)) + "</section>")
+    """The AI caller's playbook: a tab per map with its numbers, setup boards and notes."""
+    maps = {"Nuke": "de_nuke", "Cache": "de_cache", "Dust2": "de_dust2", "Inferno": "de_inferno",
+            "Mirage": "de_mirage", "Ancient": "de_ancient", "Anubis": "de_anubis"}
+    md = _cross_match_scrub(caller_md, matches, roster)
+    parts = re.split(r"^## ", md, flags=re.M)
+    intro, sections = parts[0], [p for p in parts[1:] if p.strip()]
+    trends = insights.side_trends(matches)
+    inputs, labels, panels, css = [], [], [], []
+    for i, sec in enumerate(sections):
+        title, _, body = sec.partition("\n")
+        title = title.strip()
+        mp = maps.get(title, "")
+        slug = re.sub(r"[^a-z0-9]", "", title.lower())
+        tid = f"ct-{slug}"
+        games = [m for m in matches if m.map == mp]
+        wins = sum(1 for m in games if m.summary["score"]["result"] == "win")
+        tr = trends.get(mp, {})
+        def pct(side):
+            w, n = tr.get(side, [0, 0])
+            return f"{w} of {n}" if n else "n/a"
+        stats = ('<div class="mapstats">'
+                 f'<div><span>Games</span><b>{len(games)}</b></div>'
+                 f'<div><span>Record</span><b>{wins} won, {len(games) - wins} lost</b></div>'
+                 f'<div><span>CT rounds won</span><b>{pct("CT")}</b></div>'
+                 f'<div><span>T rounds won</span><b>{pct("T")}</b></div></div>')
+        inputs.append(f'<input type="radio" name="callertabs" id="{tid}" class="tabradio"{" checked" if i == 0 else ""}>')
+        labels.append(f'<label for="{tid}" class="tablabel">{escape(title)}</label>')
+        panels.append(f'<div class="tabpanel p-{slug}"><h2>{escape(title)}</h2>{stats}'
+                      + playbook.boards_html(mp, roster) + render_markdown(body) + "</div>")
+        css.append(f"#{tid}:checked ~ .tabpanels .p-{slug} {{ display: block; }}"
+                   f" #{tid}:checked ~ .tablabels label[for={tid}] {{ color: #FFFFFF; border-color: var(--cyan);"
+                   f" background: rgba(47, 216, 240, .12); }}")
+    body = (_ai_note() + '<section class="prose review">' + render_markdown(intro)
+            + f"<style>{' '.join(css)}</style><div class=\"tabs\">" + "".join(inputs)
+            + '<div class="tablabels">' + "".join(labels) + "</div>"
+            + '<div class="tabpanels">' + "".join(panels) + "</div></div></section>")
     return _shell("Caller", body, roster, "")
+

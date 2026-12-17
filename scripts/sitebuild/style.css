@@ -285,3 +285,16 @@ table.overalltable td .bar { width: 10rem; }
 .deathmap figcaption { text-align: center; font-size: 0.9rem; margin-top: 6px; color: #9fb3c0; }
 .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; vertical-align: middle; }
 .dot.t { background: #E0A23A; } .dot.ct { background: #4C9BFF; }
+
+/* Playbook boards */
+.pboards { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 16px; margin: 12px 0 20px; }
+.pboard { margin: 0; background: #070B0F; border: 1px solid #1E2A33; border-radius: 8px; padding: 8px; }
+.pboard svg { width: 100%; height: auto; display: block; }
+.pboard .pbname { font: 700 26px sans-serif; fill: #fff; stroke: #070B0F; stroke-width: 8px; paint-order: stroke; }
+.pboard figcaption { margin-top: 8px; font-size: 0.95rem; }
+.pboard figcaption ul { margin: 6px 0 0; padding-left: 18px; }
+
+.mapstats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 8px 0 14px; }
+.mapstats div { background: #0B1218; border: 1px solid #1E2A33; border-radius: 8px; padding: 8px 12px; }
+.mapstats span { display: block; font-size: .8rem; color: #9fb3c0; text-transform: uppercase; letter-spacing: .05em; }
+.mapstats b { font-size: 1.1rem; color: #fff; }
