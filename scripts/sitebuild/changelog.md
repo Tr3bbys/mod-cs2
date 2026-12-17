@@ -6,6 +6,12 @@ an estimate and explains how it's worked out.
 
 ## 17 Dec 2026
 
+### Home page: headline cards and who's in form
+
+- **The top of the home page now has six cards:** our record, the last 5 results, our current run of wins or losses, our best and worst map (maps with 3 or more games), and the share of rounds we win on CT and on T.
+- **New "who's in form" cards**, one per player, in place of the old player buttons. Each shows his overall report card score in his last 5 games next to his score across all his games, marked Up, Down or Level. Level means within 0.3. Click a card to open his page.
+- This is a different check from the trend line on the player pages: the cards look at the last 5 games only, the trend line looks at every game.
+
 ### Trend line on the overall score chart
 
 - **The Overall score by match chart** on each player page now has a dashed trend line: the straight line that best fits all of that player's scores.

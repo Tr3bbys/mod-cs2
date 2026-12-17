@@ -561,6 +561,70 @@ def _caller_table(matches: list[Match], notes: dict) -> str:
             + '<p class="legend">Only matches where the caller was recorded.</p>')
 
 
+
+FORM_LAST = 5
+FORM_LEVEL = 0.3  # overall score within this of his all-games average counts as level
+
+
+def _home_tiles(matches: list[Match]) -> str:
+    """Home page headline cards: record, last five, streak, best and worst map, rounds by side."""
+    rec = team_record(matches)
+    tiles = [(f'{rec["wins"]}-{rec["losses"]}', f"Record ({len(matches)} matches)")]
+    last = matches[-FORM_LAST:]
+    if last:
+        tiles.append(("".join(_result_badge(m) for m in last), f"Last {len(last)} games, oldest to newest"))
+        won = last[-1].summary["score"]["result"] == "win"
+        n = 0
+        for m in reversed(matches):
+            if (m.summary["score"]["result"] == "win") != won:
+                break
+            n += 1
+        tiles.append((f"{'Won' if won else 'Lost'} {n}", "In a row, up to the latest game"))
+    maps = [(k, v[0], v[1]) for k, v in rec["by_map"].items() if v[0] + v[1] >= 3]
+    if len(maps) >= 2:
+        rate = lambda t_: t_[1] / (t_[1] + t_[2])
+        best = max(maps, key=lambda t_: (rate(t_), t_[1] + t_[2]))
+        worst = min(maps, key=lambda t_: (rate(t_), -(t_[1] + t_[2])))
+        tiles.append((f"{escape(map_label(best[0]))} {best[1]}-{best[2]}", "Best map (3 or more games)"))
+        tiles.append((f"{escape(map_label(worst[0]))} {worst[1]}-{worst[2]}", "Worst map (3 or more games)"))
+    tot = {"CT": [0, 0], "T": [0, 0]}
+    for d in insights.side_trends(matches).values():
+        for s in tot:
+            tot[s][0] += d[s][0]; tot[s][1] += d[s][1]
+    if tot["CT"][1] and tot["T"][1]:
+        tiles.append((f'CT {100 * tot["CT"][0] / tot["CT"][1]:.0f}%  T {100 * tot["T"][0] / tot["T"][1]:.0f}%',
+                      f'Rounds won ({tot["CT"][0]} of {tot["CT"][1]} on CT, {tot["T"][0]} of {tot["T"][1]} on T)'))
+    return ('<section class="tiles hometiles">' + "".join(
+        f'<div class="tile"><span class="big{" badges" if "badge" in big else ""}">{big}</span><span>{small}</span></div>'
+        for big, small in tiles)
+        + "</section>")
+
+
+def _in_form_html(matches: list[Match], roster: list[dict]) -> str:
+    """Home page: one card per player, his overall score in his last five games against all his games."""
+    cards = []
+    for p in roster:
+        ids = p.get("steamids", [p["steamid"]])
+        scores = [reportcard.overall(reportcard.match_card(m, ids)) for m in matches if player_rows(m, ids)]
+        scores = [s for s in scores if s is not None]
+        if len(scores) <= FORM_LAST:
+            continue
+        recent, every = sum(scores[-FORM_LAST:]) / FORM_LAST, sum(scores) / len(scores)
+        diff = round(recent, 1) - round(every, 1)
+        way, cls = (("Up", "strong") if diff >= FORM_LEVEL else ("Down", "weak") if diff <= -FORM_LEVEL
+                    else ("Level", "avg"))
+        cards.append(
+            f'<a class="formcard" href="players/{p["slug"]}.html">'
+            f'{_player_logo(p["slug"], "", "chiplogo", small=True)}<span class="fname">{escape(p["name"])}</span>'
+            f'<span class="fnum"><b>{recent:.1f}</b> last {FORM_LAST}</span>'
+            f'<span class="fnum">{every:.1f} all {len(scores)} games</span>'
+            f'<span class="grade {cls}">{way}</span></a>')
+    return ("<section><h2>Players: who's in form</h2>"
+            f"<p>Each player's overall report card score in his last {FORM_LAST} games against all his games. "
+            f"Up or down means at least {FORM_LEVEL} away from his all games score. Click a card for his page.</p>"
+            f'<div class="formcards">{"".join(cards)}</div></section>')
+
+
 def render_home(matches: list[Match], roster: list[dict], team_md: str,
                 notes: dict | None = None) -> str:
     notes = notes or {}
@@ -577,16 +641,12 @@ def render_home(matches: list[Match], roster: list[dict], team_md: str,
             f'{s["my_team"]}-{s["opponents"]} {_result_badge(m)}',
             _motm_text(m, sids),
         ])
-    players = "".join(
-        f'<li><a href="players/{p["slug"]}.html">{_player_logo(p["slug"], "", "chiplogo", small=True)}'
-        f'{escape(p["name"])}</a></li>' for p in roster)
     body = (
         '<div class="hero"><img src="assets/logo.png" alt="MOD team logo" class="herologo">'
         "<div><h1>MOD match reviews</h1><p>Every game we play, broken down from the demos.</p></div></div>"
-        f'<section class="tiles"><div class="tile"><span class="big">{rec["wins"]}-{rec["losses"]}</span>'
-        f'<span>Record ({len(matches)} matches)</span></div></section>'
-        f'<section><h2>Players</h2><ul class="players">{players}</ul></section>'
-        "<section><h2>Record by map</h2>"
+        + _home_tiles(matches)
+        + _in_form_html(matches, roster)
+        + "<section><h2>Record by map</h2>"
         + _table(["Map", "Won", "Lost"], map_rows)
         + "</section><section><h2>Team stats</h2><p>Every match, counted from the demos.</p>"
         + _table(["Measure", "Rounds won"], _team_stats_rows(matches, notes))
