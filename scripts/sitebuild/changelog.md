@@ -6,6 +6,12 @@ an estimate and explains how it's worked out.
 
 ## 17 Dec 2026
 
+### Death maps
+
+- **Each player page now shows where he dies**, as dots on the radar for every map: gold for T, blue for CT. Nuke has its upper and lower levels shown separately.
+- It covers the 16 games where we kept a full copy of the game. The dots are placed using the game's own map measurements, so they're exact.
+- *Why:* a cluster of dots is a spot where you keep dying. That's the place to change your angle, your timing or your utility.
+
 ### Caller page: Dust2, Inferno and Mirage
 
 - **The Caller page now covers Dust2, Inferno and Mirage** as well as Nuke and Cache.
