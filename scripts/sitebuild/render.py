@@ -679,7 +679,8 @@ def render_player(player: dict, matches: list[Match], profile_md: str,
         + _form_html(matches, ids)
         + _premier_html(matches, ids, player["name"])
         + '<section class="charts"><div><h2>Overall score by match</h2>'
-        + charts.trend_chart(overall_pts, f'{player["name"]} overall score', y_max=10, color=charts.ACCENT)
+        + charts.trend_chart(overall_pts, f'{player["name"]} overall score', y_max=10, color=charts.ACCENT, trend=True)
+        + _trend_note(overall_pts)
         + "</div><div><h2>Server placing by match</h2>"
         + charts.trend_chart(place_pts, f'{player["name"]} server placing', y_max=10, color=charts.ACCENT)
         + "</div><div><h2>ADR by match</h2>"
@@ -699,6 +700,23 @@ def render_player(player: dict, matches: list[Match], profile_md: str,
     )
     return _shell(player["name"], body, roster, "../")
 
+
+
+def _trend_note(points: list) -> str:
+    """Plain words for the dashed trend line on the overall score chart."""
+    fit = charts.trend_fit(points)
+    if not fit:
+        return ""
+    a, b = round(fit[0], 1), round(fit[1], 1)
+    diff = b - a
+    if abs(diff) < 0.3:
+        way = "about level"
+    elif diff > 0:
+        way = f"going up, by {diff:.1f}"
+    else:
+        way = f"going down, by {-diff:.1f}"
+    return (f'<p class="legend chartnote">Dashed line: the trend across all his games, the straight line that best fits all his scores. '
+            f"It runs from {a:.1f} at his first game to {b:.1f} at his latest, so his overall score is {way}.</p>")
 
 def _scoreboard(m: Match, side: str, sids: set[str], slugs: dict[str, str] | None = None) -> str:
     placings = insights.server_placings(m)
