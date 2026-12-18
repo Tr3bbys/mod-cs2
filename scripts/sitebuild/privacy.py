@@ -61,8 +61,15 @@ def display_name(match: Match, player: dict, roster_sids: set[str]) -> str:
         player["name"], "Teammate" if getattr(match, "owner", None) else "Stand-in")
 
 
+def _has_letters(name: str) -> bool:
+    """False only for a name made of digits (e.g. "123"): it identifies nobody, and replacing it
+    in prose would corrupt real numbers, so text scrubbing and the leak check skip it. Symbol
+    names are still scrubbed. Scoreboards label every player by position (Stand-in N, Opponent N)."""
+    return not name.strip().isdigit()
+
+
 def scrub_text(text: str, replacements: dict[str, str]) -> str:
-    for name in sorted(replacements, key=len, reverse=True):
+    for name in sorted((n for n in replacements if _has_letters(n)), key=len, reverse=True):
         text = _word(name).sub(lambda _m, r=replacements[name]: r, text)
     for real in real_names():
         text = _word(real).sub("TREB", text)
@@ -83,7 +90,7 @@ def leak_check(docs_dir: Path, private_names: set[str]) -> list[str]:
     """Problems found in the built site's visible text. An empty list means clean.
     private_names: every opponent and stand-in name, none of which may appear."""
     problems = []
-    patterns = [(n, _word(n)) for n in private_names]
+    patterns = [(n, _word(n)) for n in private_names if _has_letters(n)]
     for page in sorted(Path(docs_dir).rglob("*.html")):
         text = html.unescape(re.sub(r"<[^>]+>", " ", page.read_text(encoding="utf-8")))
         rel = page.relative_to(docs_dir)

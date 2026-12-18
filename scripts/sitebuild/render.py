@@ -425,11 +425,12 @@ def _aim_html(matches: list[Match], ids) -> str:
               "start to spread.</p>")
 
 
-def _premier_html(matches: list[Match], ids, name: str) -> str:
-    """Actual Premier against the rating his play points to, with the working in words."""
+def _premier_html(matches: list[Match], ids, name: str, main_id: str | None = None) -> str:
+    """Actual Premier against the rating his play points to, with the working in words.
+    The actual rating is his main account's: a second account has its own, lower rating."""
     model = insights.premier_model(matches)
     e = insights.premier_estimate(matches, ids, model)
-    prem, pm = insights.latest_premier(matches, ids)
+    prem, pm = insights.latest_premier(matches, [main_id] if main_id else ids)
     if not e:
         return ""
     n = escape(name)
@@ -572,7 +573,7 @@ def _premier_table_html(matches: list[Match], roster: list[dict]) -> str:
     for p in roster:
         ids = p.get("steamids", [p["steamid"]])
         e = insights.premier_estimate(matches, ids, model)
-        prem, _ = insights.latest_premier(matches, ids)
+        prem, _ = insights.latest_premier(matches, [p["steamid"]])  # main account's rating
         if not e:
             continue
         rows.append([e["estimate"], _name_cell(p["name"], p["slug"], ""),
@@ -638,7 +639,7 @@ def _home_tiles(matches: list[Match], roster: list[dict] | None = None) -> str:
         k[0 if m.summary["score"]["result"] == "win" else 1] += 1
     split = ", ".join(f"{name} {w}-{l}" for name, (w, l) in kinds.items()) if roster else ""
     tiles = [(f'{rec["wins"]}-{rec["losses"]}', f"Record ({len(matches)} matches)" + (f": {split}" if split else ""))]
-    prems = [insights.latest_premier(matches, p.get("steamids", [p["steamid"]]))[0] for p in roster or []]
+    prems = [insights.latest_premier(matches, [p["steamid"]])[0] for p in roster or []]  # main accounts
     prems = [v for v in prems if v]
     if prems:
         tiles.append((f"{round(sum(prems) / len(prems)):,}",
@@ -1235,7 +1236,7 @@ def render_player(player: dict, team_matches: list[Match], profile_md: str,
         + _career_card_html(matches, ids)
         + f'<section><h2>Totals (all {t["matches"]} games)</h2>{totals}</section>'
         + _form_html(matches, ids)
-        + _premier_html(team_matches, ids, player["name"])
+        + _premier_html(team_matches, ids, player["name"], player["steamid"])
         + _rank_history_html(player, team_matches)
         + _lobby_html(player, team_matches)
         + _clips_player_html(player, matches)
