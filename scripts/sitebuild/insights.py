@@ -497,11 +497,17 @@ def lobby_strength(match: Match) -> dict | None:
             "rated": len(mine) + len(theirs)}
 
 
-FORM_STEP = 0.05  # Rating 1.0 change that counts as up or down
+# Fewer games than this and a number is a guide only. Measured on our own demos: over 20 games a
+# player's average ADR can still be out by about 6 and his Rating 1.0 by about 0.16 through luck alone.
+SAMPLE_MIN = 20
+# Form compares his last SAMPLE_MIN games with the SAMPLE_MIN before them. Luck alone can move a
+# 20-game average Rating 1.0 by about 0.2 between two such spells, so smaller changes count as steady.
+FORM_STEP = 0.2
 
 
-def form(matches: list[Match], steamids, last: int = 5) -> dict | None:
-    """His last few games against all his games: Rating 1.0, ADR and server placing."""
+def form(matches: list[Match], steamids, last: int = SAMPLE_MIN) -> dict | None:
+    """His last `last` games against the `last` games before them: Rating 1.0, ADR and placing.
+    Until he has 2 * last games, returns {"building": True, "games": n, "need": 2 * last}."""
     from .data import player_rows
     ids = list(steamids)
     rows = []
@@ -511,19 +517,21 @@ def form(matches: list[Match], steamids, last: int = 5) -> dict | None:
             continue
         pl = server_placings(m).get(d["steamid"])
         rows.append((pl["rating"] if pl else None, d["adr"], pl["score"] if pl else None))
-    if len(rows) < last + 1:
+    if not rows:
         return None
+    if len(rows) < 2 * last:
+        return {"building": True, "games": len(rows), "need": 2 * last, "last": last}
 
     def avg(rs, i):
         xs = [r[i] for r in rs if r[i] is not None]
         return sum(xs) / len(xs) if xs else None
-    recent, every = rows[-last:], rows
-    r_recent, r_all = avg(recent, 0), avg(every, 0)
-    diff = r_recent - r_all
+    recent, before = rows[-last:], rows[-2 * last:-last]
+    r_recent, r_before = avg(recent, 0), avg(before, 0)
+    diff = r_recent - r_before
     trend = "Up" if diff >= FORM_STEP else "Down" if diff <= -FORM_STEP else "Steady"
     return {"last": last, "games": len(rows), "trend": trend,
-            "rating": (r_recent, r_all), "adr": (avg(recent, 1), avg(every, 1)),
-            "placing": (avg(recent, 2), avg(every, 2))}
+            "rating": (r_recent, r_before), "adr": (avg(recent, 1), avg(before, 1)),
+            "placing": (avg(recent, 2), avg(before, 2))}
 
 
 def side_trends(matches: list[Match]) -> dict:
