@@ -6,6 +6,16 @@ an estimate and explains how it's worked out.
 
 ## 18 Dec 2026
 
+### The Caller page keeps itself up to date
+
+- **The spot lists now update themselves.** Each map's "where we stand now" lists, where each of us starts the round and how those rounds go, are now worked out from every game each time the site updates. Before, they were typed in by hand and fell behind as soon as we played the map again.
+- **Where the bomb went down.** Each side now also shows how many times the bomb was planted at A and at B, and how many of those rounds we won.
+- **The calls say when they were written.** If we've played a map since its calls were written, the page says so, so you know to check the calls against the newer numbers.
+- **New calls for Cache and Inferno**, after the four games we played on them on 18 December, and **a new Ancient tab**, with calls and setup boards.
+- **Home page form cards are in order**, highest score first.
+
+*Why:* the caller's notes are only useful if the numbers behind them are current.
+
 ### Five new games, and one more FACEIT game for dP^
 
 - **Five games from 18 December are in**, matches 24 to 28: Inferno 13-3, Inferno 9-1, Cache 9-4, Ancient 13-8 and Cache 7-13. That's 4 wins from 5, and our record is now 15-13.

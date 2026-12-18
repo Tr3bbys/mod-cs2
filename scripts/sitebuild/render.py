@@ -688,9 +688,11 @@ def _in_form_html(matches: list[Match], roster: list[dict]) -> str:
         if not scores:
             continue
         every = sum(scores) / len(scores)
+        headline = every  # the big number on the card, used to put the cards in order
         if len(scores) >= need:
             recent = sum(scores[-FORM_LAST:]) / FORM_LAST
             before = sum(scores[-need:-FORM_LAST]) / FORM_LAST
+            headline = recent
             diff = round(recent, 1) - round(before, 1)
             way, cls = (("Up", "strong") if diff >= FORM_LEVEL else ("Down", "weak") if diff <= -FORM_LEVEL
                         else ("Level", "avg"))
@@ -705,16 +707,17 @@ def _in_form_html(matches: list[Match], roster: list[dict]) -> str:
                      f'<span class="small">Form starts at {need} games ({len(scores)} so far)</span>'
                      f'<span class="formbar" aria-hidden="true"><span style="width:{100 * len(scores) / need:.0f}%">'
                      "</span></span>")
-        cards.append(
+        cards.append((-round(headline, 1),
             f'<a class="formcard" href="players/{p["slug"]}.html">'
             f'{_player_logo(p["slug"], "", "chiplogo", small=True)}<span class="fname">{escape(p["name"])}</span>'
-            + lines + "</a>")
+            + lines + "</a>"))
+    cards = [html for _key, html in sorted(cards, key=lambda c: c[0])]  # highest score first; ties keep roster order
     return ("<section><h2>Players: who's in form</h2>"
             f"<p>Form compares a player's overall report card score in his last {FORM_LAST} games with the "
             f"{FORM_LAST} before them, because fewer games can swing a lot through luck alone. Up or down means "
             f"a change of at least {FORM_LEVEL}. Until a player has {need} games, his card shows his score across "
             f"all his games, his last {GUIDE_LAST} as a rough guide only, and how close he is. "
-            "Click a card for his page.</p>"
+            "Highest score first. Click a card for his page.</p>"
             f'<div class="formcards">{"".join(cards)}</div></section>')
 
 
@@ -1552,6 +1555,63 @@ def render_changelog(changelog_md: str, matches: list[Match], roster: list[dict]
     return _shell("What's new", body, roster, "")
 
 
+def _short_name(name: str) -> str:
+    """'Sy \u272a' -> 'Sy': the badge stays on player pages, not in running text."""
+    return name.replace("\u272a", "").strip()
+
+
+def _spots_md(matches: list[Match], mp: str, side: str, roster: list[dict]) -> str:
+    """The Caller page's "where we stand now" list, worked out from the demos at build time."""
+    sp = insights.spots(matches, mp, side, roster)
+    if not sp["players"]:
+        return ""
+    lines = []
+    if sp["games_with_positions"] < sp["games"]:
+        lines.append(f"Positions were recorded in {sp['games_with_positions']} of the {sp['games']} games.")
+    a, b = sp["plants"]["A"], sp["plants"]["B"]
+    if a[1] or b[1]:
+        who = "They" if side == "CT" else "We"
+        lines.append(f"{who} planted at A {a[1]} times (we won {a[0]}) and at B {b[1]} times (we won {b[0]}).")
+    bullets = []
+    for pl in sp["players"]:
+        name = "TREB" if pl.get("slug") == "treb" else _short_name(pl["name"])
+        top = pl["spots"][0]
+        if pl["rounds"] < 3:
+            continue
+        if top["rounds"] < 4:
+            used = [f"{playbook.place_label(s['place'])} (won {s['won']} of {s['rounds']})" for s in pl["spots"][:3]]
+            listed = ", ".join(used[:-1]) + " and " + used[-1] if len(used) > 1 else used[0]
+            bullets.append(f"- **{name}:** no set spot. His most used were {listed}.")
+            continue
+        text = f"- **{name}, {playbook.place_label(top['place'])}:** won {top['won']} of {top['rounds']}"
+        if top["early"] >= 2:
+            text += ", died early twice" if top["early"] == 2 else f", died early {top['early']} times"
+        elif top["early"] == 0 and top["rounds"] >= 8:
+            text += ", never died early"
+        if top["rounds"] >= 5 and top["kills"] >= top["rounds"]:
+            text += f", with {top['kills']} kills"
+        text += "."
+        nxt = next((s for s in pl["spots"][1:] if s["rounds"] >= 4), None)
+        if nxt:
+            text += f" From {playbook.place_label(nxt['place'])} he won {nxt['won']} of {nxt['rounds']}."
+        bullets.append(text)
+    return "\n\n".join(lines + ["\n".join(bullets)]) + "\n"
+
+
+_CALLS_AFTER = re.compile(r"<!--\s*calls after (\d+) games?\s*-->\n?")
+
+
+def _calls_age_note(body: str, games: int) -> str:
+    """A note when a map's written calls are older than its numbers."""
+    m = _CALLS_AFTER.search(body)
+    if not m or games <= int(m.group(1)):
+        return ""
+    since = games - int(m.group(1))
+    return (f'<p class="small samplenote">The lists below are worked out from every game. The calls were '
+            f"written after {m.group(1)} games here, and {since} more {'has' if since == 1 else 'have'} "
+            "been played since, so check them against the newer numbers.</p>")
+
+
 def render_caller(caller_md: str, matches: list[Match], roster: list[dict]) -> str:
     """The AI caller's playbook: a tab per map with its numbers, setup boards and notes."""
     maps = {"Nuke": "de_nuke", "Cache": "de_cache", "Dust2": "de_dust2", "Inferno": "de_inferno",
@@ -1582,7 +1642,12 @@ def render_caller(caller_md: str, matches: list[Match], roster: list[dict]) -> s
         inputs.append(f'<input type="radio" name="callertabs" id="{tid}" class="tabradio"{" checked" if i == 0 else ""}>')
         icon = (f'<img class="tabmap" src="assets/maps/thumbs/{mp}.png" alt="">' if mp in _available_maps() else "")
         labels.append(f'<label for="{tid}" class="tablabel">{icon}{escape(title)}</label>')
-        panels.append(f'<div class="tabpanel p-{slug}"><h2>{escape(title)}</h2>{stats}'
+        note = _calls_age_note(body, len(games))
+        body = _CALLS_AFTER.sub("", body)
+        if mp:
+            body = re.sub(r"(?m)^(### (CT|T) side: where we stand now\n)",
+                          lambda h: h.group(1) + "\n" + _spots_md(matches, mp, h.group(2), roster) + "\n", body)
+        panels.append(f'<div class="tabpanel p-{slug}"><h2>{escape(title)}</h2>{stats}{note}'
                       + playbook.boards_html(mp, roster) + render_markdown(body) + "</div>")
         css.append(f"#{tid}:checked ~ .tabpanels .p-{slug} {{ display: block; }}"
                    f" #{tid}:checked ~ .tablabels label[for={tid}] {{ color: #FFFFFF; border-color: var(--cyan);"
