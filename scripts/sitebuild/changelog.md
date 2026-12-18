@@ -6,6 +6,11 @@ an estimate and explains how it's worked out.
 
 ## 18 Dec 2026
 
+### The site comes alive
+
+- **Moving background:** soft glows now drift slowly behind the pages, with a gentle light sweep. If your device is set to reduce motion, it stays still.
+- **Player colours:** point at or tap a player's badge anywhere on the site and it glows in that player's colour. Player names in the menu light up in their colour too, and on your own page your badge slowly pulses.
+
 ### Our mission
 
 - **The home page now opens with our team goal:** get MOD's average Premier rating above 25,000, with every player above 20,000.
