@@ -9,7 +9,8 @@ from pathlib import Path
 import markdown as md_lib
 
 from . import clips, deathmaps, playbook, charts, insights, matchlog, media, reportcard
-from .data import Match, match_type, motm, player_rows, player_totals, roster_sid_names, team_record
+from .data import (Match, match_label, match_type, motm, player_games, player_rows, player_totals,
+                   roster_sid_names, team_record)
 from .privacy import (all_opponent_names, all_stand_in_names, display_name, opponent_map,
                       scrub_text, stand_in_map)
 
@@ -146,7 +147,7 @@ def _map_visual(map_name: str, cls: str, base: str, maps: set[str]) -> str:
 
 def _type_badge(m: Match, roster: list[dict]) -> str:
     kind = match_type(m, roster)
-    cls = {"MOD": "mod", "Part MOD": "part", "Solo": "solo"}[kind]
+    cls = {"MOD": "mod", "Part MOD": "part", "Solo": "solo", "FACEIT": "faceit"}[kind]
     return f'<span class="mtype {cls}">{kind}</span>'
 
 def _result_badge(m: Match) -> str:
@@ -718,6 +719,9 @@ def _in_form_html(matches: list[Match], roster: list[dict]) -> str:
 
 def _when(m: Match) -> str:
     """The best date we have: when the demo file was saved (newer demos), else when it was added."""
+    played = (m.summary.get("played_on") or "")[:10]
+    if played:
+        return f"played {_day(played.replace('-', ''))}"
     saved = (m.summary.get("demo_saved_at") or "")[:10]
     if saved:
         return f"demo saved {_day(saved.replace('-', ''))}"
@@ -753,7 +757,7 @@ def _latest_match_html(matches: list[Match], roster: list[dict]) -> str:
 
 
 def _latest_focus(player: dict, matches: list[Match], roster: list[dict]):
-    """(match number, match, practice focus text) from the newest review that has one for him."""
+    """(match label, match, practice focus text) from the newest review that has one for him."""
     for i in range(len(matches) - 1, -1, -1):
         m = matches[i]
         if not m.review_path or player_rows(m, player.get("steamids", [player["steamid"]])) is None:
@@ -766,7 +770,7 @@ def _latest_focus(player: dict, matches: list[Match], roster: list[dict]):
         if not f:
             continue
         text = _cross_match_scrub(" ".join(f.group(1).split()), matches, roster)
-        return i + 1, m, text[:1].upper() + text[1:]
+        return match_label(m), m, text[:1].upper() + text[1:]
     return None
 
 
@@ -778,7 +782,7 @@ def _start_here_html(player: dict, matches: list[Match], roster: list[dict]) -> 
     n, m, text = got
     return ('<section class="starthere"><h2>Start here</h2>'
             f'<p class="small">Your practice focus from your latest review: '
-            f'<a href="../matches/{m.match_id}.html">Match {n}, {escape(map_label(m.map))}</a>. '
+            f'<a href="../matches/{m.match_id}.html">{escape(n)}</a>. '
             "Written by AI from the demo, so treat it as a guide.</p>"
             f"{render_markdown(text)}</section>")
 
@@ -894,7 +898,7 @@ def render_home(matches: list[Match], roster: list[dict], team_md: str,
 
 
 
-TYPE_ORDER = ("MOD", "Part MOD", "Solo")
+TYPE_ORDER = ("MOD", "Part MOD", "Solo", "FACEIT")
 
 
 def _split_by_type(player: dict, matches: list[Match], roster: list[dict]) -> dict:
@@ -998,9 +1002,9 @@ def _clips_player_html(player: dict, matches: list[Match]) -> str:
     top = clips.best(matches, player.get("steamids", [player["steamid"]]), n=10)
     if not top:
         return ""
-    rows = [[f'<a href="../matches/{m.match_id}.html">Match {i}: {escape(map_label(m.map))}</a>',
+    rows = [[f'<a href="../matches/{m.match_id}.html">{escape(match_label(m))}</a>',
              f'{c["round"]} ({c["side"]})', _clip_when(c), escape(c["what"]), _clip_tick(c)]
-            for i, m, c in top]
+            for m, c in top]
     return ("<section><h2>Clip moments</h2><p>His best rounds for a highlight video, across all his games, "
             "biggest first. " + CLIP_HOW + "</p>"
             + _table(["Match", "Round", "Time", "What happened", "Replay"], rows, "cliptable") + "</section>")
@@ -1119,10 +1123,13 @@ def _prem_cell(m: Match, ids) -> str:
            f'{"up " + format(ch, ",") if ch > 0 else "down " + format(-ch, ",") if ch < 0 else "no change"}</span>')
     return top + (f'<br><span class="small">lobby {lob["all"]:,}</span>' if lob else "")
 
-def render_player(player: dict, matches: list[Match], profile_md: str,
-                  roster: list[dict] | None = None) -> str:
+def render_player(player: dict, team_matches: list[Match], profile_md: str,
+                  roster: list[dict] | None = None, solo: list[Match] | None = None) -> str:
+    """His page covers every game he played: team games plus his own solo and FACEIT games
+    (marked by type). Premier sections use team games only, the solo Premier games aside."""
     roster = roster or [player]
     ids = player.get("steamids", [player["steamid"]])
+    matches = player_games(team_matches, solo or [], ids)
     t = player_totals(matches, ids)
     kd = round(t["kills"] / t["deaths"], 2) if t["deaths"] else None
     placings = [pl for m in matches for sid, pl in insights.server_placings(m).items() if sid in ids]
@@ -1167,12 +1174,12 @@ def render_player(player: dict, matches: list[Match], profile_md: str,
                     + _table(["Map", "Side", "Spot at 20s", "Died at"], prow) + "</section>")
     adr_pts, kast_pts, place_pts, overall_pts, log_rows, log_games = [], [], [], [], [], []
     overall_cols = []
-    for i, m in enumerate(matches, 1):
+    for m in matches:
         d = player_rows(m, ids)
         if d is None:
             continue
         short = map_label(m.map)
-        tag = f"Match {i}: {short}"
+        tag = match_label(m)
         adr_pts.append((tag, d["adr"]))
         kast_pts.append((tag, d["kast_pct"]))
         pl = insights.server_placings(m).get(d["steamid"])
@@ -1181,9 +1188,10 @@ def render_player(player: dict, matches: list[Match], profile_md: str,
         overall_pts.append((tag, round(ov, 1) if ov is not None else None))
         overall_cols.append(charts.TYPE_COLOURS[match_type(m, roster)])
         s = m.summary["score"]
-        log_games.append((short.lower(), f'{s["my_team"]}-{s["opponents"]}'))
+        # The match log in his profile covers team games only: solo games never take a note.
+        log_games.append(("", "") if m.is_solo else (short.lower(), f'{s["my_team"]}-{s["opponents"]}'))
         log_rows.append([
-            f'<a href="../matches/{m.match_id}.html">Match {i}: {escape(short)}</a>'
+            f'<a href="../matches/{m.match_id}.html">{escape(tag)}</a>'
             f'<br><span class="small">{_when(m)}</span> {_type_badge(m, roster)}',
             f'{s["my_team"]}-{s["opponents"]} {_result_badge(m)}',
             f'{d["kills"]}-{d["deaths"]}', _fmt(d["adr"]), _fmt(d["kast_pct"], "%"),
@@ -1200,9 +1208,9 @@ def render_player(player: dict, matches: list[Match], profile_md: str,
         + _career_card_html(matches, ids)
         + f'<section><h2>Totals (all {t["matches"]} games)</h2>{totals}</section>'
         + _form_html(matches, ids)
-        + _premier_html(matches, ids, player["name"])
-        + _rank_history_html(player, matches)
-        + _lobby_html(player, matches)
+        + _premier_html(team_matches, ids, player["name"])
+        + _rank_history_html(player, team_matches)
+        + _lobby_html(player, team_matches)
         + _clips_player_html(player, matches)
         + '<section class="charts"><div><h2>Overall score by match</h2>'
         + charts.trend_chart(overall_pts, f'{player["name"]} overall score', y_max=10, color=charts.ACCENT,
@@ -1214,17 +1222,18 @@ def render_player(player: dict, matches: list[Match], profile_md: str,
         + charts.trend_chart(adr_pts, f'{player["name"]} ADR', color=charts.ACCENT)
         + "</div><div><h2>KAST % by match</h2>"
         + charts.trend_chart(kast_pts, f'{player["name"]} KAST %', y_max=100, color=charts.ACCENT)
-        + '</div><p class="legend chartnote">Along the bottom: our match number. '
+        + '</div><p class="legend chartnote">Along the bottom: our match number'
+        + (", or F for a FACEIT game and S for a solo game" if solo else "") + ". "
         "Hover or tap a point for the map and the figure.</p></section>"
         + "<section><h2>When it matters</h2>" + matters + "</section>"
         + _more_numbers_html(matches, ids) + pos_html
         + deathmaps.deathmaps_html(matches, ids, player["name"], "../")
         + '<section class="prose"><h2>Coach\'s notes</h2>' + _ai_note()
-        + render_markdown(_cross_match_scrub(public_sections(profile_md), matches, roster))
+        + render_markdown(_cross_match_scrub(public_sections(profile_md), team_matches + list(solo or []), roster))
         + "</section><section><h2>Matches (newest first)</h2>"
         + "<p>Every game he played, with the notes from his match log.</p>"
         + _table(["Match", "Score", "K-D", "ADR", "KAST", "Rating 1.0", "Placing", "Premier", "Overall", "Notes"],
-                 [row + [f'<span class="lognote">{escape(_cross_match_scrub(n, matches, roster))}</span>']
+                 [row + [f'<span class="lognote">{escape(_cross_match_scrub(n, team_matches + list(solo or []), roster))}</span>']
                   for row, n in zip(log_rows, matchlog.notes_for(log_games, profile_md))][::-1])
         + "</section>"
     )
@@ -1381,7 +1390,7 @@ def _review_html(match: Match, roster: list[dict], review_md: str | None, scrub)
         return ""
     rest, parts = split_player_sections(public_sections(review_md))
     # A team review has a section for each player, TREB included. Very old reviews were his alone.
-    team_review = "## Caller's view" in rest or "treb" in parts
+    team_review = "## Caller's view" in rest or "treb" in parts or match.is_solo
     played = [p for p in roster if player_rows(match, p.get("steamids", [p["steamid"]])) is not None]
     tabs = []
     for p in played:
@@ -1426,17 +1435,27 @@ def render_match(match: Match, roster: list[dict], review_md: str | None,
         names[p["name"]] = display_name(match, p, sids)
     sc, hs = s["score"], s["half_score"]
     title = f'{map_label(match.map)} {sc["my_team"]}-{sc["opponents"]}'
+    owner = next((p for p in roster if p["slug"] == match.owner), None) if match.is_solo else None
+    side = f"{owner['name']}'s team" if owner else "MOD"
+    if owner:
+        prefix = f"{owner['name']}'s {match_label(match).split(':')[0]}: "
+    else:
+        prefix = "Match " + str(number) + ": " if number else ""
     head = (
         f'<section class="matchhead">{_map_visual(match.map, "mapimg", "../", _available_maps())}'
-        f'<div><h1>{"Match " + str(number) + ": " if number else ""}{escape(title)} '
+        f'<div><h1>{escape(prefix)}{escape(title)} '
         f'{_result_badge(match)} {_type_badge(match, roster)}</h1>'
-        f'<p>MOD started on {escape(s["started_as"])}. Halves: '
+        + (f'<p>A game {escape(owner["name"])} played without the team. It counts on his own page only, '
+           'never in MOD\'s numbers. Everyone else in the server is kept anonymous.</p>' if owner else "")
+        + f'<p>{side} started on {escape(s["started_as"])}. Halves: '
         f'{hs["first_half"][0]}-{hs["first_half"][1]}, {hs["second_half"][0]}-{hs["second_half"][1]}.</p>'
     )
-    head += (f'<p class="motm" title="{escape(MOTM_RULE)}">Man of the match: '
-             f'<strong>{_motm_text(match, sids)}</strong></p>')
+    if not match.is_solo:  # only MOD players can win it, so it means nothing in a solo game
+        head += (f'<p class="motm" title="{escape(MOTM_RULE)}">Man of the match: '
+                 f'<strong>{_motm_text(match, sids)}</strong></p>')
     caller = (notes.get(match.match_id) or {}).get("caller")
-    head += f"<p>Caller: {escape(caller) if caller else 'not recorded'}.</p>"
+    if not match.is_solo:
+        head += f"<p>Caller: {escape(caller) if caller else 'not recorded'}.</p>"
     lob = insights.lobby_strength(match)
     if lob:
         head += (f'<p>Lobby strength: average Premier {lob["all"]:,} ({lob["rated"]} of 10 rated). '
@@ -1467,12 +1486,14 @@ def render_match(match: Match, roster: list[dict], review_md: str | None,
                   for c, lab in [("t won", "T won"), ("t lost", "T lost"),
                                  ("ct won", "CT won"), ("ct lost", "CT lost")])
         + '<span>Tap or hover a round for the buys.</span></p></section>'
-        + "<section><h2>MOD</h2>" + _scoreboard(match, "my_team", sids, _slugs_by_sid(roster))
+        + f"<section><h2>{escape(side)}</h2>" + _scoreboard(match, "my_team", sids, _slugs_by_sid(roster))
         + "<h2>Opponents</h2>" + _scoreboard(match, "opponents", sids)
         + f'<p class="legend">{escape(RATING_NOTE)}</p>'
         + rating_explainer(_match_example(match, sids)) + '</section>'
         + "<section><h2>Team stats this match</h2>"
-        + _table(["Measure", "Rounds won"], _team_stats_rows([match], notes)) + "</section>"
+        + _table(["Measure", "Rounds won"],
+                 [[r[0].replace("MOD's", "his team's").replace("MOD ", "his team ") if owner else r[0], *r[1:]]
+                  for r in _team_stats_rows([match], notes)]) + "</section>"
         + _player_breakdowns_html(match, roster, (notes.get(match.match_id) or {}).get("callers_view"))
         + _match_cards_html(match, roster)
         + _clips_match_html(match, roster)
@@ -1572,7 +1593,7 @@ def render_practice(matches: list[Match], roster: list[dict], team_md: str, call
             f'<div class="focuscard">{_player_logo(p["slug"], "", "chiplogo", small=True)}'
             f'<div><a class="fname" href="players/{p["slug"]}.html">{escape(p["name"])}</a>'
             f'{render_markdown(text)}<p class="small">From <a href="matches/{m.match_id}.html">'
-            f"Match {n}, {escape(map_label(m.map))}</a></p></div></div>")
+            f"{escape(n)}</a></p></div></div>")
     team = _md_section(public_sections(team_md), "What to work on as a team")
     latest = next((m for m in reversed(matches) if m.review_path), None)
     plan = (_md_section(public_sections(latest.review_path.read_text(encoding="utf-8")), "Practice plan")
@@ -1659,11 +1680,14 @@ def render_help(roster: list[dict], matches: list[Match] | None = None) -> str:
         ("Last 10 games guide", f"Until form switches on at {2 * insights.SAMPLE_MIN} games, the form cards and "
                                 "player pages show your last 10 games next to all your games. Ten games is a small "
                                 "sample, so it is a rough hint only, not a verdict."),
-        ("MOD, Part MOD and Solo", "Every match is tagged. MOD: all five of us played. Part MOD: two to four of us, "
-                                   "with others filling the spots. Solo: one of us on his own. Team numbers use MOD and "
-                                   "Part MOD games, and the home page splits the record between them. Solo games will "
-                                   "count only on that player's own page, and toward the Premier mission. Each player page has a "
-                                   "By match type table, and the overall score chart colours each dot by type."),
+        ("MOD, Part MOD, Solo and FACEIT", "Every match is tagged. MOD: all five of us played. Part MOD: two to "
+                                   "four of us, with others filling the spots. Solo: one of us on his own in Premier. "
+                                   "FACEIT: one of us on FACEIT, which has its own rating, so it doesn't touch the Premier "
+                                   "mission. Team numbers use MOD and Part MOD games only, and the home page splits the "
+                                   "record between them. Solo and FACEIT games count only on that player's own page: his "
+                                   "totals, report card, charts and match list include them, tagged. Their match pages keep "
+                                   "everyone else anonymous. Each player page has a By match type table, and the overall "
+                                   "score chart colours each dot by type."),
         ("Clip moments", "Rounds worth recording for a highlight video, picked from the demo: 3 or more kills, "
                          "clutches won against two or more, two kills in quick succession, and flashy kills such as "
                          "wallbangs, kills through smoke, no-scopes, knife and Zeus kills. Each one gives the round, "

@@ -13,8 +13,9 @@ T_GOLD = "#E0A23A"
 CT_BLUE = "#4C9BFF"
 GRID = "#1E2A33"
 SOLO_PURPLE = "#B39DDB"
+FACEIT_PINK = "#F06292"
 # Match type colours: all five of us, two to four of us, one of us on his own.
-TYPE_COLOURS = {"MOD": ACCENT, "Part MOD": T_GOLD, "Solo": SOLO_PURPLE}
+TYPE_COLOURS = {"MOD": ACCENT, "Part MOD": T_GOLD, "Solo": SOLO_PURPLE, "FACEIT": FACEIT_PINK}
 
 
 def trend_fit(points: list[tuple[str, float]]) -> tuple[float, float] | None:
@@ -75,13 +76,15 @@ def trend_chart(points: list[tuple[str, float]], label: str, y_max: float | None
                      f'stroke="{TEXT}" stroke-width="2" stroke-dasharray="7 5" opacity="0.85"/>')
     for i, (name, v) in enumerate(points):
         # Long names crowd the axis: show just the match number when the name starts with one.
-        tick = name.split(":")[0].replace("Match ", "") if name.startswith("Match ") else name
+        # Team games show their match number; solo and FACEIT games show S or F.
+        tick = (name.split(":")[0].replace("Match ", "") if name.startswith("Match ")
+                else name[:1] if ":" in name else name)
         parts.append(f'<text x="{x(i):.1f}" y="{h - 12}" text-anchor="middle" '
                      f'class="axis">{escape(tick)}</text>')
         if v is None:
             continue
         # Large invisible hit target with the tooltip, then the visible marker.
-        parts.append(f'<g class="pt"><title>{escape(name) if name.startswith("Match ") else f"Match {i + 1} ({escape(name)})"}: '
+        parts.append(f'<g class="pt"><title>{escape(name) if ":" in name else f"Match {i + 1} ({escape(name)})"}: '
                      f'{escape(label)} {v:g}</title>'
                      f'<circle cx="{x(i):.1f}" cy="{y(v):.1f}" r="7" fill="{point_colours[i] if point_colours else color}" '
                      f'stroke="{BG}" stroke-width="2"/>'

@@ -279,24 +279,31 @@ def buy_label(avg_value, rnd, half_len):
 
 
 def decompress_if_needed(demo_path: Path):
-    if demo_path.suffix != ".bz2":
+    if demo_path.suffix not in (".bz2", ".zst"):
         return demo_path, demo_path.name, lambda: None
     display_name = demo_path.stem
     print(f"Decompressing {demo_path.name} ...")
     tmp_dir = Path(tempfile.mkdtemp(prefix="cs2demo_"))
     tmp_dem_path = tmp_dir / display_name
-    with bz2.open(demo_path, "rb") as src, open(tmp_dem_path, "wb") as dst:
+    if demo_path.suffix == ".zst":  # FACEIT demos come as .dem.zst
+        from compression import zstd
+        opener = zstd.open
+    else:
+        opener = bz2.open
+    with opener(demo_path, "rb") as src, open(tmp_dem_path, "wb") as dst:
         shutil.copyfileobj(src, dst)
     return tmp_dem_path, display_name, lambda: shutil.rmtree(tmp_dir, ignore_errors=True)
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Parse a CS2 demo (.dem or .dem.bz2) into TREB-focused stats.")
+    ap = argparse.ArgumentParser(description="Parse a CS2 demo (.dem, .dem.bz2 or .dem.zst) into TREB-focused stats.")
     ap.add_argument("demo_path")
     ap.add_argument("--player", default="TREB", help="In-game name to focus on (case-insensitive)")
     ap.add_argument("--steamid", default=None, help="SteamID64 of the player (overrides name matching)")
     ap.add_argument("--team", default="MOD", help="Team name, for labelling only (matchmaking demos carry no clan tag)")
     ap.add_argument("--out", default="reports")
+    ap.add_argument("--played-on", default=None,
+                    help="Date the game was played, YYYY-MM-DD (e.g. from a teammate's file name)")
     ap.add_argument("--backfill", action="store_true",
                     help="Re-parse a game that's already been reviewed: overwrite its existing stats "
                          "files (same name, so the review stays paired), after checking the main "
@@ -320,6 +327,11 @@ def main():
     # the game was played (CS2 writes the demo when the match is downloaded).
     if payload.get("summary") is not None:
         payload["summary"]["demo_saved_at"] = datetime.fromtimestamp(orig.stat().st_mtime, timezone.utc).isoformat()
+        # FACEIT servers name themselves; everything else is Valve matchmaking (Premier).
+        server = str(payload["summary"].get("server") or "")
+        payload["summary"]["platform"] = "FACEIT" if "faceit" in server.lower() else "Premier"
+        if args.played_on:
+            payload["summary"]["played_on"] = args.played_on
     if args.backfill:
         base = backfill_base(out_dir, payload)
         if base is None:
@@ -441,8 +453,22 @@ def analyse(demo_path, display_name, args, W):
         log_warn(W, "no completed rounds found -- can't build stats.")
         return {"header": header, "summary": None, "warnings": W, "source_demo": display_name}
 
+    # FACEIT demos can hold a pre-match round before the match goes live. The game marks
+    # the real start with begin_new_match: rounds that ended before it don't count.
+    live_from = 0
+    bnm = safe_event(parser, "begin_new_match", W)
+    if not bnm.empty and "tick" in bnm:
+        live_from = int(bnm["tick"].max())
+        dropped = int((rend["tick"] < live_from).sum())
+        if dropped:
+            log_warn(W, f"ignored {dropped} round(s) played before the match went live (pre-match rounds).")
+            rend = rend[rend["tick"] >= live_from].reset_index(drop=True)
+    if rend.empty:
+        log_warn(W, "no completed rounds found after the match went live -- can't build stats.")
+        return {"header": header, "summary": None, "warnings": W, "source_demo": display_name}
+
     rounds = []
-    prev_end = 0
+    prev_end = live_from
     for i, r in rend.iterrows():
         end = int(r["tick"])
         fz = [t for t in freeze_ticks if prev_end < t < end]
