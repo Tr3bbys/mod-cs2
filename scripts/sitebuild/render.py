@@ -104,7 +104,7 @@ def _shell(title: str, body: str, roster: list[dict], base: str, desc: str | Non
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
         f"<title>{escape(title)} | MOD</title>"
         f'<meta name="description" content="{escape(desc or SITE_DESC)}">'
-        f'<meta property="og:site_name" content="MOD return and road to glory">'
+        f'<meta property="og:site_name" content="MOD: Back for Glory">'
         f'<meta property="og:title" content="{escape(title)} | MOD">'
         f'<meta property="og:description" content="{escape(desc or SITE_DESC)}">'
         f'<meta property="og:image" content="{SITE_URL}assets/logo.png">'
@@ -865,7 +865,7 @@ def render_home(matches: list[Match], roster: list[dict], team_md: str,
         ])
     body = (
         '<div class="hero"><img src="assets/logo.png" alt="MOD team logo" class="herologo">'
-        "<div><p class=\"est\">Established 1999</p><h1>MOD return and road to glory</h1><p>Every game we play, broken down from the demos.</p></div></div>"
+        "<div><p class=\"est\">Established 1999</p><h1>MOD: Back for Glory</h1><p class=\"tagline\">Unfinished business. Same names, same hunger, one more run at the top.</p><p>Every game we play, broken down from the demos.</p></div></div>"
         + _mission_html(matches, roster)
         + _latest_match_html(matches, roster)
         + _home_tiles(matches, roster)

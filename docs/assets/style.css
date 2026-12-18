@@ -96,6 +96,7 @@ main > section > h2:first-child { margin-top: 1.1rem; }
 .herologo { width: 160px; height: 160px; filter: drop-shadow(0 0 24px rgba(47, 216, 240, .35)); }
 .hero h1 { margin: 0 0 .25rem; font-size: 2.6rem; }
 .hero p { margin: 0; color: var(--steel); font-size: 1.05rem; letter-spacing: .04em; }
+.hero p.tagline { color: #fff; font-size: 1.2rem; font-style: italic; font-weight: 600; margin-bottom: .35rem; }
 .hero p.est { color: var(--cyan); font-size: .8rem; font-weight: 800; letter-spacing: .25em; text-transform: uppercase; margin-bottom: .2rem; }
 .tiles { display: flex; gap: 1rem; flex-wrap: wrap; }
 main > section.tiles { padding: 1rem 1.1rem; }
