@@ -7,7 +7,7 @@ from pathlib import Path
 
 import markdown as md_lib
 
-from . import deathmaps, playbook, charts, insights, reportcard
+from . import deathmaps, playbook, charts, insights, media, reportcard
 from .data import Match, motm, player_rows, player_totals, roster_sid_names, team_record
 from .privacy import (all_opponent_names, all_stand_in_names, display_name, opponent_map,
                       scrub_text, stand_in_map)
@@ -99,7 +99,7 @@ def _shell(title: str, body: str, roster: list[dict], base: str) -> str:
         f'<link rel="icon" href="{base}assets/logo-small.png">'
         f'<link rel="stylesheet" href="{base}assets/style.css?v={CSS_VERSION}"></head><body>'
         f'<header><a class="brand" href="{base}index.html"><img src="{base}assets/logo-small.png" alt="" class="logo">MOD</a>'
-        f'<nav>{"".join(links)}</nav></header>'
+        f'<nav>{"".join(links)}</nav>{media.music_html(base)}</header>'
         f"<main>{body}</main>"
         "<footer>Numbers come from the match demos. Opponents are shown as Opponent 1 to 5.<br>"
         "Coach's notes, reviews and caller's views are written by AI and can get things wrong.</footer>"
@@ -645,6 +645,7 @@ def render_home(matches: list[Match], roster: list[dict], team_md: str,
         '<div class="hero"><img src="assets/logo.png" alt="MOD team logo" class="herologo">'
         "<div><h1>MOD match reviews</h1><p>Every game we play, broken down from the demos.</p></div></div>"
         + _home_tiles(matches)
+        + media.play_of_month_html(roster)
         + _in_form_html(matches, roster)
         + "<section><h2>Record by map</h2>"
         + _table(["Map", "Won", "Lost"], map_rows)
