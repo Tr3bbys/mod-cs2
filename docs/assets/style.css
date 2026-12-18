@@ -435,3 +435,21 @@ nav a[class^="pc-"]::after { background: rgb(var(--pc)); box-shadow: 0 0 8px rgb
   body::before, body::after, .herologo.pglow { animation: none; }
 }
 .lognote { display: block; min-width: 260px; max-width: 420px; white-space: normal; font-size: .85rem; color: var(--muted); line-height: 1.4; }
+
+/* ---- Player card and top stats ---- */
+.pcard { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)) !important; }
+.pcard .tile .big { font-size: 1.9rem; }
+.topstats { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: .8rem; }
+.topstat { background: var(--inset); border: 1px solid var(--edge-soft); border-radius: 12px; overflow: hidden; }
+.tshead { display: flex; justify-content: space-between; align-items: center; padding: .45rem .9rem;
+  background: rgba(47, 216, 240, .08); border-bottom: 1px solid var(--edge-soft); }
+.tshead span { font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; color: var(--cyan); }
+.tsbody { display: grid; grid-template-columns: 1fr auto; }
+.tsbody > div:first-child { padding: .6rem .9rem; }
+.tsbody p { margin: .15rem 0; }
+.tslabel { font-weight: 700; color: #fff; }
+.tsval { font-size: 1.5rem; font-weight: 800; color: var(--good); }
+.tsavg { display: flex; flex-direction: column; justify-content: center; align-items: flex-end; padding: .6rem .9rem;
+  border-left: 1px solid var(--edge-soft); min-width: 120px; }
+.tsavg b { color: #fff; }
+.tsavg span { font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }

@@ -226,3 +226,42 @@ def strengths_and_work_ons(card: dict, k: int = 2) -> tuple[list[str], list[str]
                     key=lambda a: -card[a]["score"])
     k = min(k, len(ranked) // 2)
     return ranked[:k], ranked[::-1][:k]
+
+
+def top_stats(matches: list[Match], steamids, n: int = 5, min_games: int = 5) -> list[dict]:
+    """His best measures against everyone in his games (both teams), best first.
+
+    For each game he played, the share of the other players in that server he beat on the
+    measure (a tie counts as half). "pct" is the average of those shares. Only measures
+    recorded in at least min_games of his games count."""
+    ids = set(steamids)
+    acc: dict[str, dict] = {}
+    for m in matches:
+        sb = m.summary["scoreboard"]
+        everyone = {p["steamid"]: p for p in sb["my_team"] + sb["opponents"]}
+        sid = next((s for s in everyone if s in ids), None)
+        if sid is None:
+            continue
+        for area, _note, metrics in LOBBY_AREAS:
+            for label, fn, higher, fmt in metrics:
+                mine = fn(everyone[sid])
+                others = [v for s, p in everyone.items() if s != sid for v in [fn(p)] if v is not None]
+                if mine is None or not others:
+                    continue
+                beat = sum(1.0 if (mine > v if higher else mine < v) else 0.5 if mine == v else 0.0
+                           for v in others)
+                d = acc.setdefault(label, {"area": area, "label": label, "fmt": fmt, "higher": higher,
+                                           "mine": [], "avg": [], "pct": []})
+                d["mine"].append(mine)
+                d["avg"].append(sum(others) / len(others))
+                d["pct"].append(100 * beat / len(others))
+    out = []
+    for d in acc.values():
+        if len(d["pct"]) < min_games:
+            continue
+        out.append({"area": d["area"], "label": d["label"], "games": len(d["pct"]),
+                    "mine": d["fmt"].format(sum(d["mine"]) / len(d["mine"])),
+                    "avg": d["fmt"].format(sum(d["avg"]) / len(d["avg"])),
+                    "pct": sum(d["pct"]) / len(d["pct"]), "higher": d["higher"]})
+    out.sort(key=lambda d: -d["pct"])
+    return out[:n]

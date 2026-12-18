@@ -327,6 +327,19 @@ def play_style(matches: list[Match], steamids) -> dict:
     return out
 
 
+def premier_in(match: Match, steamids):
+    """The player's Premier rating recorded in this game, or None."""
+    ids = set(steamids)
+    ranks = match.summary.get("ranks") or {}
+    sb = match.summary["scoreboard"]
+    for p in sb["my_team"] + sb["opponents"]:
+        if p["steamid"] in ids:
+            v = ranks.get(p["name"]) or {}
+            if v.get("rank_new"):
+                return v["rank_new"]
+    return None
+
+
 def latest_premier(matches: list[Match], steamids):
     """(rating, match) from the newest demo that recorded the player's Premier rating."""
     ids = set(steamids)

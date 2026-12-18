@@ -28,7 +28,8 @@ def trend_fit(points: list[tuple[str, float]]) -> tuple[float, float] | None:
 
 
 def trend_chart(points: list[tuple[str, float]], label: str, y_max: float | None = None,
-                color: str = ACCENT, trend: bool = False, goal: float | None = None) -> str:
+                color: str = ACCENT, trend: bool = False, goal: float | None = None,
+                y_min: float = 0) -> str:
     """Line chart, one point per match. With trend, a dashed straight best-fit line is added."""
     w, h, left, right, top, bottom = 640, 220, (52 if (y_max or 0) >= 1000 else 40), 12, 14, 34
     pw, ph = w - left - right, h - top - bottom
@@ -40,8 +41,10 @@ def trend_chart(points: list[tuple[str, float]], label: str, y_max: float | None
     def x(i):
         return left + (pw * i / (n - 1) if n > 1 else pw / 2)
 
+    lo = y_min if y_min < hi else 0
+
     def y(v):
-        return top + ph - ph * v / hi
+        return top + ph - ph * (v - lo) / (hi - lo)
 
     parts = [f'<svg class="chart" viewBox="0 0 {w} {h}" role="img" '
              f'aria-label="{escape(label)} by match, oldest to newest">']
@@ -50,7 +53,7 @@ def trend_chart(points: list[tuple[str, float]], label: str, y_max: float | None
         parts.append(f'<line x1="{left}" x2="{w - right}" y1="{gy:.1f}" y2="{gy:.1f}" '
                      f'stroke="{GRID}" stroke-width="1"/>')
         parts.append(f'<text x="{left - 6}" y="{gy + 4:.1f}" text-anchor="end" '
-                     f'class="axis">{hi * frac:,.0f}</text>')
+                     f'class="axis">{lo + (hi - lo) * frac:,.0f}</text>')
     coords = [(x(i), y(v)) for i, (_, v) in enumerate(points) if v is not None]
     if len(coords) > 1:
         path = " ".join(f"{cx:.1f},{cy:.1f}" for cx, cy in coords)
@@ -60,7 +63,7 @@ def trend_chart(points: list[tuple[str, float]], label: str, y_max: float | None
         gy = y(goal)
         parts.append(f'<line x1="{left}" x2="{w - right}" y1="{gy:.1f}" y2="{gy:.1f}" stroke="{T_GOLD}" '
                      f'stroke-width="2" stroke-dasharray="7 5"/>'
-                     f'<text x="{w - right - 4}" y="{gy - 6:.1f}" text-anchor="end" class="axis" fill="{T_GOLD}">'
+                     f'<text x="{left + 6}" y="{gy - 6:.1f}" text-anchor="start" class="axis" fill="{T_GOLD}">'
                      f'Goal {goal:,.0f}</text>')
     fit = trend_fit(points) if trend else None
     if fit:

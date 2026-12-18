@@ -827,6 +827,70 @@ def render_home(matches: list[Match], roster: list[dict], team_md: str,
     return _shell("Home", body, roster, "", desc)
 
 
+
+def _player_card_html(player: dict, matches: list[Match], t: dict, kd) -> str:
+    """Player page: headline numbers, like the card at the top of a stats site."""
+    ids = player.get("steamids", [player["steamid"]])
+    played = [m for m in matches if player_rows(m, ids) is not None]
+    wins = sum(1 for m in played if m.summary["score"]["result"] == "win")
+    hist = [v for v in (insights.premier_in(m, [player["steamid"]]) for m in played) if v]
+    now, best = (hist[-1], max(hist)) if hist else (None, None)
+    tiles = []
+    if now:
+        tiles.append((f"{now:,}", "Premier now"))
+        tiles.append((f"{best:,}", "Best Premier in our games"))
+    if played:
+        tiles.append((f"{100 * wins / len(played):.0f}%", f"Win rate ({wins} of {len(played)} games)"))
+    tiles.append((_fmt(kd), "K/D"))
+    tiles.append((_fmt(t["kast_pct"], "%"), "KAST"))
+    return ('<section class="tiles hometiles pcard">' + "".join(
+        f'<div class="tile"><span class="big">{big}</span><span>{escape(small)}</span></div>' for big, small in tiles)
+        + "</section>")
+
+
+def _top_stats_html(player: dict, matches: list[Match]) -> str:
+    """Player page: his best measures against everyone in his games."""
+    stats = [d for d in reportcard.top_stats(matches, player.get("steamids", [player["steamid"]]), n=5)
+             if d["pct"] > 50]
+    if not stats:
+        return ""
+    cards = "".join(
+        f'<div class="topstat"><div class="tshead"><b>#{i}</b><span>{escape(d["area"])}</span></div>'
+        f'<div class="tsbody"><div><p class="tslabel">{escape(d["label"])}'
+        f'{"" if d["higher"] else " (fewer is better)"}</p>'
+        f'<p class="tsval">{escape(d["mine"])}</p>'
+        f'<p class="small">Better than {d["pct"]:.0f}% of players in his games</p></div>'
+        f'<div class="tsavg"><b>{escape(d["avg"])}</b><span>Average player</span></div></div></div>'
+        for i, d in enumerate(stats, 1))
+    return ("<section><h2>Top stats</h2><p>His best numbers against everyone in the server, both teams, "
+            "across his games. \"Better than\" is the share of the other players he beat on that number, "
+            "averaged over his games.</p>"
+            f'<div class="topstats">{cards}</div></section>')
+
+
+def _rank_history_html(player: dict, matches: list[Match]) -> str:
+    """Player page: his Premier rating after each game that recorded it (main account)."""
+    pts = []
+    for i, m in enumerate(matches, 1):
+        v = insights.premier_in(m, [player["steamid"]])
+        if v:
+            pts.append((f"Match {i}: {map_label(m.map)}", v))
+    if len(pts) < 2:
+        return ""
+    goal = 20000
+    try:
+        goal = json.loads((Path(__file__).parent / "goals.json").read_text(encoding="utf-8"))["each_player"]
+    except (OSError, KeyError, ValueError):
+        pass
+    best = max(v for _, v in pts)
+    return ("<section><h2>Rank history</h2>"
+            f"<p>His Premier rating after each game that recorded it, main account only. The scale is zoomed in to show the changes. "
+            f"Best: {best:,}. The gold dashed line is the team's goal of {goal:,} for every player.</p>"
+            + charts.trend_chart(pts, f'{player["name"]} Premier rating', goal=goal,
+                                 y_min=max(0, (min(min(v for _, v in pts), goal) - 1000) // 2000 * 2000),
+                                 y_max=(max(best, goal) + 1000) // 2000 * 2000 + 2000)
+            + "</section>")
+
 def render_player(player: dict, matches: list[Match], profile_md: str,
                   roster: list[dict] | None = None) -> str:
     roster = roster or [player]
@@ -899,10 +963,13 @@ def render_player(player: dict, matches: list[Match], profile_md: str,
         f'<div class="hero player-{player["slug"]}">{_player_logo(player["slug"], "../", "herologo")}'
         f'<div><h1>{escape(player["name"])}</h1><p>MOD player profile</p></div></div>'
         + _start_here_html(player, matches, roster)
+        + _player_card_html(player, matches, t, kd)
+        + _top_stats_html(player, matches)
         + _career_card_html(matches, ids)
         + f'<section><h2>Totals (all {t["matches"]} games)</h2>{totals}</section>'
         + _form_html(matches, ids)
         + _premier_html(matches, ids, player["name"])
+        + _rank_history_html(player, matches)
         + '<section class="charts"><div><h2>Overall score by match</h2>'
         + charts.trend_chart(overall_pts, f'{player["name"]} overall score', y_max=10, color=charts.ACCENT, trend=True)
         + _trend_note(overall_pts)
@@ -1327,6 +1394,11 @@ def render_help(roster: list[dict], matches: list[Match] | None = None) -> str:
         ("Overall score", "The plain average of your report card areas, with every area counted the same."),
         ("Premier \"Plays like\"", "An estimate: the Premier rating that usually goes with how you perform "
                                     "against the lobbies we play. It's the one estimate on the site and is labelled as one."),
+        ("Top stats", "On a player page: his five best numbers against everyone in the server, both teams. "
+                      "\"Better than 78%\" means that, on average across his games, he beat 78% of the other "
+                      "players in the server on that number. Only numbers where he beats more than half are shown."),
+        ("Rank history", "On a player page: his Premier rating after each game that recorded it, main account "
+                         "only, with the team goal marked. \"Best Premier\" is the highest seen in our demos."),
         ("Our mission", "The team's Premier goal on the home page. It uses each player's latest actual Premier "
                         "rating from the demos, main accounts only, and tracks the team average after every game."),
         ("Man of the match", escape(MOTM_RULE.replace("Man of the match: the", "The"))),
