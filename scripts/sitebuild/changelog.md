@@ -6,6 +6,12 @@ an estimate and explains how it's worked out.
 
 ## 18 Dec 2026
 
+### Our mission
+
+- **The home page now opens with our team goal:** get MOD's average Premier rating above 25,000, with every player above 20,000.
+- It shows how far the team average has to go, a bar for each player against 20,000, how each of us has moved since ratings were first recorded, and a chart of the team average after every game with the goal marked.
+- It uses everyone's real Premier rating from the demos, main accounts only, so it updates itself every time a game is added.
+
 ### Average Premier rating on the home page
 
 - **New home page card: our average Premier rating**, the average of each player's latest actual Premier rating from the demos. Not an estimate.
