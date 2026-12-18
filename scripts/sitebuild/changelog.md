@@ -4,6 +4,19 @@ Every change to the site, newest first. All stats are counted from our demos.
 The one estimate on the site, the Premier "plays like" figure, is labelled as
 an estimate and explains how it's worked out.
 
+## 18 Dec 2026
+
+### Easier to use, especially on a phone
+
+- **Music:** a Music button at the top right of every page plays quiet background music. It's off until you turn it on, and the site remembers your choice. Music: Epic by HitsLab, from Pixabay.
+- **Latest match** now sits at the top of the home page: map, score, man of the match and a button straight to the review.
+- **Start here** at the top of each player page: your practice focus from your latest review.
+- **Phone menu:** on a phone the links fold into a Menu button, and the home page cards stack one per row.
+- **Shorter home page:** the bigger tables (record by map, team stats, sides by map, report cards, Premier, how the ratings work and the team notes) now start closed. Tap a heading to open it.
+- **Link previews:** links to the site pasted in Discord now show the MOD logo, a title and a short summary.
+- **Map pictures** on the Caller page tabs, and lighter map pictures in the match list so pages load faster.
+- **Dates:** each match in the list shows the date its demo was added. The demo files don't hold the date the game was played, so this is the closest we have.
+
 ## 17 Dec 2026
 
 ### Home page: headline cards and who's in form

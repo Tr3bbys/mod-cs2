@@ -18,6 +18,15 @@ from sitebuild.privacy import all_opponent_names, all_stand_in_names, leak_check
 PKG = Path(__file__).resolve().parent / "sitebuild"
 
 
+
+def _thumb(src, dest, size: int = 160) -> None:
+    """A small copy of a map radar for icons and lists, so pages don't load the full 1024 picture."""
+    from PIL import Image
+    with Image.open(src) as im:
+        im = im.convert("RGBA")
+        im.thumbnail((size, size))
+        im.save(dest, optimize=True)
+
 def _write(path: Path, text: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8")
@@ -76,8 +85,10 @@ def build(root: Path, out: Path) -> list[str]:
             dest = out / "assets" / f.relative_to(PKG / "assets")
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(f, dest)
+    (out / "assets" / "maps" / "thumbs").mkdir(parents=True, exist_ok=True)
     for png in (PKG / "maps").glob("*.png"):
         shutil.copy2(png, out / "assets" / "maps" / png.name)
+        _thumb(png, out / "assets" / "maps" / "thumbs" / png.name)
     (out / ".nojekyll").write_text("", encoding="utf-8")
     return leak_check(out, all_opponent_names(matches) | all_stand_in_names(matches, sids))
 
