@@ -1,6 +1,7 @@
 """Turn matches, roster and markdown into full HTML pages. All text passes through escape or scrub."""
 
 import hashlib
+import json
 import re
 from html import escape
 from pathlib import Path
@@ -717,6 +718,54 @@ def _fold(html_: str, title: str | None = None) -> str:
                    html_, count=1, flags=re.S)
     return html_[: -len("</section>")] + "</details></section>" if html_.endswith("</section>") else html_
 
+
+def _mission_html(matches: list[Match], roster: list[dict]) -> str:
+    """Home page: the team's Premier goal, where we are now, and how we've moved since ratings
+    were first recorded. Main accounts only, so a game on an alt doesn't drag the line around."""
+    path = Path(__file__).parent / "goals.json"
+    if not path.exists():
+        return ""
+    g = json.loads(path.read_text(encoding="utf-8"))
+    team_goal, each_goal = g["team_average"], g["each_player"]
+    history, first = [], None
+    for i in range(len(matches)):
+        vals = [insights.latest_premier(matches[: i + 1], [p["steamid"]])[0] for p in roster]
+        if all(vals):
+            avg = sum(vals) / len(vals)
+            history.append((f"Match {i + 1}: {map_label(matches[i].map)}", round(avg)))
+            first = first or (i + 1, vals, avg)
+    if not history:
+        return ""
+    now = [insights.latest_premier(matches, [p["steamid"]])[0] for p in roster]
+    avg = sum(now) / len(now)
+    pct = min(100, 100 * avg / team_goal)
+    reached = sum(1 for v in now if v >= each_goal)
+    n0, vals0, avg0 = first
+    diff = avg - avg0
+    move = (f"up {diff:,.0f}" if diff >= 1 else f"down {-diff:,.0f}" if diff <= -1 else "level")
+    rows = []
+    for p, v, v0 in sorted(zip(roster, now, vals0), key=lambda z: -z[1]):
+        d = v - v0
+        rows.append(
+            f'<div class="goalrow">{_name_cell(p["name"], p["slug"], "")}'
+            f'<span class="bar" aria-hidden="true"><span class="fill {"strong" if v >= each_goal else "avg"}" '
+            f'style="width:{min(100, 100 * v / each_goal):.0f}%"></span></span>'
+            f'<span class="goalnum"><b>{v:,}</b> '
+            + (f'<span class="grade strong">Reached</span>' if v >= each_goal else f"{each_goal - v:,} to go")
+            + f'<span class="small"> ({"up" if d >= 0 else "down"} {abs(d):,} since match {n0})</span></span></div>')
+    return (f'<section class="mission"><h2>Our mission</h2><p class="missiontext">{escape(g["statement"])}</p>'
+            f'<div class="goalteam"><span class="big">{avg:,.0f}</span> <span>of {team_goal:,} team average</span>'
+            f'<span class="bar" aria-hidden="true"><span class="fill avg" style="width:{pct:.0f}%"></span></span>'
+            f'<p>{pct:.0f}% of the way, {max(0, team_goal - avg):,.0f} to go. '
+            f'{reached} of {len(now)} players above {each_goal:,}. '
+            f"Since ratings were first recorded (match {n0}) the team average is {move}.</p></div>"
+            f'<h3>Each player: goal {each_goal:,}</h3>{"".join(rows)}'
+            f'<h3 class="gap">Team average by match</h3>'
+            + charts.trend_chart(history, "Team average Premier", y_max=team_goal * 1.1, goal=team_goal)
+            + '<p class="legend chartnote">Each point is the average of everyone\'s latest Premier rating after '
+            f"that game. The gold dashed line is the goal. Ratings come from the demos, main accounts only, "
+            f"and the first {n0 - 1} games didn't record them. Goal set {escape(g.get('set', ''))}.</p></section>")
+
 def render_home(matches: list[Match], roster: list[dict], team_md: str,
                 notes: dict | None = None) -> str:
     notes = notes or {}
@@ -737,6 +786,7 @@ def render_home(matches: list[Match], roster: list[dict], team_md: str,
     body = (
         '<div class="hero"><img src="assets/logo.png" alt="MOD team logo" class="herologo">'
         "<div><h1>MOD match reviews</h1><p>Every game we play, broken down from the demos.</p></div></div>"
+        + _mission_html(matches, roster)
         + _latest_match_html(matches, roster)
         + _home_tiles(matches, roster)
         + media.play_of_month_html(roster)
@@ -1260,6 +1310,8 @@ def render_help(roster: list[dict], matches: list[Match] | None = None) -> str:
         ("Overall score", "The plain average of your report card areas, with every area counted the same."),
         ("Premier \"Plays like\"", "An estimate: the Premier rating that usually goes with how you perform "
                                     "against the lobbies we play. It's the one estimate on the site and is labelled as one."),
+        ("Our mission", "The team's Premier goal on the home page. It uses each player's latest actual Premier "
+                        "rating from the demos, main accounts only, and tracks the team average after every game."),
         ("Man of the match", escape(MOTM_RULE.replace("Man of the match: the", "The"))),
         ("Form guide (player page)", f"Your Rating 1.0 in your last 5 games against all your games. Up or down "
                                      f"means at least {insights.FORM_STEP:.2f} above or below."),
