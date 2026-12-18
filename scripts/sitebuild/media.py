@@ -30,35 +30,38 @@ def embed_url(url: str) -> str | None:
 
 
 def music_html(base: str) -> str:
-    """Music on/off button plus the player. Off until a visitor turns it on; the choice is remembered."""
+    """Music on/off button plus the player. On unless the visitor turns it off; the choice is remembered."""
     music = load().get("music") or {}
     f = music.get("file")
     if not f or not (PKG / "assets" / f).exists():
         return ""
-    return (f'<button type="button" id="musicbtn" class="musicbtn" aria-pressed="false">Music: off</button>'
+    return (f'<button type="button" id="musicbtn" class="musicbtn" aria-pressed="true">Music: on</button>'
             f'<audio id="music" src="{base}assets/{escape(f)}" loop preload="none"></audio>'
             """<script>
 (function () {
   var a = document.getElementById('music'), b = document.getElementById('musicbtn');
   a.volume = %s;
-  function show(on) { b.textContent = on ? 'Music: on' : 'Music: off'; b.setAttribute('aria-pressed', on); }
-  function start() { a.currentTime = parseFloat(localStorage.getItem('modMusicAt') || 0);
-    a.play().then(function () { show(true); }).catch(function () { show(false); }); }
-  b.addEventListener('click', function () {
-    if (a.paused) { localStorage.setItem('modMusic', 'on'); start(); }
-    else { a.pause(); localStorage.setItem('modMusic', 'off'); show(false); }
-  });
-  window.addEventListener('pagehide', function () { localStorage.setItem('modMusicAt', a.currentTime); });
-  if (localStorage.getItem('modMusic') === 'on') {
-    start();
-    document.addEventListener('click', function once(e) {
-      if (e.target !== b && a.paused && localStorage.getItem('modMusic') === 'on') start();
-      document.removeEventListener('click', once);
-    });
+  // On unless the visitor has turned it off. Browsers only allow sound after a tap or click,
+  // so if the first try is blocked it starts on the first tap or key press anywhere.
+  var want = localStorage.getItem('modMusic') !== 'off';
+  function show() { b.textContent = want ? 'Music: on' : 'Music: off'; b.setAttribute('aria-pressed', want); }
+  function start() {
+    if (!want || !a.paused) return;
+    if (!a.dataset.seeked) { a.currentTime = parseFloat(localStorage.getItem('modMusicAt') || 0); a.dataset.seeked = 1; }
+    a.play().catch(function () {});
   }
-  document.querySelectorAll('.potm video').forEach(function (v) {
-    v.addEventListener('play', function () { if (!a.paused) { a.pause(); show(false); } });
+  b.addEventListener('click', function (e) {
+    e.stopPropagation();
+    want = !want; localStorage.setItem('modMusic', want ? 'on' : 'off');
+    if (want) start(); else a.pause();
+    show();
   });
+  ['pointerdown', 'keydown'].forEach(function (t) { document.addEventListener(t, start); });
+  window.addEventListener('pagehide', function () { localStorage.setItem('modMusicAt', a.currentTime); });
+  document.querySelectorAll('.potm video').forEach(function (v) {
+    v.addEventListener('play', function () { a.pause(); });
+  });
+  show(); start();
 })();
 </script>""" % MUSIC_VOLUME)
 
