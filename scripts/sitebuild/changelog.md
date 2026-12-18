@@ -11,6 +11,8 @@ an estimate and explains how it's worked out.
 - **The Matches table on each player page now has a Notes column:** the notes from that player's match log for every game, such as multi-kill rounds, clutches, opening duels, flashes and damage on each side. Newest game first.
 - The notes are in plain English, and each match also shows the date its demo was added.
 - The team's own match log stays off the site.
+- The notes now wrap inside the table, so you don't have to scroll sideways to read them.
+- **Dates:** the demos don't record the day a game was played. From now on, new games show when the demo file was saved, which is usually the day of the game. Older games still show the day they were added.
 
 ### The site comes alive
 

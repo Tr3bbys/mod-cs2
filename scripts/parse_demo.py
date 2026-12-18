@@ -316,6 +316,10 @@ def main():
         payload = analyse(demo_path, display_name, args, warnings_list)
     finally:
         cleanup()
+    # The demo holds no date, so keep the file's own saved time: the nearest thing to when
+    # the game was played (CS2 writes the demo when the match is downloaded).
+    if payload.get("summary") is not None:
+        payload["summary"]["demo_saved_at"] = datetime.fromtimestamp(orig.stat().st_mtime, timezone.utc).isoformat()
     if args.backfill:
         base = backfill_base(out_dir, payload)
         if base is None:
