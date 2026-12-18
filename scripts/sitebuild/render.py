@@ -583,20 +583,28 @@ FORM_LAST = 5
 FORM_LEVEL = 0.3  # overall score within this of his all-games average counts as level
 
 
-def _home_tiles(matches: list[Match]) -> str:
-    """Home page headline cards: record, last five, streak, best and worst map, rounds by side."""
+def _home_tiles(matches: list[Match], roster: list[dict] | None = None) -> str:
+    """Home page headline cards: record, average Premier, last five and the current run,
+    best and worst map, rounds by side."""
     rec = team_record(matches)
     tiles = [(f'{rec["wins"]}-{rec["losses"]}', f"Record ({len(matches)} matches)")]
+    prems = [insights.latest_premier(matches, p.get("steamids", [p["steamid"]]))[0] for p in roster or []]
+    prems = [v for v in prems if v]
+    if prems:
+        tiles.append((f"{round(sum(prems) / len(prems)):,}",
+                      f"Average Premier rating (each player's latest, {len(prems)} players)"))
     last = matches[-FORM_LAST:]
     if last:
-        tiles.append(("".join(_result_badge(m) for m in last), f"Last {len(last)} games, oldest to newest"))
         won = last[-1].summary["score"]["result"] == "win"
         n = 0
         for m in reversed(matches):
             if (m.summary["score"]["result"] == "win") != won:
                 break
             n += 1
-        tiles.append((f"{'Won' if won else 'Lost'} {n}", "In a row, up to the latest game"))
+        run = (f"{'won' if won else 'lost'} the last {n}" if n > 1
+               else f"{'won' if won else 'lost'} the latest")
+        tiles.append(("".join(_result_badge(m) for m in last),
+                      f"Last {len(last)} games, oldest to newest. We've {run}."))
     maps = [(k, v[0], v[1]) for k, v in rec["by_map"].items() if v[0] + v[1] >= 3]
     if len(maps) >= 2:
         rate = lambda t_: t_[1] / (t_[1] + t_[2])
@@ -730,7 +738,7 @@ def render_home(matches: list[Match], roster: list[dict], team_md: str,
         '<div class="hero"><img src="assets/logo.png" alt="MOD team logo" class="herologo">'
         "<div><h1>MOD match reviews</h1><p>Every game we play, broken down from the demos.</p></div></div>"
         + _latest_match_html(matches, roster)
-        + _home_tiles(matches)
+        + _home_tiles(matches, roster)
         + media.play_of_month_html(roster)
         + _in_form_html(matches, roster)
         + '<p class="small foldnote">Tap a heading below to open it.</p>'

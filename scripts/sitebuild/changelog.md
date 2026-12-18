@@ -6,6 +6,11 @@ an estimate and explains how it's worked out.
 
 ## 18 Dec 2026
 
+### Average Premier rating on the home page
+
+- **New home page card: our average Premier rating**, the average of each player's latest actual Premier rating from the demos. Not an estimate.
+- The last 5 games card now also says our current run, so the separate "in a row" card has gone.
+
 ### Music now on by default
 
 - **The background music is now on unless you turn it off.** Browsers don't allow sound until you've tapped or clicked on the page, so it starts on your first tap. Press the Music button at the top right to turn it off, and the site remembers.
