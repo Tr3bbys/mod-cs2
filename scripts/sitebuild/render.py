@@ -1123,6 +1123,32 @@ def _prem_cell(m: Match, ids) -> str:
            f'{"up " + format(ch, ",") if ch > 0 else "down " + format(-ch, ",") if ch < 0 else "no change"}</span>')
     return top + (f'<br><span class="small">lobby {lob["all"]:,}</span>' if lob else "")
 
+def _solo_note(m: Match, ids) -> str:
+    """Notes for a solo or FACEIT game, built from its numbers in the same style as the match log."""
+    d = player_rows(m, ids)
+    if d is None:
+        return ""
+    bits = []
+    pl = insights.server_placings(m).get(d["steamid"])
+    if pl:
+        bits.append(f'Rating {pl["rating"]:.2f} ({pl["score"]}/10)')
+    mk = ", ".join(f"{n}x {k[0]}k" for k, n in sorted((d.get("multi_kills") or {}).items(), reverse=True)
+                   if n and k != "2k")
+    if mk:
+        bits.append(f"multi-kills: {mk}")
+    won = [f'1v{c["vs"]}' for c in d.get("clutches", []) if c.get("won")]
+    if won:
+        bits.append("clutches won: " + ", ".join(won))
+    bits.append(f'{d["opening_wins"]}-{d["opening_losses"]} openings')
+    u = d.get("utility") or {}
+    if "enemies_flashed" in u:
+        bits.append(f'{u["enemies_flashed"]} enemies / {u.get("teammates_flashed", 0)} team flashed')
+    sides = d.get("by_side") or {}
+    if "T" in sides and "CT" in sides:
+        bits.append(f'T {sides["T"]["adr"]:.1f} / CT {sides["CT"]["adr"]:.1f} ADR')
+    return matchlog.plain("; ".join(bits))
+
+
 def render_player(player: dict, team_matches: list[Match], profile_md: str,
                   roster: list[dict] | None = None, solo: list[Match] | None = None) -> str:
     """His page covers every game he played: team games plus his own solo and FACEIT games
@@ -1173,7 +1199,7 @@ def render_player(player: dict, team_matches: list[Match], profile_md: str,
                     "onwards record this.</p>"
                     + _table(["Map", "Side", "Spot at 20s", "Died at"], prow) + "</section>")
     adr_pts, kast_pts, place_pts, overall_pts, log_rows, log_games = [], [], [], [], [], []
-    overall_cols = []
+    overall_cols, solo_notes = [], []
     for m in matches:
         d = player_rows(m, ids)
         if d is None:
@@ -1188,6 +1214,7 @@ def render_player(player: dict, team_matches: list[Match], profile_md: str,
         overall_pts.append((tag, round(ov, 1) if ov is not None else None))
         overall_cols.append(charts.TYPE_COLOURS[match_type(m, roster)])
         s = m.summary["score"]
+        solo_notes.append(_solo_note(m, ids) if m.is_solo else "")
         # The match log in his profile covers team games only: solo games never take a note.
         log_games.append(("", "") if m.is_solo else (short.lower(), f'{s["my_team"]}-{s["opponents"]}'))
         log_rows.append([
@@ -1233,8 +1260,8 @@ def render_player(player: dict, team_matches: list[Match], profile_md: str,
         + "</section><section><h2>Matches (newest first)</h2>"
         + "<p>Every game he played, with the notes from his match log.</p>"
         + _table(["Match", "Score", "K-D", "ADR", "KAST", "Rating 1.0", "Placing", "Premier", "Overall", "Notes"],
-                 [row + [f'<span class="lognote">{escape(_cross_match_scrub(n, team_matches + list(solo or []), roster))}</span>']
-                  for row, n in zip(log_rows, matchlog.notes_for(log_games, profile_md))][::-1])
+                 [row + [f'<span class="lognote">{escape(_cross_match_scrub(sn or n, team_matches + list(solo or []), roster))}</span>']
+                  for row, n, sn in zip(log_rows, matchlog.notes_for(log_games, profile_md), solo_notes)][::-1])
         + "</section>"
     )
     return _shell(player["name"], body, roster, "../",
