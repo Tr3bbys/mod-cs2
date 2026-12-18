@@ -652,9 +652,21 @@ def _in_form_html(matches: list[Match], roster: list[dict]) -> str:
 
 
 
+def _when(m: Match) -> str:
+    """The best date we have: when the demo file was saved (newer demos), else when it was added."""
+    saved = (m.summary.get("demo_saved_at") or "")[:10]
+    if saved:
+        return f"demo saved {_day(saved.replace('-', ''))}"
+    return f"added {_added(m)}"
+
+
 def _added(m: Match) -> str:
     """When the demo was added (the demo files don't hold the date the game was played)."""
-    stamp = m.stats_path.name[:8]
+    return _day(m.stats_path.name[:8])
+
+
+def _day(stamp: str) -> str:
+    """'20261217' -> '17 Dec'."""
     months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
     try:
         return f"{int(stamp[6:8])} {months[int(stamp[4:6]) - 1]}"
@@ -671,7 +683,7 @@ def _latest_match_html(matches: list[Match], roster: list[dict]) -> str:
     return ('<section class="latest"><h2>Latest match</h2><div class="latestcard">'
             + _map_visual(m.map, "thumb big", "", _available_maps())
             + f'<div><p class="latestscore">{escape(map_label(m.map))} {s["my_team"]}-{s["opponents"]} '
-            f'{_result_badge(m)}</p><p>Match {n}, added {_added(m)}. '
+            f'{_result_badge(m)}</p><p>Match {n}, {_when(m)}. '
             f'{"We won" if won else "We lost"}. Man of the match: {_motm_text(m, roster_sid_names(roster))}.</p>'
             f'<a class="cta" href="matches/{m.match_id}.html">Read the review</a></div></div></section>')
 
@@ -779,7 +791,7 @@ def render_home(matches: list[Match], roster: list[dict], team_md: str,
         match_rows.append([
             _map_visual(m.map, "thumb", "", maps),
             f'<a href="matches/{m.match_id}.html">Match {i}: {escape(map_label(m.map))}</a>'
-            f'<br><span class="small">added {_added(m)}</span>',
+            f'<br><span class="small">{_when(m)}</span>',
             f'{s["my_team"]}-{s["opponents"]} {_result_badge(m)}',
             _motm_text(m, sids),
         ])
@@ -878,7 +890,7 @@ def render_player(player: dict, matches: list[Match], profile_md: str,
         log_games.append((short.lower(), f'{s["my_team"]}-{s["opponents"]}'))
         log_rows.append([
             f'<a href="../matches/{m.match_id}.html">Match {i}: {escape(short)}</a>'
-            f'<br><span class="small">added {_added(m)}</span>',
+            f'<br><span class="small">{_when(m)}</span>',
             f'{s["my_team"]}-{s["opponents"]} {_result_badge(m)}',
             f'{d["kills"]}-{d["deaths"]}', _fmt(d["adr"]), _fmt(d["kast_pct"], "%"),
             _fmt(pl["rating"] if pl else None), f'{pl["score"]}/10' if pl else "n/a",
@@ -1341,7 +1353,9 @@ def render_help(roster: list[dict], matches: list[Match] | None = None) -> str:
                           "demos. AI can get things wrong, so check anything that doesn't look right. The numbers "
                           "themselves are counted straight from the demos."),
         ("Opponents", "Shown as Opponent 1 to 5. Their names stay off the site."),
-        ("Added dates", "The date the demo was added to the site. The demo files don't hold the date the game was played."),
+        ("Dates", "The demo files don't hold the date a game was played. For newer games the site shows when the "
+                  "demo file was saved, which is usually the day of the game. Older games show when the demo was "
+                  "added to the site."),
         ("Music", "On by default, quietly. Your browser starts it the first time you tap or click on the page. "
                   "Press the Music button to turn it off, and the site remembers your choice."),
     ]
