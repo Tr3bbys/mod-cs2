@@ -6,6 +6,13 @@ an estimate and explains how it's worked out.
 
 ## 18 Dec 2026
 
+### Player pages: player card, top stats and rank history
+
+- **Player card** near the top of each player page: Premier rating now, best Premier rating in our games, win rate, K/D and KAST.
+- **Top stats:** each player's best numbers against everyone in the server, both teams, such as "Kills per round 0.85, better than 67% of players in his games", next to the average player's figure.
+- **Rank history:** a chart of each player's Premier rating after every game that recorded it, with the team goal of 20,000 marked.
+- All of it is counted from our demos. Things like a Leetify rating, highlights and crosshairs aren't in our demo data, so they aren't shown.
+
 ### Match notes on player pages
 
 - **The Matches table on each player page now has a Notes column:** the notes from that player's match log for every game, such as multi-kill rounds, clutches, opening duels, flashes and damage on each side. Newest game first.
