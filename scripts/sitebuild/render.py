@@ -64,7 +64,7 @@ def _player_logo(slug: str, base: str, cls: str, small: bool = False) -> str:
     name = f"player-{slug}{'-small' if small else ''}.png"
     if not (ASSETS_DIR / name).exists():
         return ""
-    return f'<img src="{base}assets/{name}" alt="" class="{cls}">'
+    return f'<img src="{base}assets/{name}" alt="" class="{cls} pglow pc-{slug}">'
 
 
 def _name_cell(name: str, slug: str | None, base: str) -> str:
@@ -95,7 +95,7 @@ SITE_DESC = "MOD's CS2 matches, broken down from the demos: results, player stat
 def _shell(title: str, body: str, roster: list[dict], base: str, desc: str | None = None) -> str:
     links = [f'<a href="{base}index.html">Home</a>', f'<a href="{base}whatsnew.html">What\'s new</a>',
              f'<a href="{base}caller.html">Caller</a>', f'<a href="{base}practice.html">Practice</a>']
-    links += [f'<a href="{base}players/{p["slug"]}.html">{escape(p["name"])}</a>' for p in roster]
+    links += [f'<a class="pc-{p["slug"]}" href="{base}players/{p["slug"]}.html">{escape(p["name"])}</a>' for p in roster]
     links.append(f'<a href="{base}index.html#matches">Matches</a>')
     links.append(f'<a href="{base}help.html">Help</a>')
     return (
