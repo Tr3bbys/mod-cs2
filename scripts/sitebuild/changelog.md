@@ -6,6 +6,12 @@ an estimate and explains how it's worked out.
 
 ## 18 Dec 2026
 
+### Match notes on player pages
+
+- **The Matches table on each player page now has a Notes column:** the notes from that player's match log for every game, such as multi-kill rounds, clutches, opening duels, flashes and damage on each side. Newest game first.
+- The notes are in plain English, and each match also shows the date its demo was added.
+- The team's own match log stays off the site.
+
 ### The site comes alive
 
 - **Moving background:** soft glows now drift slowly behind the pages, with a gentle light sweep. If your device is set to reduce motion, it stays still.

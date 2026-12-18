@@ -8,7 +8,7 @@ from pathlib import Path
 
 import markdown as md_lib
 
-from . import deathmaps, playbook, charts, insights, media, reportcard
+from . import deathmaps, playbook, charts, insights, matchlog, media, reportcard
 from .data import Match, motm, player_rows, player_totals, roster_sid_names, team_record
 from .privacy import (all_opponent_names, all_stand_in_names, display_name, opponent_map,
                       scrub_text, stand_in_map)
@@ -861,7 +861,7 @@ def render_player(player: dict, matches: list[Match], profile_md: str,
                     "number in brackets is how many rounds. Only games added from 16 December 2026 "
                     "onwards record this.</p>"
                     + _table(["Map", "Side", "Spot at 20s", "Died at"], prow) + "</section>")
-    adr_pts, kast_pts, place_pts, overall_pts, log_rows = [], [], [], [], []
+    adr_pts, kast_pts, place_pts, overall_pts, log_rows, log_games = [], [], [], [], [], []
     for i, m in enumerate(matches, 1):
         d = player_rows(m, ids)
         if d is None:
@@ -875,8 +875,10 @@ def render_player(player: dict, matches: list[Match], profile_md: str,
         ov = reportcard.overall(reportcard.match_card(m, ids))
         overall_pts.append((tag, round(ov, 1) if ov is not None else None))
         s = m.summary["score"]
+        log_games.append((short.lower(), f'{s["my_team"]}-{s["opponents"]}'))
         log_rows.append([
-            f'<a href="../matches/{m.match_id}.html">Match {i}: {escape(short)}</a>',
+            f'<a href="../matches/{m.match_id}.html">Match {i}: {escape(short)}</a>'
+            f'<br><span class="small">added {_added(m)}</span>',
             f'{s["my_team"]}-{s["opponents"]} {_result_badge(m)}',
             f'{d["kills"]}-{d["deaths"]}', _fmt(d["adr"]), _fmt(d["kast_pct"], "%"),
             _fmt(pl["rating"] if pl else None), f'{pl["score"]}/10' if pl else "n/a",
@@ -906,7 +908,10 @@ def render_player(player: dict, matches: list[Match], profile_md: str,
         + '<section class="prose"><h2>Coach\'s notes</h2>' + _ai_note()
         + render_markdown(_cross_match_scrub(public_sections(profile_md), matches, roster))
         + "</section><section><h2>Matches (newest first)</h2>"
-        + _table(["Match", "Score", "K-D", "ADR", "KAST", "Rating 1.0", "Placing", "Overall"], log_rows[::-1])
+        + "<p>Every game he played, with the notes from his match log.</p>"
+        + _table(["Match", "Score", "K-D", "ADR", "KAST", "Rating 1.0", "Placing", "Overall", "Notes"],
+                 [row + [f'<span class="lognote">{escape(_cross_match_scrub(n, matches, roster))}</span>']
+                  for row, n in zip(log_rows, matchlog.notes_for(log_games, profile_md))][::-1])
         + "</section>"
     )
     return _shell(player["name"], body, roster, "../",
