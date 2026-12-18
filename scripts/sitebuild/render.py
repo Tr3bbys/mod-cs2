@@ -865,7 +865,7 @@ def render_home(matches: list[Match], roster: list[dict], team_md: str,
         ])
     body = (
         '<div class="hero"><img src="assets/logo.png" alt="MOD team logo" class="herologo">'
-        "<div><h1>MOD return and road to glory</h1><p>Every game we play, broken down from the demos.</p></div></div>"
+        "<div><p class=\"est\">Established 1999</p><h1>MOD return and road to glory</h1><p>Every game we play, broken down from the demos.</p></div></div>"
         + _mission_html(matches, roster)
         + _latest_match_html(matches, roster)
         + _home_tiles(matches, roster)

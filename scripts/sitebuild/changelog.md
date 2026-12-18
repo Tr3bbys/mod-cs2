@@ -9,6 +9,7 @@ an estimate and explains how it's worked out.
 ### New name on the home page
 
 - **The home page is now called MOD Return and Road to Glory**, replacing MOD Match Reviews. The same name shows when a link to the site is shared.
+- **Established 1999** now sits above the name.
 
 ### dP's FACEIT games are on his page
 
