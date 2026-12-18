@@ -453,3 +453,6 @@ nav a[class^="pc-"]::after { background: rgb(var(--pc)); box-shadow: 0 0 8px rgb
   border-left: 1px solid var(--edge-soft); min-width: 120px; }
 .tsavg b { color: #fff; }
 .tsavg span { font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.samplenote { color: #E0A23A; margin: .3rem 0 .6rem; }
+.formbar { display: block; height: .4rem; background: rgba(255, 255, 255, .08); border-radius: 3px; margin-top: .3rem; }
+.formbar span { display: block; height: 100%; border-radius: 3px; background: var(--cyan); }

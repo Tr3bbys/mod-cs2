@@ -6,6 +6,14 @@ an estimate and explains how it's worked out.
 
 ## 18 Dec 2026
 
+### Fairer form and sample sizes
+
+- **Form now needs 20 games, not 5.** Over 5 games, luck alone can move the numbers more than the gap we used to call someone Up or Down. Form now compares a player's last 20 games with the 20 before them, and only says Up or Down when the change is bigger than luck usually explains.
+- That needs 40 games, so for now the home page cards show each player's score across all their games and how close they are to 40. The trend line on each player page is the best guide until then.
+- **Small sample warnings:** any figure based on fewer than 20 games now says so, for example the numbers for each map and the easier and tougher lobby halves.
+- **Top stats** only use numbers recorded in at least 20 of a player's games, so some aim numbers drop out until there are more games with full aim data.
+- The Help page has a new Sample size entry explaining why.
+
 ### Lobby strength and Premier per game
 
 - **Lobby strength** on each player page: the average Premier rating of everyone in your servers, our side and the opponents, and how far your own rating is above or below it.

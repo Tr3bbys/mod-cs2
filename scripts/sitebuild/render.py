@@ -476,27 +476,46 @@ def _side_trends_html(matches: list[Match]) -> str:
             for mp, d in sorted(tr.items(), key=lambda kv: -kv[1]["games"])]
     return ("<section><h2>Sides by map</h2><p>Rounds won on each side, across all our games on that map, "
             "and the round score on each side in the latest game there.</p>"
-            + _table(["Map", "Games", "T rounds won", "CT rounds won", "Latest game"], rows) + "</section>")
+            + _table(["Map", "Games", "T rounds won", "CT rounds won", "Latest game"], rows)
+            + _sample_note(max((d["games"] for d in tr.values()), default=0), "games on our most played map")
+            + "</section>")
+
+
+def _sample_note(n: int, what: str = "games") -> str:
+    """A short warning when a figure rests on fewer than SAMPLE_MIN games."""
+    if n >= insights.SAMPLE_MIN:
+        return ""
+    return (f'<p class="small samplenote">Based on {n} {what}. Under {insights.SAMPLE_MIN}, '
+            "so treat it as a guide, not proof.</p>")
 
 
 def _form_cell(f: dict | None) -> str:
     if not f:
         return "n/a"
+    if f.get("building"):
+        return f'<span class="small">Needs {f["need"]} games, {f["games"]} so far</span>'
     cls = {"Up": "strong", "Down": "weak"}.get(f["trend"], "avg")
     return (f'<span class="grade {cls}">{f["trend"]}</span> '
-            f'<span class="small">(Rating {f["rating"][0]:.2f} in his last {f["last"]}, {f["rating"][1]:.2f} overall)</span>')
+            f'<span class="small">(Rating {f["rating"][0]:.2f} in his last {f["last"]}, '
+            f'{f["rating"][1]:.2f} in the {f["last"]} before)</span>')
 
 
 def _form_html(matches: list[Match], ids) -> str:
     f = insights.form(matches, ids)
     if not f:
         return ""
+    if f.get("building"):
+        return ("<section><h2>Form guide</h2>"
+                f"<p>Form compares his last {f['last']} games with the {f['last']} before them, because fewer "
+                f"games than that can swing a lot through luck alone. He has {f['games']} games so far, so this "
+                f"starts at {f['need']}. Until then, the trend line on the overall score chart below is the "
+                "best guide to how he's moving.</p></section>")
     row = lambda lab, pair, fmt: [lab, fmt.format(pair[0]) if pair[0] is not None else "n/a",
                                   fmt.format(pair[1]) if pair[1] is not None else "n/a"]
-    return (f"<section><h2>Form guide</h2><p>His last {f['last']} games against all {f['games']} of his games. "
-            f"Form: {_form_cell(f)}. Up or down means his Rating 1.0 in the last {f['last']} games is at "
-            f"least {insights.FORM_STEP:.2f} above or below his overall average.</p>"
-            + _table(["Measure", f"Last {f['last']} games", "All games"],
+    return (f"<section><h2>Form guide</h2><p>His last {f['last']} games against the {f['last']} before them. "
+            f"Form: {_form_cell(f)}. Up or down means his Rating 1.0 moved by at least {insights.FORM_STEP:.2f}, "
+            "more than luck alone usually explains.</p>"
+            + _table(["Measure", f"Last {f['last']} games", f"The {f['last']} before"],
                      [row("Rating 1.0", f["rating"], "{:.2f}"), row("ADR", f["adr"], "{:.1f}"),
                       row("Server placing", f["placing"], "{:.1f}/10")]) + "</section>")
 
@@ -580,8 +599,10 @@ def _caller_table(matches: list[Match], notes: dict) -> str:
 
 
 
-FORM_LAST = 5
-FORM_LEVEL = 0.3  # overall score within this of his all-games average counts as level
+FORM_LAST = insights.SAMPLE_MIN
+# Luck alone can move a 20-game average overall score by about 0.7 between two such spells
+# (measured on our demos), so smaller changes count as level.
+FORM_LEVEL = 0.7
 
 
 def _home_tiles(matches: list[Match], roster: list[dict] | None = None) -> str:
@@ -594,7 +615,7 @@ def _home_tiles(matches: list[Match], roster: list[dict] | None = None) -> str:
     if prems:
         tiles.append((f"{round(sum(prems) / len(prems)):,}",
                       f"Average Premier rating (each player's latest, {len(prems)} players)"))
-    last = matches[-FORM_LAST:]
+    last = matches[-5:]
     if last:
         won = last[-1].summary["score"]["result"] == "win"
         n = 0
@@ -611,8 +632,8 @@ def _home_tiles(matches: list[Match], roster: list[dict] | None = None) -> str:
         rate = lambda t_: t_[1] / (t_[1] + t_[2])
         best = max(maps, key=lambda t_: (rate(t_), t_[1] + t_[2]))
         worst = min(maps, key=lambda t_: (rate(t_), -(t_[1] + t_[2])))
-        tiles.append((f"{escape(map_label(best[0]))} {best[1]}-{best[2]}", "Best map (3 or more games)"))
-        tiles.append((f"{escape(map_label(worst[0]))} {worst[1]}-{worst[2]}", "Worst map (3 or more games)"))
+        tiles.append((f"{escape(map_label(best[0]))} {best[1]}-{best[2]}", f"Best map ({best[1] + best[2]} games, a guide only)" if best[1] + best[2] < insights.SAMPLE_MIN else "Best map"))
+        tiles.append((f"{escape(map_label(worst[0]))} {worst[1]}-{worst[2]}", f"Worst map ({worst[1] + worst[2]} games, a guide only)" if worst[1] + worst[2] < insights.SAMPLE_MIN else "Worst map"))
     tot = {"CT": [0, 0], "T": [0, 0]}
     for d in insights.side_trends(matches).values():
         for s in tot:
@@ -627,29 +648,41 @@ def _home_tiles(matches: list[Match], roster: list[dict] | None = None) -> str:
 
 
 def _in_form_html(matches: list[Match], roster: list[dict]) -> str:
-    """Home page: one card per player, his overall score in his last five games against all his games."""
+    """Home page: one card per player. His overall score across all his games, and his form:
+    the last FORM_LAST games against the FORM_LAST before them, once he has enough games."""
     cards = []
+    need = 2 * FORM_LAST
     for p in roster:
         ids = p.get("steamids", [p["steamid"]])
         scores = [reportcard.overall(reportcard.match_card(m, ids)) for m in matches if player_rows(m, ids)]
         scores = [s for s in scores if s is not None]
-        if len(scores) <= FORM_LAST:
+        if not scores:
             continue
-        recent, every = sum(scores[-FORM_LAST:]) / FORM_LAST, sum(scores) / len(scores)
-        diff = round(recent, 1) - round(every, 1)
-        way, cls = (("Up", "strong") if diff >= FORM_LEVEL else ("Down", "weak") if diff <= -FORM_LEVEL
-                    else ("Level", "avg"))
+        every = sum(scores) / len(scores)
+        if len(scores) >= need:
+            recent = sum(scores[-FORM_LAST:]) / FORM_LAST
+            before = sum(scores[-need:-FORM_LAST]) / FORM_LAST
+            diff = round(recent, 1) - round(before, 1)
+            way, cls = (("Up", "strong") if diff >= FORM_LEVEL else ("Down", "weak") if diff <= -FORM_LEVEL
+                        else ("Level", "avg"))
+            lines = (f'<span class="fnum"><b>{recent:.1f}</b> last {FORM_LAST}</span>'
+                     f'<span class="fnum">{before:.1f} the {FORM_LAST} before</span>'
+                     f'<span class="grade {cls}">{way}</span>')
+        else:
+            lines = (f'<span class="fnum"><b>{every:.1f}</b> all {len(scores)} games</span>'
+                     f'<span class="small">Form starts at {need} games ({len(scores)} so far)</span>'
+                     f'<span class="formbar" aria-hidden="true"><span style="width:{100 * len(scores) / need:.0f}%">'
+                     "</span></span>")
         cards.append(
             f'<a class="formcard" href="players/{p["slug"]}.html">'
             f'{_player_logo(p["slug"], "", "chiplogo", small=True)}<span class="fname">{escape(p["name"])}</span>'
-            f'<span class="fnum"><b>{recent:.1f}</b> last {FORM_LAST}</span>'
-            f'<span class="fnum">{every:.1f} all {len(scores)} games</span>'
-            f'<span class="grade {cls}">{way}</span></a>')
+            + lines + "</a>")
     return ("<section><h2>Players: who's in form</h2>"
-            f"<p>Each player's overall report card score in his last {FORM_LAST} games against all his games. "
-            f"Up or down means at least {FORM_LEVEL} away from his all games score. Click a card for his page.</p>"
+            f"<p>Form compares a player's overall report card score in his last {FORM_LAST} games with the "
+            f"{FORM_LAST} before them, because fewer games can swing a lot through luck alone. Up or down means "
+            f"a change of at least {FORM_LEVEL}. Until a player has {need} games, his card shows his score across "
+            "all his games and how close he is. Click a card for his page.</p>"
             f'<div class="formcards">{"".join(cards)}</div></section>')
-
 
 
 def _when(m: Match) -> str:
@@ -804,7 +837,9 @@ def render_home(matches: list[Match], roster: list[dict], team_md: str,
         + media.play_of_month_html(roster)
         + _in_form_html(matches, roster)
         + '<p class="small foldnote">Tap a heading below to open it.</p>'
-        + _fold("<section><h2>Record by map</h2>" + _table(["Map", "Won", "Lost"], map_rows) + "</section>")
+        + _fold("<section><h2>Record by map</h2>" + _table(["Map", "Won", "Lost"], map_rows)
+                + _sample_note(max((v[0] + v[1] for v in rec["by_map"].values()), default=0),
+                               "games on our most played map") + "</section>")
         + _fold("<section><h2>Team stats</h2><p>Every match, counted from the demos.</p>"
                 + _table(["Measure", "Rounds won"], _team_stats_rows(matches, notes))
                 + "<h2>By caller</h2>" + _caller_table(matches, notes) + "</section>")
@@ -928,6 +963,7 @@ def _lobby_html(player: dict, matches: list[Match]) -> str:
             "<p>His games split into the easier and the tougher half by that lobby average:</p>"
             + _table(["Lobbies", "Lobby average", "Games", "ADR", "Rating 1.0", "KAST"],
                      [["Easier half"] + line(easy), ["Tougher half"] + line(hard)])
+            + _sample_note(half, "games in each half")
             + "</section>")
 
 
@@ -1342,7 +1378,8 @@ def render_caller(caller_md: str, matches: list[Match], roster: list[dict]) -> s
                  f'<div><span>Games</span><b>{len(games)}</b></div>'
                  f'<div><span>Record</span><b>{wins} won, {len(games) - wins} lost</b></div>'
                  f'<div><span>CT rounds won</span><b>{pct("CT")}</b></div>'
-                 f'<div><span>T rounds won</span><b>{pct("T")}</b></div></div>')
+                 f'<div><span>T rounds won</span><b>{pct("T")}</b></div></div>'
+                 + _sample_note(len(games), "games on this map"))
         inputs.append(f'<input type="radio" name="callertabs" id="{tid}" class="tabradio"{" checked" if i == 0 else ""}>')
         icon = (f'<img class="tabmap" src="assets/maps/thumbs/{mp}.png" alt="">' if mp in _available_maps() else "")
         labels.append(f'<label for="{tid}" class="tablabel">{icon}{escape(title)}</label>')
@@ -1458,10 +1495,17 @@ def render_help(roster: list[dict], matches: list[Match] | None = None) -> str:
         ("Our mission", "The team's Premier goal on the home page. It uses each player's latest actual Premier "
                         "rating from the demos, main accounts only, and tracks the team average after every game."),
         ("Man of the match", escape(MOTM_RULE.replace("Man of the match: the", "The"))),
-        ("Form guide (player page)", f"Your Rating 1.0 in your last 5 games against all your games. Up or down "
-                                     f"means at least {insights.FORM_STEP:.2f} above or below."),
-        ("Who's in form (home page)", f"Your overall score in your last {FORM_LAST} games against all your games. "
-                                      f"Up or down means at least {FORM_LEVEL} away; otherwise Level."),
+        ("Sample size", f"How many games a number is based on. Over fewer than {insights.SAMPLE_MIN} games, luck "
+                        "alone can move an average a lot, so the site marks those numbers as a guide only. "
+                        "Measured on our demos, a 20-game average ADR can still be out by about 6, and Rating 1.0 "
+                        "by about 0.16. Win rate needs 50 or more games before small differences mean anything."),
+        ("Form guide (player page)", f"Your Rating 1.0 in your last {insights.SAMPLE_MIN} games against the "
+                                     f"{insights.SAMPLE_MIN} before them. Up or down means a change of at least "
+                                     f"{insights.FORM_STEP:.2f}, more than luck usually explains. It starts once you "
+                                     f"have {2 * insights.SAMPLE_MIN} games."),
+        ("Who's in form (home page)", f"Your overall score in your last {FORM_LAST} games against the {FORM_LAST} "
+                                      f"before them. Up or down means a change of at least {FORM_LEVEL}; "
+                                      f"otherwise Level. Until then, the card shows your score across all games."),
         ("Trend line", "The dashed line on the overall score chart: the straight line that best fits all your "
                        "scores, to show whether you're getting better or worse over time."),
     ]

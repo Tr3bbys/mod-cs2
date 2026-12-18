@@ -228,7 +228,7 @@ def strengths_and_work_ons(card: dict, k: int = 2) -> tuple[list[str], list[str]
     return ranked[:k], ranked[::-1][:k]
 
 
-def top_stats(matches: list[Match], steamids, n: int = 5, min_games: int = 5) -> list[dict]:
+def top_stats(matches: list[Match], steamids, n: int = 5, min_games: int = insights.SAMPLE_MIN) -> list[dict]:
     """His best measures against everyone in his games (both teams), best first.
 
     For each game he played, the share of the other players in that server he beat on the
