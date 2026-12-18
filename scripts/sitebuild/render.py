@@ -1335,7 +1335,8 @@ def _review_html(match: Match, roster: list[dict], review_md: str | None, scrub)
     if not review_md:
         return ""
     rest, parts = split_player_sections(public_sections(review_md))
-    team_review = "## Caller's view" in rest
+    # A team review has a section for each player, TREB included. Very old reviews were his alone.
+    team_review = "## Caller's view" in rest or "treb" in parts
     played = [p for p in roster if player_rows(match, p.get("steamids", [p["steamid"]])) is not None]
     tabs = []
     for p in played:
