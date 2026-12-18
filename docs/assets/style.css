@@ -471,3 +471,7 @@ nav a[class^="pc-"]::after { background: rgb(var(--pc)); box-shadow: 0 0 8px rgb
 .bytypetable.withall th:last-child, .bytypetable.withall td:last-child { background: rgba(47, 216, 240, .08); color: #fff; font-weight: 700; }
 .typekey { display: inline-flex; align-items: center; gap: .3rem; margin-right: .8rem; white-space: nowrap; }
 .typekey i { width: .7rem; height: .7rem; border-radius: 50%; display: inline-block; }
+
+/* Clip moments: let the description wrap so the replay command stays in view */
+.cliptable td:nth-child(4) { white-space: normal; min-width: 14rem; }
+.cliptable td:last-child code { white-space: nowrap; }

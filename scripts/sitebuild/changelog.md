@@ -6,6 +6,14 @@ an estimate and explains how it's worked out.
 
 ## 18 Dec 2026
 
+### Clip moments for highlight videos
+
+- **Every match page** now has a Clip moments table: each MOD player's rounds worth recording, such as 3 or more kills, clutches won, quick double kills, wallbangs, kills through smoke, no-scopes, knife and Zeus kills.
+- Each one says which round, how far into the round the first kill came, and the exact replay point. Type demo_gototick and the number in the CS2 console and it jumps there, about 5 seconds before the action.
+- **Every player page** shows his best 10 clip moments across all his games, biggest first.
+- A few older games have no saved copy of the demo, so their moments show the round but not the time.
+- The Help page explains how to find them.
+
 ### Treb's reviews match everyone else's
 
 - **Matches 1 to 21:** Treb's review in each game now uses the same layout as the other players: numbers, report card, what went well, what to work on and a practice focus. Before, his tab held a long review of its own in a different style.
