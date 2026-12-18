@@ -841,7 +841,8 @@ def _player_card_html(player: dict, matches: list[Match], t: dict, kd) -> str:
         tiles.append((f"{best:,}", "Best Premier in our games"))
     if played:
         tiles.append((f"{100 * wins / len(played):.0f}%", f"Win rate ({wins} of {len(played)} games)"))
-    tiles.append((_fmt(kd), "K/D"))
+    pos = sum(1 for m in played if (lambda d: d["kills"] > d["deaths"])(player_rows(m, ids)))
+    tiles.append((_fmt(kd), f"K/D (more kills than deaths in {pos} of {len(played)} games)"))
     tiles.append((_fmt(t["kast_pct"], "%"), "KAST"))
     return ('<section class="tiles hometiles pcard">' + "".join(
         f'<div class="tile"><span class="big">{big}</span><span>{escape(small)}</span></div>' for big, small in tiles)
@@ -890,6 +891,54 @@ def _rank_history_html(player: dict, matches: list[Match]) -> str:
                                  y_min=max(0, (min(min(v for _, v in pts), goal) - 1000) // 2000 * 2000),
                                  y_max=(max(best, goal) + 1000) // 2000 * 2000 + 2000)
             + "</section>")
+
+
+def _lobby_html(player: dict, matches: list[Match]) -> str:
+    """Player page: how strong his lobbies were, and how he played in the tougher and easier half."""
+    ids = player.get("steamids", [player["steamid"]])
+    games = []
+    for m in matches:
+        d = player_rows(m, ids)
+        lob = insights.lobby_strength(m)
+        if d is None or not lob:
+            continue
+        pl = insights.server_placings(m).get(d["steamid"])
+        games.append((lob, d, pl))
+    if len(games) < 4:
+        return ""
+    avg = lambda xs: sum(xs) / len(xs)
+    every, ours, theirs = (round(avg([g[0][k] for g in games if g[0][k]])) for k in ("all", "mod", "opp"))
+    now = insights.latest_premier(matches, [player["steamid"]])[0]
+    gap = (f" His own rating ({now:,}) is {abs(now - every):,} {'above' if now >= every else 'below'} that."
+           if now else "")
+    ranked = sorted(games, key=lambda g: g[0]["all"])
+    half = len(ranked) // 2
+    easy, hard = ranked[:half], ranked[-half:]
+
+    def line(gs):
+        rts = [g[2]["rating"] for g in gs if g[2]]
+        return [f'{round(avg([g[0]["all"] for g in gs])):,}', len(gs),
+                _fmt(round(avg([g[1]["adr"] for g in gs]), 1)),
+                _fmt(round(avg(rts), 2) if rts else None),
+                _fmt(round(avg([g[1]["kast_pct"] for g in gs]), 1), "%")]
+    return ("<section><h2>Lobby strength</h2>"
+            f"<p>The average Premier rating of everyone in his servers was <b>{every:,}</b> "
+            f"(our side {ours:,}, opponents {theirs:,}), across the {len(games)} games where enough players "
+            f"were rated.{gap}</p>"
+            "<p>His games split into the easier and the tougher half by that lobby average:</p>"
+            + _table(["Lobbies", "Lobby average", "Games", "ADR", "Rating 1.0", "KAST"],
+                     [["Easier half"] + line(easy), ["Tougher half"] + line(hard)])
+            + "</section>")
+
+
+def _prem_cell(m: Match, ids) -> str:
+    """Match table: Premier gained or lost that game, with the lobby average under it."""
+    ch = insights.premier_change(m, ids)
+    lob = insights.lobby_strength(m)
+    top = ("n/a" if ch is None else
+           f'<span class="grade {"strong" if ch > 0 else "weak" if ch < 0 else "avg"}">'
+           f'{"up " + format(ch, ",") if ch > 0 else "down " + format(-ch, ",") if ch < 0 else "no change"}</span>')
+    return top + (f'<br><span class="small">lobby {lob["all"]:,}</span>' if lob else "")
 
 def render_player(player: dict, matches: list[Match], profile_md: str,
                   roster: list[dict] | None = None) -> str:
@@ -958,6 +1007,7 @@ def render_player(player: dict, matches: list[Match], profile_md: str,
             f'{s["my_team"]}-{s["opponents"]} {_result_badge(m)}',
             f'{d["kills"]}-{d["deaths"]}', _fmt(d["adr"]), _fmt(d["kast_pct"], "%"),
             _fmt(pl["rating"] if pl else None), f'{pl["score"]}/10' if pl else "n/a",
+            _prem_cell(m, ids),
             f'<span class="grade {_cls(ov)}">{ov:.1f}</span>' if ov is not None else "n/a"])
     body = (
         f'<div class="hero player-{player["slug"]}">{_player_logo(player["slug"], "../", "herologo")}'
@@ -970,6 +1020,7 @@ def render_player(player: dict, matches: list[Match], profile_md: str,
         + _form_html(matches, ids)
         + _premier_html(matches, ids, player["name"])
         + _rank_history_html(player, matches)
+        + _lobby_html(player, matches)
         + '<section class="charts"><div><h2>Overall score by match</h2>'
         + charts.trend_chart(overall_pts, f'{player["name"]} overall score', y_max=10, color=charts.ACCENT, trend=True)
         + _trend_note(overall_pts)
@@ -988,7 +1039,7 @@ def render_player(player: dict, matches: list[Match], profile_md: str,
         + render_markdown(_cross_match_scrub(public_sections(profile_md), matches, roster))
         + "</section><section><h2>Matches (newest first)</h2>"
         + "<p>Every game he played, with the notes from his match log.</p>"
-        + _table(["Match", "Score", "K-D", "ADR", "KAST", "Rating 1.0", "Placing", "Overall", "Notes"],
+        + _table(["Match", "Score", "K-D", "ADR", "KAST", "Rating 1.0", "Placing", "Premier", "Overall", "Notes"],
                  [row + [f'<span class="lognote">{escape(_cross_match_scrub(n, matches, roster))}</span>']
                   for row, n in zip(log_rows, matchlog.notes_for(log_games, profile_md))][::-1])
         + "</section>"
@@ -1399,6 +1450,11 @@ def render_help(roster: list[dict], matches: list[Match] | None = None) -> str:
                       "players in the server on that number. Only numbers where he beats more than half are shown."),
         ("Rank history", "On a player page: his Premier rating after each game that recorded it, main account "
                          "only, with the team goal marked. \"Best Premier\" is the highest seen in our demos."),
+        ("Lobby strength", "On a player page: the average Premier rating of everyone in his servers, going into "
+                           "each game. Only games where at least 6 players were rated count. His games are then split "
+                           "into the easier and the tougher half to show how he plays against stronger lobbies."),
+        ("Premier (match table)", "How much his Premier rating went up or down in that game, with the lobby "
+                                  "average under it."),
         ("Our mission", "The team's Premier goal on the home page. It uses each player's latest actual Premier "
                         "rating from the demos, main accounts only, and tracks the team average after every game."),
         ("Man of the match", escape(MOTM_RULE.replace("Man of the match: the", "The"))),

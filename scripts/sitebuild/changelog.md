@@ -6,6 +6,13 @@ an estimate and explains how it's worked out.
 
 ## 18 Dec 2026
 
+### Lobby strength and Premier per game
+
+- **Lobby strength** on each player page: the average Premier rating of everyone in your servers, our side and the opponents, and how far your own rating is above or below it.
+- Your games are split into the easier and the tougher half of those lobbies, with your ADR, Rating 1.0 and KAST in each, so you can see how you play against stronger servers.
+- **The Matches table now has a Premier column:** how much your rating went up or down in each game, with that game's lobby average under it.
+- **The player card's K/D** now also says in how many games you had more kills than deaths.
+
 ### Player pages: player card, top stats and rank history
 
 - **Player card** near the top of each player page: Premier rating now, best Premier rating in our games, win rate, K/D and KAST.

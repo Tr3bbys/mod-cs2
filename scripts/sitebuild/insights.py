@@ -340,6 +340,19 @@ def premier_in(match: Match, steamids):
     return None
 
 
+def premier_change(match: Match, steamids):
+    """How much the player's Premier rating went up or down in this game, or None if not recorded."""
+    ids = set(steamids)
+    ranks = match.summary.get("ranks") or {}
+    sb = match.summary["scoreboard"]
+    for p in sb["my_team"] + sb["opponents"]:
+        if p["steamid"] in ids:
+            v = ranks.get(p["name"]) or {}
+            if v.get("rank_new") and v.get("rank_change") is not None:
+                return round(v["rank_change"])
+    return None
+
+
 def latest_premier(matches: list[Match], steamids):
     """(rating, match) from the newest demo that recorded the player's Premier rating."""
     ids = set(steamids)
