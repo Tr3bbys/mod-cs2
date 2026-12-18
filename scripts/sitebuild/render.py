@@ -8,7 +8,7 @@ from pathlib import Path
 
 import markdown as md_lib
 
-from . import deathmaps, playbook, charts, insights, matchlog, media, reportcard
+from . import clips, deathmaps, playbook, charts, insights, matchlog, media, reportcard
 from .data import Match, match_type, motm, player_rows, player_totals, roster_sid_names, team_record
 from .privacy import (all_opponent_names, all_stand_in_names, display_name, opponent_map,
                       scrub_text, stand_in_map)
@@ -962,6 +962,50 @@ def _by_type_html(player: dict, matches: list[Match], roster: list[dict]) -> str
             + _table(head, rows, "bytypetable" + (" withall" if len(cols) > 2 else "")) + note + "</section>")
 
 
+CLIP_HOW = ("To find one: download the game's replay in CS2 (Watch, then Your Matches), open it, "
+            "then open the console and type the Replay command shown. Time is how far into the round "
+            "the first kill came, and playback starts "
+            "about 5 seconds before the first kill. Shift and F2 opens the replay controls. Valve only keeps "
+            "replays for a limited time, so record clips soon after the game.")
+
+
+def _clip_when(c: dict) -> str:
+    return c["clock"] if c["clock"] else "not saved"
+
+
+def _clip_tick(c: dict) -> str:
+    return f'<code>demo_gototick {c["tick"]}</code>' if c["tick"] is not None else "n/a"
+
+
+def _clips_match_html(match: Match, roster: list[dict]) -> str:
+    """Match page: every MOD player's highlight-worthy rounds, with where to find them in the replay."""
+    rows = []
+    for p in roster:
+        for c in clips.moments(match, p.get("steamids", [p["steamid"]])):
+            rows.append((c["round"], [_name_cell(p["name"], p["slug"], "../"), f'{c["round"]} ({c["side"]})',
+                                      _clip_when(c), escape(c["what"]), _clip_tick(c)]))
+    if not rows:
+        return ""
+    rows.sort(key=lambda r: r[0])
+    return ("<section><h2>Clip moments</h2><p>Rounds worth a look for a highlight video, found in the demo: "
+            "big multi-kills, clutches won, quick kills and the flashy ones (wallbangs, kills through smoke, "
+            "no-scopes and so on). " + CLIP_HOW + "</p>"
+            + _table(["Player", "Round", "Time", "What happened", "Replay"], [r for _, r in rows], "cliptable") + "</section>")
+
+
+def _clips_player_html(player: dict, matches: list[Match]) -> str:
+    """Player page: his best highlight moments across all games."""
+    top = clips.best(matches, player.get("steamids", [player["steamid"]]), n=10)
+    if not top:
+        return ""
+    rows = [[f'<a href="../matches/{m.match_id}.html">Match {i}: {escape(map_label(m.map))}</a>',
+             f'{c["round"]} ({c["side"]})', _clip_when(c), escape(c["what"]), _clip_tick(c)]
+            for i, m, c in top]
+    return ("<section><h2>Clip moments</h2><p>His best rounds for a highlight video, across all his games, "
+            "biggest first. " + CLIP_HOW + "</p>"
+            + _table(["Match", "Round", "Time", "What happened", "Replay"], rows, "cliptable") + "</section>")
+
+
 def _player_card_html(player: dict, matches: list[Match], t: dict, kd) -> str:
     """Player page: headline numbers, like the card at the top of a stats site."""
     ids = player.get("steamids", [player["steamid"]])
@@ -1159,6 +1203,7 @@ def render_player(player: dict, matches: list[Match], profile_md: str,
         + _premier_html(matches, ids, player["name"])
         + _rank_history_html(player, matches)
         + _lobby_html(player, matches)
+        + _clips_player_html(player, matches)
         + '<section class="charts"><div><h2>Overall score by match</h2>'
         + charts.trend_chart(overall_pts, f'{player["name"]} overall score', y_max=10, color=charts.ACCENT,
                              trend=True, point_colours=overall_cols)
@@ -1430,6 +1475,7 @@ def render_match(match: Match, roster: list[dict], review_md: str | None,
         + _table(["Measure", "Rounds won"], _team_stats_rows([match], notes)) + "</section>"
         + _player_breakdowns_html(match, roster, (notes.get(match.match_id) or {}).get("callers_view"))
         + _match_cards_html(match, roster)
+        + _clips_match_html(match, roster)
         + f"<section><h2>Round by round</h2>{details}</section>"
         + review
     )
@@ -1618,6 +1664,11 @@ def render_help(roster: list[dict], matches: list[Match] | None = None) -> str:
                                    "Part MOD games, and the home page splits the record between them. Solo games will "
                                    "count only on that player's own page, and toward the Premier mission. Each player page has a "
                                    "By match type table, and the overall score chart colours each dot by type."),
+        ("Clip moments", "Rounds worth recording for a highlight video, picked from the demo: 3 or more kills, "
+                         "clutches won against two or more, two kills in quick succession, and flashy kills such as "
+                         "wallbangs, kills through smoke, no-scopes, knife and Zeus kills. Each one gives the round, "
+                         "how far into the round the first kill came, and the demo_gototick number to jump straight "
+                         "there in the replay. Every match page lists them, and each player page shows his best 10."),
         ("Trend line", "The dashed line on the overall score chart: the straight line that best fits all your "
                        "scores, to show whether you're getting better or worse over time."),
     ]
