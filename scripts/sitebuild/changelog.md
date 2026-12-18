@@ -6,6 +6,12 @@ an estimate and explains how it's worked out.
 
 ## 18 Dec 2026
 
+### New pages: Practice and Help
+
+- **Practice:** one page to open before a practice session. It shows each player's practice focus from their latest review, the team's list of what to work on, the practice plan from our latest game, and a button for each map that opens its Caller plan and playbook boards.
+- **Help:** what every number and label on the site means, from ADR and KAST to the report card, the ratings, man of the match and the Caller page.
+- Both are in the menu at the top. Practice updates itself every time a game is added.
+
 ### Easier to use, especially on a phone
 
 - **Music:** a Music button at the top right of every page plays quiet background music. It's off until you turn it on, and the site remembers your choice. Music: Epic by HitsLab, from Pixabay.

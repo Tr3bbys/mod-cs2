@@ -356,3 +356,19 @@ details.fold[open] > summary h2::after { content: "  hide"; }
 .tablabel img.tabmap { width: 22px; height: 22px; border-radius: 4px; vertical-align: middle; margin-right: .35rem; }
 main > section:has(> details.fold) { padding: .15rem 1.1rem; margin-bottom: .5rem; max-width: none; }
 details.fold { background: none; border: 0; padding: 0; margin: 0; box-shadow: none; }
+
+/* ---- Practice and Help ---- */
+.focuscards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: .8rem; }
+.focuscard { display: flex; gap: .8rem; align-items: flex-start; padding: .8rem 1rem; background: var(--inset);
+  border: 1px solid var(--edge-soft); border-left: 4px solid var(--cyan); border-radius: 12px; }
+.focuscard .chiplogo { width: 48px; height: 48px; flex: none; }
+.focuscard .fname { color: var(--cyan); font-weight: 700; font-size: 1.1rem; text-decoration: none; }
+.focuscard p { margin: .3rem 0; }
+.mapbtns { display: flex; flex-wrap: wrap; gap: .5rem; }
+.mapbtn { padding: .5rem 1rem; border-radius: 8px; text-decoration: none; font-weight: 700; color: var(--text);
+  background: var(--inset); border: 1px solid var(--edge-soft); }
+.mapbtn:hover { border-color: var(--cyan); color: #fff; }
+dl.glossary { display: grid; grid-template-columns: minmax(140px, 220px) 1fr; gap: .55rem 1.2rem; margin: .5rem 0; }
+dl.glossary dt { font-weight: 700; color: var(--cyan); }
+dl.glossary dd { margin: 0; line-height: 1.5; }
+@media (max-width: 600px) { dl.glossary { grid-template-columns: 1fr; gap: .15rem; } dl.glossary dd { margin-bottom: .6rem; } }

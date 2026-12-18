@@ -93,9 +93,10 @@ SITE_DESC = "MOD's CS2 matches, broken down from the demos: results, player stat
 
 def _shell(title: str, body: str, roster: list[dict], base: str, desc: str | None = None) -> str:
     links = [f'<a href="{base}index.html">Home</a>', f'<a href="{base}whatsnew.html">What\'s new</a>',
-             f'<a href="{base}caller.html">Caller</a>']
+             f'<a href="{base}caller.html">Caller</a>', f'<a href="{base}practice.html">Practice</a>']
     links += [f'<a href="{base}players/{p["slug"]}.html">{escape(p["name"])}</a>' for p in roster]
     links.append(f'<a href="{base}index.html#matches">Matches</a>')
+    links.append(f'<a href="{base}help.html">Help</a>')
     return (
         "<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"utf-8\">"
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
@@ -666,8 +667,8 @@ def _latest_match_html(matches: list[Match], roster: list[dict]) -> str:
             f'<a class="cta" href="matches/{m.match_id}.html">Read the review</a></div></div></section>')
 
 
-def _start_here_html(player: dict, matches: list[Match], roster: list[dict]) -> str:
-    """Player page: his practice focus from the newest review that has one for him."""
+def _latest_focus(player: dict, matches: list[Match], roster: list[dict]):
+    """(match number, match, practice focus text) from the newest review that has one for him."""
     for i in range(len(matches) - 1, -1, -1):
         m = matches[i]
         if not m.review_path or player_rows(m, player.get("steamids", [player["steamid"]])) is None:
@@ -680,13 +681,21 @@ def _start_here_html(player: dict, matches: list[Match], roster: list[dict]) -> 
         if not f:
             continue
         text = _cross_match_scrub(" ".join(f.group(1).split()), matches, roster)
-        text = text[:1].upper() + text[1:]
-        return ('<section class="starthere"><h2>Start here</h2>'
-                f'<p class="small">Your practice focus from your latest review: '
-                f'<a href="../matches/{m.match_id}.html">Match {i + 1}, {escape(map_label(m.map))}</a>. '
-                "Written by AI from the demo, so treat it as a guide.</p>"
-                f"{render_markdown(text)}</section>")
-    return ""
+        return i + 1, m, text[:1].upper() + text[1:]
+    return None
+
+
+def _start_here_html(player: dict, matches: list[Match], roster: list[dict]) -> str:
+    """Player page: his practice focus from his latest review."""
+    got = _latest_focus(player, matches, roster)
+    if not got:
+        return ""
+    n, m, text = got
+    return ('<section class="starthere"><h2>Start here</h2>'
+            f'<p class="small">Your practice focus from your latest review: '
+            f'<a href="../matches/{m.match_id}.html">Match {n}, {escape(map_label(m.map))}</a>. '
+            "Written by AI from the demo, so treat it as a guide.</p>"
+            f"{render_markdown(text)}</section>")
 
 
 def _fold(html_: str, title: str | None = None) -> str:
@@ -1153,5 +1162,127 @@ def render_caller(caller_md: str, matches: list[Match], roster: list[dict]) -> s
             + f"<style>{' '.join(css)}</style><div class=\"tabs\">" + "".join(inputs)
             + '<div class="tablabels">' + "".join(labels) + "</div>"
             + '<div class="tabpanels">' + "".join(panels) + "</div></div></section>")
-    return _shell("Caller", body + playbook.ZOOM_SCRIPT, roster, "")
+    open_tab = ("<script>(function(){var t=document.getElementById(location.hash.slice(1));"
+                "if(t&&t.classList.contains('tabradio')){t.checked=true;"
+                "var l=document.querySelector('.tablabels');if(l){setTimeout(function(){l.scrollIntoView();},0);}}})();</script>")
+    return _shell("Caller", body + playbook.ZOOM_SCRIPT + open_tab, roster, "")
 
+
+
+def _md_section(md: str, heading: str) -> str:
+    """The body of the "## heading" section of a markdown file, or ""."""
+    m = re.search(rf"^## {re.escape(heading)}[^\n]*\n(.*?)(?=^## |\Z)", md, flags=re.M | re.S)
+    return m.group(1).strip() if m else ""
+
+
+def _caller_maps(caller_md: str) -> list[str]:
+    """Map names that have their own section on the Caller page."""
+    return [h.strip() for h in re.findall(r"^## (.+)$", caller_md, flags=re.M)]
+
+
+def render_practice(matches: list[Match], roster: list[dict], team_md: str, caller_md: str) -> str:
+    """One page to open before a practice: each player's focus, the team's list and the map plans."""
+    cards = []
+    for p in roster:
+        got = _latest_focus(p, matches, roster)
+        if not got:
+            continue
+        n, m, text = got
+        cards.append(
+            f'<div class="focuscard">{_player_logo(p["slug"], "", "chiplogo", small=True)}'
+            f'<div><a class="fname" href="players/{p["slug"]}.html">{escape(p["name"])}</a>'
+            f'{render_markdown(text)}<p class="small">From <a href="matches/{m.match_id}.html">'
+            f"Match {n}, {escape(map_label(m.map))}</a></p></div></div>")
+    team = _md_section(public_sections(team_md), "What to work on as a team")
+    latest = next((m for m in reversed(matches) if m.review_path), None)
+    plan = (_md_section(public_sections(latest.review_path.read_text(encoding="utf-8")), "Practice plan")
+            if latest else "")
+    n_latest = matches.index(latest) + 1 if latest else 0
+    maps = "".join(
+        f'<a class="mapbtn" href="caller.html#ct-{re.sub(r"[^a-z0-9]", "", name.lower())}">{escape(name)}</a>'
+        for name in _caller_maps(caller_md) if name.lower() in {map_label(m.map).lower() for m in matches})
+    body = (
+        '<section class="prose"><h1>Practice</h1>' + _ai_note()
+        + "<p>Everything to look at before a practice session, in one place. It's taken from the reviews "
+        "and the team profile, so it updates every time a game is added.</p></section>"
+        + '<section><h2>Each player\'s practice focus</h2><p>From each player\'s latest review.</p>'
+        + f'<div class="focuscards">{"".join(cards)}</div></section>'
+        + (f'<section class="prose"><h2>The team: what to work on</h2><p class="small">Across all {len(matches)} '
+           "games, from the team profile.</p>"
+           + render_markdown(_cross_match_scrub(team, matches, roster)) + "</section>" if team else "")
+        + (f'<section class="prose"><h2>From our latest game</h2><p class="small">The practice plan from '
+           f'<a href="matches/{latest.match_id}.html">Match {n_latest}, {escape(map_label(latest.map))}</a>.</p>'
+           + render_markdown(_cross_match_scrub(plan, matches, roster)) + "</section>" if plan else "")
+        + ("<section><h2>Playing a map next?</h2><p>Open the caller's plan and playbook boards for it.</p>"
+           f'<div class="mapbtns">{maps}</div></section>' if maps else "")
+    )
+    return _shell("Practice", body, roster, "", "What MOD is practising: each player's focus, the team list and the map plans.")
+
+
+def render_help(roster: list[dict], matches: list[Match] | None = None) -> str:
+    """Plain explanations of every number and label on the site."""
+    defs = (matches[-1].summary.get("definitions") or {}) if matches else {}
+    tw = f'{defs.get("trade_window_seconds", 5):g}'
+    def dl(items):
+        return "<dl class='glossary'>" + "".join(f"<dt>{escape(k)}</dt><dd>{v}</dd>" for k, v in items) + "</dl>"
+    basics = [
+        ("K-D and K/D", "Kills and deaths. K/D is kills divided by deaths, so above 1 means more kills than deaths."),
+        ("ADR", "Average damage per round: all the damage you did to enemies, divided by the rounds you played."),
+        ("KAST", "The share of rounds where you got a <b>K</b>ill, an <b>A</b>ssist, <b>S</b>urvived, or were "
+                 "<b>T</b>raded. It shows how often you were useful to the round."),
+        ("HS", "Headshot %: the share of your kills that were headshots."),
+        ("Opening duel", "The first kill of the round. You win it if you get that kill, and lose it if you're "
+                         "the first to die."),
+        ("Trade kill", f"You kill the enemy who has just killed a teammate, within "
+                       f"{tw} seconds."),
+        ("Deaths traded", f"A teammate kills the enemy who killed you, within {tw} seconds."),
+        ("Utility damage", "Damage done with grenades and molotovs."),
+        ("Enemies flashed and teammates flashed", "How many enemies, and how many of our own players, your flashbangs blinded."),
+        ("Died early", f"Killed in the first {insights.EARLY_DEATH_SECONDS} seconds of the round."),
+        ("CT and T", "The two sides. CT defends the bomb sites, T plants the bomb. Each team plays both."),
+    ]
+    ratings = [
+        ("Rating 1.0", escape(RATING_NOTE) + ' The full working is on the <a href="index.html#rating">home page</a>, under How the ratings work.'),
+        ("Server placing", "Where your Rating 1.0 finished among all 10 players in the server: 10 is the best, "
+                           "1 the worst, and 5.5 is the middle."),
+        ("Report card", f"Your game split into areas. In each area you're scored 1 to 10 by where you rank "
+                        "against everyone in the server that game (Discipline only against our own side). "
+                        f"{reportcard.STRONG:g} or above is Strong, {reportcard.WEAK:g} or below is Work on, "
+                        "and in between is Average. Across games, each area is the average of your game scores."),
+        ("Overall score", "The plain average of your report card areas, with every area counted the same."),
+        ("Premier \"Plays like\"", "An estimate: the Premier rating that usually goes with how you perform "
+                                    "against the lobbies we play. It's the one estimate on the site and is labelled as one."),
+        ("Man of the match", escape(MOTM_RULE.replace("Man of the match: the", "The"))),
+        ("Form guide (player page)", f"Your Rating 1.0 in your last 5 games against all your games. Up or down "
+                                     f"means at least {insights.FORM_STEP:.2f} above or below."),
+        ("Who's in form (home page)", f"Your overall score in your last {FORM_LAST} games against all your games. "
+                                      f"Up or down means at least {FORM_LEVEL} away; otherwise Level."),
+        ("Trend line", "The dashed line on the overall score chart: the straight line that best fits all your "
+                       "scores, to show whether you're getting better or worse over time."),
+    ]
+    areas = [(name, escape(info[0]) + f" <i>To improve:</i> {escape(info[1])}") for name, info in reportcard.AREA_INFO.items()]
+    maps = [
+        ("Caller page", "How an AI pro caller would set us up on each map, from where we stand and what happens "
+                        "from there in our demos. \"Won 12 of 16\" means the player started in that spot 16 times "
+                        "and we won 12 of those rounds."),
+        ("Playbook boards", "Where each of us starts on CT and on T. Each spot is the middle of where players "
+                            "actually stood in that part of the map in our games. Use the plus and minus buttons "
+                            "to zoom, and drag to move around."),
+        ("Positions", "On a player page: where he was 20 seconds after the buy time ended, on each map and side."),
+        ("Where he dies", "On a player page: a dot for every death, gold on T and blue on CT."),
+    ]
+    site = [
+        ("Written by AI", "Coach's notes, reviews, caller's views and practice focuses are written by AI from the "
+                          "demos. AI can get things wrong, so check anything that doesn't look right. The numbers "
+                          "themselves are counted straight from the demos."),
+        ("Opponents", "Shown as Opponent 1 to 5. Their names stay off the site."),
+        ("Added dates", "The date the demo was added to the site. The demo files don't hold the date the game was played."),
+        ("Music", "Off until you press the Music button. The site remembers your choice."),
+    ]
+    body = ('<section class="prose"><h1>Help</h1><p>What every number and label on the site means.</p></section>'
+            + "<section><h2>The basics</h2>" + dl(basics) + "</section>"
+            + "<section><h2>Ratings and scores</h2>" + dl(ratings) + "</section>"
+            + "<section><h2>Report card areas</h2>" + dl(areas) + "</section>"
+            + "<section><h2>Maps and the caller</h2>" + dl(maps) + "</section>"
+            + "<section><h2>About the site</h2>" + dl(site) + "</section>")
+    return _shell("Help", body, roster, "", "What every number and label on the MOD site means.")
