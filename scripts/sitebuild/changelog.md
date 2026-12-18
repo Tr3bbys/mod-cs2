@@ -6,6 +6,10 @@ an estimate and explains how it's worked out.
 
 ## 18 Dec 2026
 
+### New name on the home page
+
+- **The home page is now called MOD Return and Road to Glory**, replacing MOD Match Reviews. The same name shows when a link to the site is shared.
+
 ### dP's FACEIT games are on his page
 
 - **dP^ uploaded his six FACEIT Season 10 games**, played 12 to 17 December. They're now on his player page, tagged FACEIT in pink.
