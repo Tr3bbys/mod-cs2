@@ -6,6 +6,13 @@ an estimate and explains how it's worked out.
 
 ## 18 Dec 2026
 
+### Treb's reviews match everyone else's
+
+- **Matches 1 to 21:** Treb's review in each game now uses the same layout as the other players: numbers, report card, what went well, what to work on and a practice focus. Before, his tab held a long review of its own in a different style.
+- Those match pages now open with the shared match overview, then a tab for each player, the same as matches 22 and 23.
+- Matches 1 to 13 still only have Treb's review. Reviews for the other four players in those games are still to come.
+- **Bigger dots** on the charts, so the match type colours are easier to see.
+
 ### Last 10 games guide and match types
 
 - **Last 10 games, a guide only:** the home page form cards and each player's Form guide now show the last 10 games next to all games. Ten games is a small sample, so it is clearly marked as a rough hint until full form starts at 40 games.

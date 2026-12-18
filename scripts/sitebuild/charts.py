@@ -83,7 +83,7 @@ def trend_chart(points: list[tuple[str, float]], label: str, y_max: float | None
         # Large invisible hit target with the tooltip, then the visible marker.
         parts.append(f'<g class="pt"><title>{escape(name) if name.startswith("Match ") else f"Match {i + 1} ({escape(name)})"}: '
                      f'{escape(label)} {v:g}</title>'
-                     f'<circle cx="{x(i):.1f}" cy="{y(v):.1f}" r="5" fill="{point_colours[i] if point_colours else color}" '
+                     f'<circle cx="{x(i):.1f}" cy="{y(v):.1f}" r="7" fill="{point_colours[i] if point_colours else color}" '
                      f'stroke="{BG}" stroke-width="2"/>'
                      f'<rect x="{x(i) - 14:.1f}" y="{top}" width="28" height="{ph}" '
                      f'fill="transparent"/></g>')
