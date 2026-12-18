@@ -456,3 +456,11 @@ nav a[class^="pc-"]::after { background: rgb(var(--pc)); box-shadow: 0 0 8px rgb
 .samplenote { color: #E0A23A; margin: .3rem 0 .6rem; }
 .formbar { display: block; height: .4rem; background: rgba(255, 255, 255, .08); border-radius: 3px; margin-top: .3rem; }
 .formbar span { display: block; height: 100%; border-radius: 3px; background: var(--cyan); }
+
+/* Match type badges and the last 10 guide */
+.mtype { display: inline-block; font-size: .7rem; font-weight: 700; letter-spacing: .03em; padding: .05rem .4rem;
+  border-radius: 999px; margin-left: .35rem; vertical-align: middle; border: 1px solid currentColor; }
+.mtype.mod { color: #4FC3F7; }
+.mtype.part { color: #E0A23A; }
+.mtype.solo { color: #B39DDB; }
+.fnum.guide { display: block; color: #E0A23A; font-size: .8rem; margin-top: .2rem; }

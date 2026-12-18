@@ -124,6 +124,13 @@ def motm(match: Match, roster_sids) -> dict | None:
     return ps[best]
 
 
+def match_type(match: Match, roster: list[dict]) -> str:
+    """"MOD" when all five of us played, "Part MOD" when two to four did (stand-ins or randoms
+    filled the rest), "Solo" when only one of us was in the game."""
+    n = sum(1 for p in roster if player_rows(match, p.get("steamids", [p["steamid"]])) is not None)
+    return "MOD" if n >= 5 else "Part MOD" if n >= 2 else "Solo"
+
+
 def team_record(matches: list[Match]) -> dict:
     rec = {"wins": 0, "losses": 0, "by_map": {}}
     for m in matches:
