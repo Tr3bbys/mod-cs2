@@ -1,0 +1,5 @@
+{
+  "_how": "music.file: an mp3 in scripts/sitebuild/assets. play_of_month: newest first; url is a YouTube or Streamable link, or use file for an mp4 in scripts/sitebuild/assets/clips.",
+  "music": {"file": "", "credit": ""},
+  "play_of_month": []
+}

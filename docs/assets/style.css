@@ -318,3 +318,9 @@ table.overalltable td .bar { width: 10rem; }
 .formcard .fname { color: var(--cyan); font-weight: 700; font-size: 1.1rem; }
 .formcard .fnum b { color: #fff; font-size: 1.4rem; }
 .formcard .grade { align-self: flex-start; margin-top: .2rem; }
+
+.musicbtn { margin-left: auto; padding: .3rem .8rem; font: 700 .8rem sans-serif; letter-spacing: .05em; text-transform: uppercase;
+  color: var(--muted); background: var(--inset); border: 1px solid var(--edge-soft); border-radius: 8px; cursor: pointer; }
+.musicbtn[aria-pressed="true"] { color: var(--cyan); border-color: var(--cyan); }
+.potmframe { position: relative; aspect-ratio: 16 / 9; max-width: 900px; background: #000; border-radius: 10px; overflow: hidden; }
+.potmframe iframe, .potmframe video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
