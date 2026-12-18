@@ -6,6 +6,20 @@ an estimate and explains how it's worked out.
 
 ## 18 Dec 2026
 
+### Five new games, and one more FACEIT game for dP^
+
+- **Five games from 18 December are in**, matches 24 to 28: Inferno 13-3, Inferno 9-1, Cache 9-4, Ancient 13-8 and Cache 7-13. That's 4 wins from 5, and our record is now 15-13.
+- **All five were Part MOD games**, four of us with a stand-in, and dP^ played on his second account.
+- **Two games ended early** because the other team surrendered: Inferno at 9-1 and Cache at 9-4.
+- **Each game has a full review** with every player's numbers, report card, clip moment and caller's view.
+- **dP^ uploaded another FACEIT game:** Nuke, a 13-3 win where he was 2nd of 10. His FACEIT record is now 4-3.
+- **Profiles and team numbers now cover all 28 games.**
+
+Two fixes:
+
+- **Surrendered games now score correctly.** When the other team gave up right after half time, the site read our side from the half before and counted their surrender as our loss. Cache now shows the real score, 9-4. No earlier game was affected.
+- **Premier ratings always use main accounts.** A second account has its own, lower rating, so the home page average and the Premier table now use each player's main account, as the mission bar already did.
+
 ### New name on the home page
 
 - **The home page is now called MOD: Back for Glory**, replacing MOD Match Reviews. The same name shows when a link to the site is shared.

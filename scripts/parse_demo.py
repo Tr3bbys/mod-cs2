@@ -475,7 +475,10 @@ def analyse(demo_path, display_name, args, W):
         start = fz[-1] if fz else prev_end
         if not fz:
             log_warn(W, f"round {i+1}: no freeze-end tick found; using previous round end as start.")
+        # A round that never left freeze time (a surrender vote) has no freeze-end tick. Read
+        # the sides at its end instead of the last round's end, so a half-time swap counts.
         rounds.append({"n": i + 1, "start": start, "end": end, "prev_end": prev_end,
+                       "state_tick": start if fz else end,
                        "winner_side": r["winner"], "reason": r.get("reason")})
         prev_end = end
     n_rounds = len(rounds)
@@ -492,9 +495,9 @@ def analyse(demo_path, display_name, args, W):
 
     # Per-round player state at freeze end.
     state = parser.parse_ticks(["team_num", "is_alive", "current_equip_value", "balance"],
-                               ticks=[rd["start"] for rd in rounds])
+                               ticks=[rd["state_tick"] for rd in rounds])
     state["sid"] = state["steamid"].map(to_sid)
-    tick_to_round = {rd["start"]: rd["n"] for rd in rounds}
+    tick_to_round = {rd["state_tick"]: rd["n"] for rd in rounds}
     team_of = {}      # (round, sid) -> team_num
     roster = {}       # round -> {team_num: [sids alive at freeze end]}
     equip = {}        # (round, sid) -> value
