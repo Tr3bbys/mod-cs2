@@ -87,7 +87,11 @@ def _ai_note() -> str:
     return f'<p class="ainote"><b>Written by AI:</b> {escape(AI_NOTE)}</p>'
 
 
-def _shell(title: str, body: str, roster: list[dict], base: str) -> str:
+SITE_URL = "https://tr3bbys.github.io/mod-cs2/"
+SITE_DESC = "MOD's CS2 matches, broken down from the demos: results, player stats, reviews and the caller's playbook."
+
+
+def _shell(title: str, body: str, roster: list[dict], base: str, desc: str | None = None) -> str:
     links = [f'<a href="{base}index.html">Home</a>', f'<a href="{base}whatsnew.html">What\'s new</a>',
              f'<a href="{base}caller.html">Caller</a>']
     links += [f'<a href="{base}players/{p["slug"]}.html">{escape(p["name"])}</a>' for p in roster]
@@ -96,13 +100,24 @@ def _shell(title: str, body: str, roster: list[dict], base: str) -> str:
         "<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"utf-8\">"
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
         f"<title>{escape(title)} | MOD</title>"
+        f'<meta name="description" content="{escape(desc or SITE_DESC)}">'
+        f'<meta property="og:site_name" content="MOD match reviews">'
+        f'<meta property="og:title" content="{escape(title)} | MOD">'
+        f'<meta property="og:description" content="{escape(desc or SITE_DESC)}">'
+        f'<meta property="og:image" content="{SITE_URL}assets/logo.png">'
+        '<meta property="og:type" content="website"><meta name="twitter:card" content="summary">'
+        '<meta name="theme-color" content="#2FD8F0">'
         f'<link rel="icon" href="{base}assets/logo-small.png">'
         f'<link rel="stylesheet" href="{base}assets/style.css?v={CSS_VERSION}"></head><body>'
         f'<header><a class="brand" href="{base}index.html"><img src="{base}assets/logo-small.png" alt="" class="logo">MOD</a>'
+        '<input type="checkbox" id="navtoggle" class="navtoggle">'
+        '<label for="navtoggle" class="navbtn" aria-label="Menu">Menu</label>'
         f'<nav>{"".join(links)}</nav>{media.music_html(base)}</header>'
         f"<main>{body}</main>"
         "<footer>Numbers come from the match demos. Opponents are shown as Opponent 1 to 5.<br>"
-        "Coach's notes, reviews and caller's views are written by AI and can get things wrong.</footer>"
+        "Coach's notes, reviews and caller's views are written by AI and can get things wrong."
+        + (f"<br>{escape(media.load().get('music', {}).get('credit', ''))}" if media.music_html(base) else "")
+        + "</footer>"
         "</body></html>\n"
     )
 
@@ -120,7 +135,8 @@ def _fmt(v, suffix: str = "") -> str:
 
 def _map_visual(map_name: str, cls: str, base: str, maps: set[str]) -> str:
     if map_name in maps:
-        return (f'<img class="{cls}" src="{base}assets/maps/{escape(map_name)}.png" '
+        folder = "maps/thumbs" if cls == "thumb" else "maps"
+        return (f'<img class="{cls}" src="{base}assets/{folder}/{escape(map_name)}.png" '
                 f'alt="{escape(map_label(map_name))} overview" loading="lazy">')
     return f'<div class="{cls} banner">{escape(map_label(map_name))}</div>'
 
@@ -625,6 +641,65 @@ def _in_form_html(matches: list[Match], roster: list[dict]) -> str:
             f'<div class="formcards">{"".join(cards)}</div></section>')
 
 
+
+def _added(m: Match) -> str:
+    """When the demo was added (the demo files don't hold the date the game was played)."""
+    stamp = m.stats_path.name[:8]
+    months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+    try:
+        return f"{int(stamp[6:8])} {months[int(stamp[4:6]) - 1]}"
+    except (ValueError, IndexError):
+        return ""
+
+
+def _latest_match_html(matches: list[Match], roster: list[dict]) -> str:
+    if not matches:
+        return ""
+    m, n = matches[-1], len(matches)
+    s = m.summary["score"]
+    won = s["result"] == "win"
+    return ('<section class="latest"><h2>Latest match</h2><div class="latestcard">'
+            + _map_visual(m.map, "thumb big", "", _available_maps())
+            + f'<div><p class="latestscore">{escape(map_label(m.map))} {s["my_team"]}-{s["opponents"]} '
+            f'{_result_badge(m)}</p><p>Match {n}, added {_added(m)}. '
+            f'{"We won" if won else "We lost"}. Man of the match: {_motm_text(m, roster_sid_names(roster))}.</p>'
+            f'<a class="cta" href="matches/{m.match_id}.html">Read the review</a></div></div></section>')
+
+
+def _start_here_html(player: dict, matches: list[Match], roster: list[dict]) -> str:
+    """Player page: his practice focus from the newest review that has one for him."""
+    for i in range(len(matches) - 1, -1, -1):
+        m = matches[i]
+        if not m.review_path or player_rows(m, player.get("steamids", [player["steamid"]])) is None:
+            continue
+        _rest, parts = split_player_sections(public_sections(m.review_path.read_text(encoding="utf-8")))
+        sec = parts.get(_norm(player["name"]))
+        if not sec:
+            continue
+        f = re.search(r"\*\*Practice focus:\*\*\s*(.+?)(?=\n\s*\n|\n\*\*|\Z)", sec, flags=re.S)
+        if not f:
+            continue
+        text = _cross_match_scrub(" ".join(f.group(1).split()), matches, roster)
+        text = text[:1].upper() + text[1:]
+        return ('<section class="starthere"><h2>Start here</h2>'
+                f'<p class="small">Your practice focus from your latest review: '
+                f'<a href="../matches/{m.match_id}.html">Match {i + 1}, {escape(map_label(m.map))}</a>. '
+                "Written by AI from the demo, so treat it as a guide.</p>"
+                f"{render_markdown(text)}</section>")
+    return ""
+
+
+def _fold(html_: str, title: str | None = None) -> str:
+    """Turn a section into one that starts closed, with its heading as the button."""
+    if not html_:
+        return ""
+    if title:
+        html_ = re.sub(r"^<section([^>]*)>", lambda m_: f"<section{m_.group(1)}><h2>{escape(title)}</h2>", html_, count=1)
+    html_ = re.sub(r"^<section([^>]*)><h2>(.*?)</h2>",
+                   lambda m_: f'<section{m_.group(1)}><details class="fold"><summary><h2>{m_.group(2)}</h2></summary>',
+                   html_, count=1, flags=re.S)
+    return html_[: -len("</section>")] + "</details></section>" if html_.endswith("</section>") else html_
+
 def render_home(matches: list[Match], roster: list[dict], team_md: str,
                 notes: dict | None = None) -> str:
     notes = notes or {}
@@ -637,33 +712,40 @@ def render_home(matches: list[Match], roster: list[dict], team_md: str,
         s = m.summary["score"]
         match_rows.append([
             _map_visual(m.map, "thumb", "", maps),
-            f'<a href="matches/{m.match_id}.html">Match {i}: {escape(map_label(m.map))}</a>',
+            f'<a href="matches/{m.match_id}.html">Match {i}: {escape(map_label(m.map))}</a>'
+            f'<br><span class="small">added {_added(m)}</span>',
             f'{s["my_team"]}-{s["opponents"]} {_result_badge(m)}',
             _motm_text(m, sids),
         ])
     body = (
         '<div class="hero"><img src="assets/logo.png" alt="MOD team logo" class="herologo">'
         "<div><h1>MOD match reviews</h1><p>Every game we play, broken down from the demos.</p></div></div>"
+        + _latest_match_html(matches, roster)
         + _home_tiles(matches)
         + media.play_of_month_html(roster)
         + _in_form_html(matches, roster)
-        + "<section><h2>Record by map</h2>"
-        + _table(["Map", "Won", "Lost"], map_rows)
-        + "</section><section><h2>Team stats</h2><p>Every match, counted from the demos.</p>"
-        + _table(["Measure", "Rounds won"], _team_stats_rows(matches, notes))
-        + "<h2>By caller</h2>" + _caller_table(matches, notes)
-        + "</section>" + _side_trends_html(matches) + _overall_table_html(matches, roster)
-        + _premier_table_html(matches, roster) + "<section>"
-        + '</section><section id="rating">'
-        + _home_explainer(matches, roster)
-        + '</section><section class="prose">'
-        + render_markdown(_cross_match_scrub(public_sections(team_md), matches, roster))
-        + '</section><section id="matches"><h2>Matches (newest first)</h2>'
+        + '<p class="small foldnote">Tap a heading below to open it.</p>'
+        + _fold("<section><h2>Record by map</h2>" + _table(["Map", "Won", "Lost"], map_rows) + "</section>")
+        + _fold("<section><h2>Team stats</h2><p>Every match, counted from the demos.</p>"
+                + _table(["Measure", "Rounds won"], _team_stats_rows(matches, notes))
+                + "<h2>By caller</h2>" + _caller_table(matches, notes) + "</section>")
+        + _fold(_side_trends_html(matches)) + _fold(_overall_table_html(matches, roster))
+        + _fold(_premier_table_html(matches, roster))
+        + _fold('<section id="rating">' + _home_explainer(matches, roster) + "</section>", "How the ratings work")
+        + _fold('<section class="prose">'
+                + render_markdown(_cross_match_scrub(public_sections(team_md), matches, roster))
+                + "</section>", "Team notes (written by AI)")
+        + '<section id="matches"><h2>Matches (newest first)</h2>'
         + _table(["", "Match", "Score", "MOTM"], match_rows, "matches")
         + f'<p class="legend">{escape(MOTM_RULE)}</p>'
         + "</section>"
     )
-    return _shell("Home", body, roster, "")
+    rec_ = team_record(matches)
+    last_ = matches[-1] if matches else None
+    desc = (f"MOD CS2 record {rec_['wins']}-{rec_['losses']} over {len(matches)} matches."
+            + (f" Latest: {map_label(last_.map)} {last_.summary['score']['my_team']}-{last_.summary['score']['opponents']}."
+               if last_ else ""))
+    return _shell("Home", body, roster, "", desc)
 
 
 def render_player(player: dict, matches: list[Match], profile_md: str,
@@ -735,6 +817,7 @@ def render_player(player: dict, matches: list[Match], profile_md: str,
     body = (
         f'<div class="hero player-{player["slug"]}">{_player_logo(player["slug"], "../", "herologo")}'
         f'<div><h1>{escape(player["name"])}</h1><p>MOD player profile</p></div></div>'
+        + _start_here_html(player, matches, roster)
         + _career_card_html(matches, ids)
         + f'<section><h2>Totals (all {t["matches"]} games)</h2>{totals}</section>'
         + _form_html(matches, ids)
@@ -759,7 +842,8 @@ def render_player(player: dict, matches: list[Match], profile_md: str,
         + _table(["Match", "Score", "K-D", "ADR", "KAST", "Rating 1.0", "Placing", "Overall"], log_rows[::-1])
         + "</section>"
     )
-    return _shell(player["name"], body, roster, "../")
+    return _shell(player["name"], body, roster, "../",
+                  f"{player['name']}'s CS2 stats for MOD across {t['matches']} games: report card, form, charts and reviews.")
 
 
 
@@ -1007,7 +1091,10 @@ def render_match(match: Match, roster: list[dict], review_md: str | None,
         + f"<section><h2>Round by round</h2>{details}</section>"
         + review
     )
-    return _shell(title, body, roster, "../")
+    sc = match.summary["score"]
+    return _shell(title, body, roster, "../",
+                  f"MOD {sc['my_team']}-{sc['opponents']} on {map_label(match.map)} "
+                  f"({'won' if sc['result'] == 'win' else 'lost'}). Scoreboard, rounds and player breakdowns.")
 
 
 # Sections of a profile kept off the public page: the running match log (the page
@@ -1055,7 +1142,8 @@ def render_caller(caller_md: str, matches: list[Match], roster: list[dict]) -> s
                  f'<div><span>CT rounds won</span><b>{pct("CT")}</b></div>'
                  f'<div><span>T rounds won</span><b>{pct("T")}</b></div></div>')
         inputs.append(f'<input type="radio" name="callertabs" id="{tid}" class="tabradio"{" checked" if i == 0 else ""}>')
-        labels.append(f'<label for="{tid}" class="tablabel">{escape(title)}</label>')
+        icon = (f'<img class="tabmap" src="assets/maps/thumbs/{mp}.png" alt="">' if mp in _available_maps() else "")
+        labels.append(f'<label for="{tid}" class="tablabel">{icon}{escape(title)}</label>')
         panels.append(f'<div class="tabpanel p-{slug}"><h2>{escape(title)}</h2>{stats}'
                       + playbook.boards_html(mp, roster) + render_markdown(body) + "</div>")
         css.append(f"#{tid}:checked ~ .tabpanels .p-{slug} {{ display: block; }}"
