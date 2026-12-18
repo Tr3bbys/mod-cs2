@@ -552,3 +552,45 @@ def side_trends(matches: list[Match]) -> dict:
             last[side][0] += bool(r["won"]); last[side][1] += 1
         d["latest"] = last
     return out
+
+
+# ---------- Caller page: where each player starts the round, by map and side ----------
+
+def spots(matches: list[Match], mp: str, side: str, roster: list[dict]) -> dict:
+    """Where each MOD player stood 20 seconds into the round on one map and side, and how
+    those rounds went. Only games that recorded positions count. Built fresh from the
+    demos at every build, so it always covers every game.
+    {"games": n, "games_with_positions": n, "plants": {"A": [won, n], "B": [won, n]},
+     "players": [{"name", "rounds", "spots": [{"place", "rounds", "won", "early", "kills"}]}]}"""
+    games = [m for m in matches if m.map == mp]
+    with_pos = [m for m in games if any(r.get("place_20s") for _, rows in _side_rows(m) for r in rows)]
+    plants = {"A": [0, 0], "B": [0, 0]}
+    for m in with_pos:
+        for r in m.summary["rounds"]:
+            site = {"BombsiteA": "A", "BombsiteB": "B"}.get(r.get("plant_place") or "")
+            if r.get("side") == side and r.get("bomb_planted") and site:
+                plants[site][1] += 1
+                plants[site][0] += bool(r.get("won"))
+    players = []
+    for p in roster:
+        ids = set(p.get("steamids", [p["steamid"]]))
+        acc: dict[str, dict] = {}
+        for m in with_pos:
+            for sid, rows in _side_rows(m):
+                if sid not in ids:
+                    continue
+                for r in rows:
+                    if r.get("side") != side or not r.get("place_20s"):
+                        continue
+                    s = acc.setdefault(r["place_20s"], {"place": r["place_20s"], "rounds": 0, "won": 0,
+                                                        "early": 0, "kills": 0})
+                    s["rounds"] += 1
+                    s["won"] += bool(r.get("won"))
+                    s["kills"] += r.get("kills") or 0
+                    s["early"] += bool(r.get("died") and r.get("death_time_s") is not None
+                                       and r["death_time_s"] <= EARLY_DEATH_SECONDS)
+        if acc:
+            ordered = sorted(acc.values(), key=lambda s: (-s["rounds"], -s["won"]))
+            players.append({"name": p["name"], "slug": p.get("slug"), "rounds": sum(s["rounds"] for s in ordered), "spots": ordered})
+    players.sort(key=lambda pl: -pl["spots"][0]["rounds"])
+    return {"games": len(games), "games_with_positions": len(with_pos), "plants": plants, "players": players}
