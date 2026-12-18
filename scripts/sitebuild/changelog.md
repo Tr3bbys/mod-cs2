@@ -6,6 +6,13 @@ an estimate and explains how it's worked out.
 
 ## 18 Dec 2026
 
+### Last 10 games guide and match types
+
+- **Last 10 games, a guide only:** the home page form cards and each player's Form guide now show the last 10 games next to all games. Ten games is a small sample, so it is clearly marked as a rough hint until full form starts at 40 games.
+- **Match types:** every match now has a tag. MOD means all five of us played, Part MOD means two to four of us, and Solo means one of us on his own. You'll see the tag on the home match list, on player pages and on each match page.
+- **Record split:** the home page record now shows MOD games and Part MOD games separately.
+- The Help page explains both.
+
 ### Fairer form and sample sizes
 
 - **Form now needs 20 games, not 5.** Over 5 games, luck alone can move the numbers more than the gap we used to call someone Up or Down. Form now compares a player's last 20 games with the 20 before them, and only says Up or Down when the change is bigger than luck usually explains.

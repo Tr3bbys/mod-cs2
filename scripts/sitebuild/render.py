@@ -9,7 +9,7 @@ from pathlib import Path
 import markdown as md_lib
 
 from . import deathmaps, playbook, charts, insights, matchlog, media, reportcard
-from .data import Match, motm, player_rows, player_totals, roster_sid_names, team_record
+from .data import Match, match_type, motm, player_rows, player_totals, roster_sid_names, team_record
 from .privacy import (all_opponent_names, all_stand_in_names, display_name, opponent_map,
                       scrub_text, stand_in_map)
 
@@ -142,6 +142,12 @@ def _map_visual(map_name: str, cls: str, base: str, maps: set[str]) -> str:
                 f'alt="{escape(map_label(map_name))} overview" loading="lazy">')
     return f'<div class="{cls} banner">{escape(map_label(map_name))}</div>'
 
+
+
+def _type_badge(m: Match, roster: list[dict]) -> str:
+    kind = match_type(m, roster)
+    cls = {"MOD": "mod", "Part MOD": "part", "Solo": "solo"}[kind]
+    return f'<span class="mtype {cls}">{kind}</span>'
 
 def _result_badge(m: Match) -> str:
     won = m.summary["score"]["result"] == "win"
@@ -500,6 +506,20 @@ def _form_cell(f: dict | None) -> str:
             f'{f["rating"][1]:.2f} in the {f["last"]} before)</span>')
 
 
+def _form_guide_table(f: dict) -> str:
+    """Before form switches on: his last 10 games against all his games, clearly a guide only."""
+    fmt = lambda v, spec: spec.format(v) if v is not None else "n/a"
+    n = f["guide"]
+    return (f"<h3>Last {n} games, a guide only</h3>"
+            f"<p>A quick look at his last {n} games against all {f['games']} of his games. Ten games is a small "
+            "sample, so treat this as a hint, not a verdict.</p>"
+            + _table(["Measure", f"Last {n} games", f"All {f['games']} games"],
+                     [["Rating 1.0", fmt(f["rating"][0], "{:.2f}"), fmt(f["rating"][1], "{:.2f}")],
+                      ["ADR", fmt(f["adr"][0], "{:.1f}"), fmt(f["adr"][1], "{:.1f}")],
+                      ["Server placing", fmt(f["placing"][0], "{:.1f}/10"), fmt(f["placing"][1], "{:.1f}/10")]])
+            + _sample_note(n))
+
+
 def _form_html(matches: list[Match], ids) -> str:
     f = insights.form(matches, ids)
     if not f:
@@ -509,7 +529,8 @@ def _form_html(matches: list[Match], ids) -> str:
                 f"<p>Form compares his last {f['last']} games with the {f['last']} before them, because fewer "
                 f"games than that can swing a lot through luck alone. He has {f['games']} games so far, so this "
                 f"starts at {f['need']}. Until then, the trend line on the overall score chart below is the "
-                "best guide to how he's moving.</p></section>")
+                "best guide to how he's moving.</p>"
+                + (_form_guide_table(f) if f.get("guide") else "") + "</section>")
     row = lambda lab, pair, fmt: [lab, fmt.format(pair[0]) if pair[0] is not None else "n/a",
                                   fmt.format(pair[1]) if pair[1] is not None else "n/a"]
     return (f"<section><h2>Form guide</h2><p>His last {f['last']} games against the {f['last']} before them. "
@@ -603,13 +624,19 @@ FORM_LAST = insights.SAMPLE_MIN
 # Luck alone can move a 20-game average overall score by about 0.7 between two such spells
 # (measured on our demos), so smaller changes count as level.
 FORM_LEVEL = 0.7
+GUIDE_LAST = insights.GUIDE_LAST
 
 
 def _home_tiles(matches: list[Match], roster: list[dict] | None = None) -> str:
     """Home page headline cards: record, average Premier, last five and the current run,
     best and worst map, rounds by side."""
     rec = team_record(matches)
-    tiles = [(f'{rec["wins"]}-{rec["losses"]}', f"Record ({len(matches)} matches)")]
+    kinds = {}
+    for m in matches:
+        k = kinds.setdefault(match_type(m, roster or []), [0, 0])
+        k[0 if m.summary["score"]["result"] == "win" else 1] += 1
+    split = ", ".join(f"{name} {w}-{l}" for name, (w, l) in kinds.items()) if roster else ""
+    tiles = [(f'{rec["wins"]}-{rec["losses"]}', f"Record ({len(matches)} matches)" + (f": {split}" if split else ""))]
     prems = [insights.latest_premier(matches, p.get("steamids", [p["steamid"]]))[0] for p in roster or []]
     prems = [v for v in prems if v]
     if prems:
@@ -669,7 +696,10 @@ def _in_form_html(matches: list[Match], roster: list[dict]) -> str:
                      f'<span class="fnum">{before:.1f} the {FORM_LAST} before</span>'
                      f'<span class="grade {cls}">{way}</span>')
         else:
+            ten = scores[-GUIDE_LAST:]
+            t10 = sum(ten) / len(ten)
             lines = (f'<span class="fnum"><b>{every:.1f}</b> all {len(scores)} games</span>'
+                     f'<span class="fnum guide">{t10:.1f} last {len(ten)}, a guide only</span>'
                      f'<span class="small">Form starts at {need} games ({len(scores)} so far)</span>'
                      f'<span class="formbar" aria-hidden="true"><span style="width:{100 * len(scores) / need:.0f}%">'
                      "</span></span>")
@@ -681,7 +711,8 @@ def _in_form_html(matches: list[Match], roster: list[dict]) -> str:
             f"<p>Form compares a player's overall report card score in his last {FORM_LAST} games with the "
             f"{FORM_LAST} before them, because fewer games can swing a lot through luck alone. Up or down means "
             f"a change of at least {FORM_LEVEL}. Until a player has {need} games, his card shows his score across "
-            "all his games and how close he is. Click a card for his page.</p>"
+            f"all his games, his last {GUIDE_LAST} as a rough guide only, and how close he is. "
+            "Click a card for his page.</p>"
             f'<div class="formcards">{"".join(cards)}</div></section>')
 
 
@@ -824,7 +855,7 @@ def render_home(matches: list[Match], roster: list[dict], team_md: str,
         match_rows.append([
             _map_visual(m.map, "thumb", "", maps),
             f'<a href="matches/{m.match_id}.html">Match {i}: {escape(map_label(m.map))}</a>'
-            f'<br><span class="small">{_when(m)}</span>',
+            f'<br><span class="small">{_when(m)}</span> {_type_badge(m, roster)}',
             f'{s["my_team"]}-{s["opponents"]} {_result_badge(m)}',
             _motm_text(m, sids),
         ])
@@ -1039,7 +1070,7 @@ def render_player(player: dict, matches: list[Match], profile_md: str,
         log_games.append((short.lower(), f'{s["my_team"]}-{s["opponents"]}'))
         log_rows.append([
             f'<a href="../matches/{m.match_id}.html">Match {i}: {escape(short)}</a>'
-            f'<br><span class="small">{_when(m)}</span>',
+            f'<br><span class="small">{_when(m)}</span> {_type_badge(m, roster)}',
             f'{s["my_team"]}-{s["opponents"]} {_result_badge(m)}',
             f'{d["kills"]}-{d["deaths"]}', _fmt(d["adr"]), _fmt(d["kast_pct"], "%"),
             _fmt(pl["rating"] if pl else None), f'{pl["score"]}/10' if pl else "n/a",
@@ -1280,7 +1311,7 @@ def render_match(match: Match, roster: list[dict], review_md: str | None,
     head = (
         f'<section class="matchhead">{_map_visual(match.map, "mapimg", "../", _available_maps())}'
         f'<div><h1>{"Match " + str(number) + ": " if number else ""}{escape(title)} '
-        f'{_result_badge(match)}</h1>'
+        f'{_result_badge(match)} {_type_badge(match, roster)}</h1>'
         f'<p>MOD started on {escape(s["started_as"])}. Halves: '
         f'{hs["first_half"][0]}-{hs["first_half"][1]}, {hs["second_half"][0]}-{hs["second_half"][1]}.</p>'
     )
@@ -1506,6 +1537,13 @@ def render_help(roster: list[dict], matches: list[Match] | None = None) -> str:
         ("Who's in form (home page)", f"Your overall score in your last {FORM_LAST} games against the {FORM_LAST} "
                                       f"before them. Up or down means a change of at least {FORM_LEVEL}; "
                                       f"otherwise Level. Until then, the card shows your score across all games."),
+        ("Last 10 games guide", f"Until form switches on at {2 * insights.SAMPLE_MIN} games, the form cards and "
+                                "player pages show your last 10 games next to all your games. Ten games is a small "
+                                "sample, so it is a rough hint only, not a verdict."),
+        ("MOD, Part MOD and Solo", "Every match is tagged. MOD: all five of us played. Part MOD: two to four of us, "
+                                   "with others filling the spots. Solo: one of us on his own. Team numbers use MOD and "
+                                   "Part MOD games, and the home page splits the record between them. Solo games will "
+                                   "count only on that player's own page, and toward the Premier mission."),
         ("Trend line", "The dashed line on the overall score chart: the straight line that best fits all your "
                        "scores, to show whether you're getting better or worse over time."),
     ]

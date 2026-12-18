@@ -503,6 +503,7 @@ SAMPLE_MIN = 20
 # Form compares his last SAMPLE_MIN games with the SAMPLE_MIN before them. Luck alone can move a
 # 20-game average Rating 1.0 by about 0.2 between two such spells, so smaller changes count as steady.
 FORM_STEP = 0.2
+GUIDE_LAST = 10  # a rough recent guide, shown until full form switches on
 
 
 def form(matches: list[Match], steamids, last: int = SAMPLE_MIN) -> dict | None:
@@ -519,12 +520,14 @@ def form(matches: list[Match], steamids, last: int = SAMPLE_MIN) -> dict | None:
         rows.append((pl["rating"] if pl else None, d["adr"], pl["score"] if pl else None))
     if not rows:
         return None
-    if len(rows) < 2 * last:
-        return {"building": True, "games": len(rows), "need": 2 * last, "last": last}
-
     def avg(rs, i):
         xs = [r[i] for r in rs if r[i] is not None]
         return sum(xs) / len(xs) if xs else None
+    if len(rows) < 2 * last:
+        ten, n = rows[-GUIDE_LAST:], len(rows)
+        return {"building": True, "games": n, "need": 2 * last, "last": last, "guide": len(ten),
+                "rating": (avg(ten, 0), avg(rows, 0)), "adr": (avg(ten, 1), avg(rows, 1)),
+                "placing": (avg(ten, 2), avg(rows, 2))}
     recent, before = rows[-last:], rows[-2 * last:-last]
     r_recent, r_before = avg(recent, 0), avg(before, 0)
     diff = r_recent - r_before
