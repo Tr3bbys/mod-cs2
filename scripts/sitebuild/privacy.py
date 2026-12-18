@@ -44,7 +44,9 @@ def opponent_map(match: Match) -> dict[str, str]:
 
 def stand_in_map(match: Match, roster_sids: set[str]) -> dict[str, str]:
     ins = [p for p in match.summary["scoreboard"]["my_team"] if p["steamid"] not in roster_sids]
-    return {p["name"]: f"Stand-in {i + 1}" for i, p in enumerate(ins)}
+    # In a solo game the others on his side are random teammates, not stand-ins for MOD.
+    label = "Teammate" if getattr(match, "owner", None) else "Stand-in"
+    return {p["name"]: f"{label} {i + 1}" for i, p in enumerate(ins)}
 
 
 def display_name(match: Match, player: dict, roster_sids: set[str]) -> str:
@@ -55,7 +57,8 @@ def display_name(match: Match, player: dict, roster_sids: set[str]) -> str:
     if player["name"] in labels and any(p["steamid"] == player["steamid"]
                                         for p in match.summary["scoreboard"]["opponents"]):
         return labels[player["name"]]
-    return stand_in_map(match, roster_sids).get(player["name"], "Stand-in")
+    return stand_in_map(match, roster_sids).get(
+        player["name"], "Teammate" if getattr(match, "owner", None) else "Stand-in")
 
 
 def scrub_text(text: str, replacements: dict[str, str]) -> str:

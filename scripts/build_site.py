@@ -12,7 +12,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from sitebuild import render  # noqa: E402
-from sitebuild.data import load_matches, load_notes, load_roster, roster_sid_names  # noqa: E402
+from sitebuild.data import load_matches, load_notes, load_roster, load_solo, roster_sid_names  # noqa: E402
 from sitebuild.privacy import all_opponent_names, all_stand_in_names, leak_check  # noqa: E402
 
 PKG = Path(__file__).resolve().parent / "sitebuild"
@@ -50,6 +50,9 @@ def build(root: Path, out: Path) -> list[str]:
     if out == root or out in root.parents:
         raise ValueError(f"Refusing to wipe {out}: it contains the project")
     matches = load_matches(root / "reports")
+    # Games a player played without the team: on his own page only, never in team numbers.
+    solo = load_solo(root / "reports")
+    solo_all = [m for games in solo.values() for m in games]
     roster = load_roster(root / "team.json")
     notes = load_notes(root / "reports")
     out.mkdir(parents=True, exist_ok=True)
@@ -71,15 +74,23 @@ def build(root: Path, out: Path) -> list[str]:
     for p in roster:
         profile_md = (root / p["profile_path"]).read_text(encoding="utf-8")
         _write(out / "players" / f'{p["slug"]}.html',
-               render.render_player(p, matches, profile_md, roster))
+               render.render_player(p, matches, profile_md, roster, solo=solo.get(p["slug"], [])))
     sids = roster_sid_names(roster)
     for i, m in enumerate(matches, 1):
         review = m.review_path.read_text(encoding="utf-8") if m.review_path else None
         _write(out / "matches" / f"{m.match_id}.html",
                render.render_match(m, roster, review, number=i,
-                                   other_opponents=all_opponent_names(matches),
-                                   other_stand_ins=all_stand_in_names(matches, sids),
+                                   other_opponents=all_opponent_names(matches + solo_all),
+                                   other_stand_ins=all_stand_in_names(matches + solo_all, sids),
                                    notes=notes))
+
+    everyone = matches + solo_all
+    for m in solo_all:
+        review = m.review_path.read_text(encoding="utf-8") if m.review_path else None
+        _write(out / "matches" / f"{m.match_id}.html",
+               render.render_match(m, roster, review, number=None,
+                                   other_opponents=all_opponent_names(everyone),
+                                   other_stand_ins=all_stand_in_names(everyone, sids)))
 
     (out / "assets" / "maps").mkdir(parents=True, exist_ok=True)
     shutil.copy2(PKG / "style.css", out / "assets" / "style.css")
@@ -93,7 +104,7 @@ def build(root: Path, out: Path) -> list[str]:
         shutil.copy2(png, out / "assets" / "maps" / png.name)
         _thumb(png, out / "assets" / "maps" / "thumbs" / png.name)
     (out / ".nojekyll").write_text("", encoding="utf-8")
-    return leak_check(out, all_opponent_names(matches) | all_stand_in_names(matches, sids))
+    return leak_check(out, all_opponent_names(everyone) | all_stand_in_names(everyone, sids))
 
 
 def main() -> int:

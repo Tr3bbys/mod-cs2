@@ -147,8 +147,9 @@ def moments(match: Match, steamids) -> list[dict]:
     return out
 
 
-def best(matches: list[Match], steamids, n: int = 10) -> list[tuple[int, Match, dict]]:
-    """The player's top clip moments across all games: (match number, match, moment)."""
-    allm = [(i, m, c) for i, m in enumerate(matches, 1) for c in moments(m, steamids)]
+def best(matches: list[Match], steamids, n: int = 10) -> list[tuple[Match, dict]]:
+    """The player's top clip moments across the games given (oldest first): (match, moment),
+    biggest first, newer first on a tie."""
+    allm = [(i, m, c) for i, m in enumerate(matches) for c in moments(m, steamids)]
     allm.sort(key=lambda x: (-x[2]["score"], -x[0]))
-    return allm[:n]
+    return [(m, c) for _, m, c in allm[:n]]

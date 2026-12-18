@@ -475,3 +475,4 @@ nav a[class^="pc-"]::after { background: rgb(var(--pc)); box-shadow: 0 0 8px rgb
 /* Clip moments: let the description wrap so the replay command stays in view */
 .cliptable td:nth-child(4) { white-space: normal; min-width: 14rem; }
 .cliptable td:last-child code { white-space: nowrap; }
+.mtype.faceit { color: #F06292; }

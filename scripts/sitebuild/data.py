@@ -12,6 +12,14 @@ class Match:
     stats_path: Path
     review_path: Path | None
     summary: dict
+    number: int | None = None      # team match number (1 = oldest); None for solo games
+    owner: str | None = None       # solo games: the slug of the MOD player whose game it is
+    platform: str = "Premier"      # "Premier" or "FACEIT"
+    played: str = ""               # YYYYMMDD, best known date, for ordering a player's games
+
+    @property
+    def is_solo(self) -> bool:
+        return self.owner is not None
 
 
 def load_notes(reports_dir: Path) -> dict:
@@ -39,7 +47,64 @@ def load_matches(reports_dir: Path) -> list[Match]:
             review_path=reviews[0] if reviews else None,
             summary=summary,
         ))
-    return sorted(matches, key=lambda m: m.match_id)
+    matches = sorted(matches, key=lambda m: m.match_id)
+    for i, m in enumerate(matches, 1):
+        m.number = i
+        m.played = _played(m)
+    return matches
+
+
+def _played(m: Match) -> str:
+    """Best date for a game: when it was played (solo uploads), when the demo was saved,
+    else when it was added. YYYYMMDD."""
+    for key in ("played_on", "demo_saved_at"):
+        v = (m.summary.get(key) or "")[:10].replace("-", "")
+        if len(v) == 8:
+            return v
+    return m.stats_path.name[:8]
+
+
+def load_solo(reports_dir: Path) -> dict[str, list[Match]]:
+    """Games a MOD player played without the team, by player slug, oldest first.
+    They live in reports/solo/<slug>/ so they never reach any team number."""
+    out = {}
+    base = Path(reports_dir) / "solo"
+    if not base.exists():
+        return out
+    for folder in sorted(p for p in base.iterdir() if p.is_dir()):
+        games = []
+        for stats_path in sorted(folder.glob("*_stats.json")):
+            payload = json.loads(stats_path.read_text(encoding="utf-8"))
+            summary = payload.get("summary")
+            if not summary:
+                print(f"WARNING: skipping {stats_path.name} (no summary -- the parse failed)")
+                continue
+            prefix = stats_path.name[: len("YYYYMMDD_HHMMSS")]
+            reviews = sorted(stats_path.parent.glob(f"{prefix}_*_review.md"))
+            platform = summary.get("platform") or "Premier"
+            m = Match(match_id=f"{platform.lower()}-{folder.name}-{prefix}", map=summary["map"],
+                      stats_path=stats_path, review_path=reviews[0] if reviews else None,
+                      summary=summary, owner=folder.name, platform=platform)
+            m.played = _played(m)
+            games.append(m)
+        out[folder.name] = sorted(games, key=lambda m: (m.played, m.stats_path.name))
+    return out
+
+
+def player_games(team: list[Match], solo: list[Match], steamids) -> list[Match]:
+    """Every game one player played, team and solo, oldest first."""
+    mine = [m for m in team if player_rows(m, steamids) is not None] + list(solo)
+    return sorted(mine, key=lambda m: (m.played, m.number or 0, m.stats_path.name))
+
+
+def match_label(m: Match) -> str:
+    """'Match 5: Dust2' for team games, 'FACEIT 12 Dec: Dust2' for solo ones."""
+    mp = m.map.removeprefix("de_").replace("_", " ").title()
+    if m.number is not None:
+        return f"Match {m.number}: {mp}"
+    months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+    day = f"{int(m.played[6:8])} {months[int(m.played[4:6]) - 1]}" if len(m.played) == 8 else ""
+    return f"{m.platform if m.platform != 'Premier' else 'Solo'} {day}: {mp}".replace("  ", " ")
 
 
 def load_roster(team_json: Path) -> list[dict]:
@@ -127,6 +192,8 @@ def motm(match: Match, roster_sids) -> dict | None:
 def match_type(match: Match, roster: list[dict]) -> str:
     """"MOD" when all five of us played, "Part MOD" when two to four did (stand-ins or randoms
     filled the rest), "Solo" when only one of us was in the game."""
+    if match.platform == "FACEIT":
+        return "FACEIT"
     n = sum(1 for p in roster if player_rows(match, p.get("steamids", [p["steamid"]])) is not None)
     return "MOD" if n >= 5 else "Part MOD" if n >= 2 else "Solo"
 

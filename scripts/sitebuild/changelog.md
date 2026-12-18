@@ -6,6 +6,14 @@ an estimate and explains how it's worked out.
 
 ## 18 Dec 2026
 
+### dP's FACEIT games are on his page
+
+- **dP^ uploaded his six FACEIT Season 10 games**, played 12 to 17 December. They're now on his player page, tagged FACEIT in pink.
+- **They never touch team numbers.** The home page record, team stats, Caller and Practice pages are exactly as before. FACEIT has its own rating, so the Premier mission isn't affected either.
+- **On his page they count everywhere:** totals, report card, top stats, form, charts, clip moments and his match list. His By match type table has a FACEIT column, and on the charts each FACEIT game is a pink dot marked F.
+- **Each game has its own page** with his review. His four teammates and the five opponents are kept anonymous, as Teammate 1 to 4 and Opponent 1 to 5.
+- **Everyone can do the same:** upload your own solo or FACEIT demos to your upload folder and they'll be added the same way.
+
 ### Clip moments for highlight videos
 
 - **Every match page** now has a Clip moments table: each MOD player's rounds worth recording, such as 3 or more kills, clutches won, quick double kills, wallbangs, kills through smoke, no-scopes, knife and Zeus kills.
