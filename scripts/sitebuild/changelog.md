@@ -6,6 +6,10 @@ an estimate and explains how it's worked out.
 
 ## 18 Dec 2026
 
+### Music now on by default
+
+- **The background music is now on unless you turn it off.** Browsers don't allow sound until you've tapped or clicked on the page, so it starts on your first tap. Press the Music button at the top right to turn it off, and the site remembers.
+
 ### New pages: Practice and Help
 
 - **Practice:** one page to open before a practice session. It shows each player's practice focus from their latest review, the team's list of what to work on, the practice plan from our latest game, and a button for each map that opens its Caller plan and playbook boards.

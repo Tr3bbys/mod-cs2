@@ -1277,7 +1277,8 @@ def render_help(roster: list[dict], matches: list[Match] | None = None) -> str:
                           "themselves are counted straight from the demos."),
         ("Opponents", "Shown as Opponent 1 to 5. Their names stay off the site."),
         ("Added dates", "The date the demo was added to the site. The demo files don't hold the date the game was played."),
-        ("Music", "Off until you press the Music button. The site remembers your choice."),
+        ("Music", "On by default, quietly. Your browser starts it the first time you tap or click on the page. "
+                  "Press the Music button to turn it off, and the site remembers your choice."),
     ]
     body = ('<section class="prose"><h1>Help</h1><p>What every number and label on the site means.</p></section>'
             + "<section><h2>The basics</h2>" + dl(basics) + "</section>"
