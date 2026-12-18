@@ -434,3 +434,4 @@ nav a[class^="pc-"]::after { background: rgb(var(--pc)); box-shadow: 0 0 8px rgb
 @media (prefers-reduced-motion: reduce) {
   body::before, body::after, .herologo.pglow { animation: none; }
 }
+.lognote { display: block; min-width: 280px; font-size: .85rem; color: var(--muted); line-height: 1.4; }
