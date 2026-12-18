@@ -12,6 +12,9 @@ ACCENT = "#2FD8F0"
 T_GOLD = "#E0A23A"
 CT_BLUE = "#4C9BFF"
 GRID = "#1E2A33"
+SOLO_PURPLE = "#B39DDB"
+# Match type colours: all five of us, two to four of us, one of us on his own.
+TYPE_COLOURS = {"MOD": ACCENT, "Part MOD": T_GOLD, "Solo": SOLO_PURPLE}
 
 
 def trend_fit(points: list[tuple[str, float]]) -> tuple[float, float] | None:
@@ -29,7 +32,7 @@ def trend_fit(points: list[tuple[str, float]]) -> tuple[float, float] | None:
 
 def trend_chart(points: list[tuple[str, float]], label: str, y_max: float | None = None,
                 color: str = ACCENT, trend: bool = False, goal: float | None = None,
-                y_min: float = 0) -> str:
+                y_min: float = 0, point_colours: list[str] | None = None) -> str:
     """Line chart, one point per match. With trend, a dashed straight best-fit line is added."""
     w, h, left, right, top, bottom = 640, 220, (52 if (y_max or 0) >= 1000 else 40), 12, 14, 34
     pw, ph = w - left - right, h - top - bottom
@@ -80,7 +83,7 @@ def trend_chart(points: list[tuple[str, float]], label: str, y_max: float | None
         # Large invisible hit target with the tooltip, then the visible marker.
         parts.append(f'<g class="pt"><title>{escape(name) if name.startswith("Match ") else f"Match {i + 1} ({escape(name)})"}: '
                      f'{escape(label)} {v:g}</title>'
-                     f'<circle cx="{x(i):.1f}" cy="{y(v):.1f}" r="5" fill="{color}" '
+                     f'<circle cx="{x(i):.1f}" cy="{y(v):.1f}" r="5" fill="{point_colours[i] if point_colours else color}" '
                      f'stroke="{BG}" stroke-width="2"/>'
                      f'<rect x="{x(i) - 14:.1f}" y="{top}" width="28" height="{ph}" '
                      f'fill="transparent"/></g>')

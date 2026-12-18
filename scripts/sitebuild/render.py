@@ -894,6 +894,74 @@ def render_home(matches: list[Match], roster: list[dict], team_md: str,
 
 
 
+TYPE_ORDER = ("MOD", "Part MOD", "Solo")
+
+
+def _split_by_type(player: dict, matches: list[Match], roster: list[dict]) -> dict:
+    """His games grouped by match type, in TYPE_ORDER, leaving out types he hasn't played."""
+    ids = player.get("steamids", [player["steamid"]])
+    out = {k: [] for k in TYPE_ORDER}
+    for m in matches:
+        if player_rows(m, ids) is not None:
+            out[match_type(m, roster)].append(m)
+    return {k: v for k, v in out.items() if v}
+
+
+def _type_key_html(player: dict, matches: list[Match], roster: list[dict]) -> str:
+    """Under the overall score chart: what the dot colours mean and his average for each type."""
+    ids = player.get("steamids", [player["steamid"]])
+    bits = []
+    for kind, games in _split_by_type(player, matches, roster).items():
+        sc = reportcard.overall(reportcard.career_card(games, ids))
+        if sc is None:
+            continue
+        guide = ", a guide only" if len(games) < insights.SAMPLE_MIN else ""
+        bits.append(f'<span class="typekey"><i style="background:{charts.TYPE_COLOURS[kind]}"></i>'
+                    f'{kind} {sc:.1f} ({len(games)} game{"" if len(games) == 1 else "s"}{guide})</span>')
+    if not bits:
+        return ""
+    return ('<p class="legend chartnote">Dot colours show the match type. Average overall score: '
+            + " ".join(bits) + "</p>")
+
+
+def _by_type_html(player: dict, matches: list[Match], roster: list[dict]) -> str:
+    """Player page: his numbers in MOD, Part MOD and Solo games side by side, plus all games."""
+    ids = player.get("steamids", [player["steamid"]])
+    groups = _split_by_type(player, matches, roster)
+    if not groups:
+        return ""
+    cols = list(groups.items())
+    if len(cols) > 1:
+        cols.append(("All games", [g for _, gs in cols for g in gs]))
+
+    def stats(games):
+        t = player_totals(games, ids)
+        wins = sum(1 for m in games if m.summary["score"]["result"] == "win")
+        pos = sum(1 for m in games if (lambda d: d["kills"] > d["deaths"])(player_rows(m, ids)))
+        rt = insights.career_rating(games, ids)
+        sc = reportcard.overall(reportcard.career_card(games, ids))
+        n = len(games)
+        return [str(n), f"{wins}-{n - wins}", f"{100 * wins / n:.0f}%",
+                f'{t["kills"] / t["deaths"]:.2f}' if t["deaths"] else "n/a",
+                f'{t["kills"] / n:.1f}', f'{t["kills"] / t["rounds"]:.2f}' if t["rounds"] else "n/a",
+                _fmt(t["adr"]), _fmt(t["kast_pct"], "%"),
+                f"{rt:.2f}" if rt is not None else "n/a",
+                f"{sc:.1f}" if sc is not None else "n/a",
+                f"{100 * pos / n:.0f}% ({pos} of {n})"]
+    labels = ["Matches", "Record", "Win rate", "K/D", "Kills per game", "Kills per round", "ADR", "KAST",
+              "Rating 1.0", "Overall score", "Positive K/D games"]
+    data = [stats(g) for _, g in cols]
+    rows = [[lab] + [d[i] for d in data] for i, lab in enumerate(labels)]
+    head = ["Measure"] + [k for k, _ in cols]
+    small = [k for k, g in cols if len(g) < insights.SAMPLE_MIN]
+    note = (f'<p class="small samplenote">{", ".join(small)}: under {insights.SAMPLE_MIN} games, so a guide only. '
+            "Win rate needs about 50 games before small gaps mean anything.</p>") if small else ""
+    return ("<section class=\"bytype\"><h2>By match type</h2><p>His numbers split by who he played with. "
+            "MOD: all five of us. Part MOD: two to four of us. Solo: one of us on his own. "
+            "Rating 1.0 and the overall score are our own measures from the demos.</p>"
+            + _table(head, rows, "bytypetable" + (" withall" if len(cols) > 2 else "")) + note + "</section>")
+
+
 def _player_card_html(player: dict, matches: list[Match], t: dict, kd) -> str:
     """Player page: headline numbers, like the card at the top of a stats site."""
     ids = player.get("steamids", [player["steamid"]])
@@ -1054,6 +1122,7 @@ def render_player(player: dict, matches: list[Match], profile_md: str,
                     "onwards record this.</p>"
                     + _table(["Map", "Side", "Spot at 20s", "Died at"], prow) + "</section>")
     adr_pts, kast_pts, place_pts, overall_pts, log_rows, log_games = [], [], [], [], [], []
+    overall_cols = []
     for i, m in enumerate(matches, 1):
         d = player_rows(m, ids)
         if d is None:
@@ -1066,6 +1135,7 @@ def render_player(player: dict, matches: list[Match], profile_md: str,
         place_pts.append((tag, pl["score"] if pl else None))
         ov = reportcard.overall(reportcard.match_card(m, ids))
         overall_pts.append((tag, round(ov, 1) if ov is not None else None))
+        overall_cols.append(charts.TYPE_COLOURS[match_type(m, roster)])
         s = m.summary["score"]
         log_games.append((short.lower(), f'{s["my_team"]}-{s["opponents"]}'))
         log_rows.append([
@@ -1081,6 +1151,7 @@ def render_player(player: dict, matches: list[Match], profile_md: str,
         f'<div><h1>{escape(player["name"])}</h1><p>MOD player profile</p></div></div>'
         + _start_here_html(player, matches, roster)
         + _player_card_html(player, matches, t, kd)
+        + _by_type_html(player, matches, roster)
         + _top_stats_html(player, matches)
         + _career_card_html(matches, ids)
         + f'<section><h2>Totals (all {t["matches"]} games)</h2>{totals}</section>'
@@ -1089,8 +1160,9 @@ def render_player(player: dict, matches: list[Match], profile_md: str,
         + _rank_history_html(player, matches)
         + _lobby_html(player, matches)
         + '<section class="charts"><div><h2>Overall score by match</h2>'
-        + charts.trend_chart(overall_pts, f'{player["name"]} overall score', y_max=10, color=charts.ACCENT, trend=True)
-        + _trend_note(overall_pts)
+        + charts.trend_chart(overall_pts, f'{player["name"]} overall score', y_max=10, color=charts.ACCENT,
+                             trend=True, point_colours=overall_cols)
+        + _trend_note(overall_pts) + _type_key_html(player, matches, roster)
         + "</div><div><h2>Server placing by match</h2>"
         + charts.trend_chart(place_pts, f'{player["name"]} server placing', y_max=10, color=charts.ACCENT)
         + "</div><div><h2>ADR by match</h2>"
@@ -1543,7 +1615,8 @@ def render_help(roster: list[dict], matches: list[Match] | None = None) -> str:
         ("MOD, Part MOD and Solo", "Every match is tagged. MOD: all five of us played. Part MOD: two to four of us, "
                                    "with others filling the spots. Solo: one of us on his own. Team numbers use MOD and "
                                    "Part MOD games, and the home page splits the record between them. Solo games will "
-                                   "count only on that player's own page, and toward the Premier mission."),
+                                   "count only on that player's own page, and toward the Premier mission. Each player page has a "
+                                   "By match type table, and the overall score chart colours each dot by type."),
         ("Trend line", "The dashed line on the overall score chart: the straight line that best fits all your "
                        "scores, to show whether you're getting better or worse over time."),
     ]

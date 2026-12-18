@@ -12,6 +12,8 @@ an estimate and explains how it's worked out.
 - **Match types:** every match now has a tag. MOD means all five of us played, Part MOD means two to four of us, and Solo means one of us on his own. You'll see the tag on the home match list, on player pages and on each match page.
 - **Record split:** the home page record now shows MOD games and Part MOD games separately.
 - The Help page explains both.
+- **By match type card:** every player page now has a table, like dP's design, showing his numbers in MOD games, Part MOD games and all games side by side: record, win rate, K/D, kills per game and per round, ADR, KAST, Rating 1.0, overall score and positive K/D games. Solo gets its own column once solo games are added.
+- **Overall score chart:** the dots are now coloured by match type (blue MOD, gold Part MOD, purple Solo), with his average overall score for each type under the chart.
 
 ### Fairer form and sample sizes
 
