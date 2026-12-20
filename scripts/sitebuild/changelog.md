@@ -4,6 +4,20 @@ Every change to the site, newest first. All stats are counted from our demos.
 The one estimate on the site, the Premier "plays like" figure, is labelled as
 an estimate and explains how it's worked out.
 
+## 20 Dec 2026
+
+### Two more wins: Cache 16-14 and Ancient 13-2
+
+- **Two games from 20 December are in**, matches 29 and 30. Our record is now 17-13, and we've won six of the last seven.
+- **Cache 16-14** went to overtime. We led 11-3, lost 11 of the next 12 and were 12-14 down, then won the last four. dP^ was the best player in the server with 33 kills.
+- **Ancient 13-2** was our best T half yet, 10-2. We won every round where we got the first kill, and TREB won a 1v3 in the pistol round.
+- **Both were Part MOD games**, four of us with a stand-in, and dP^ played on his second account. The other team was rated higher in both.
+- **Each game has a full review** with every player's numbers, report card, clip moment and caller's view.
+- **New calls for Cache and Ancient** on the Caller page, and dP^ moves to Side Hall on the Ancient T board.
+- **Profiles and team numbers now cover all 30 games.**
+
+*Why:* every game we play goes into the numbers, so the reviews and calls stay current.
+
 ## 18 Dec 2026
 
 ### The Caller page keeps itself up to date
