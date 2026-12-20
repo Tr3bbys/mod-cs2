@@ -6,6 +6,17 @@ an estimate and explains how it's worked out.
 
 ## 20 Dec 2026
 
+### Third game of the night: Inferno 8-13
+
+- **Match 31 is in**, an 8-13 loss on Inferno against a team rated about 1,800 above us. Our record is now 17-14.
+- **We led 8-7** after winning the first three CT rounds, then lost the last six. Every bomb they planted on our CT half was at A, and we won 2 of those 7 rounds.
+- **dP^ was the best player in the server** again, with 25 kills, all 5 of his opening duels won and two four-kill rounds.
+- **SandZ called it.** His calling record is now 8-5 across 13 games, with 56% of rounds won.
+- **New Inferno calls** on the Caller page: two players at A on CT, with SandZ moving there from Apartments, and a player at Top of Mid every round.
+- **Profiles and team numbers now cover all 31 games.**
+
+*Why:* the calls should change as soon as a map shows us something new.
+
 ### Two more wins: Cache 16-14 and Ancient 13-2
 
 - **Two games from 20 December are in**, matches 29 and 30. Our record is now 17-13, and we've won six of the last seven.
