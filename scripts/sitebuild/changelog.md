@@ -12,6 +12,7 @@ an estimate and explains how it's worked out.
 - **Cache 16-14** went to overtime. We led 11-3, lost 11 of the next 12 and were 12-14 down, then won the last four. dP^ was the best player in the server with 33 kills.
 - **Ancient 13-2** was our best T half yet, 10-2. We won every round where we got the first kill, and TREB won a 1v3 in the pistol round.
 - **Both were Part MOD games**, four of us with a stand-in, and dP^ played on his second account. The other team was rated higher in both.
+- **SandZ called both.** His calling record is now 8-4 across 12 games, with 58% of rounds won.
 - **Each game has a full review** with every player's numbers, report card, clip moment and caller's view.
 - **New calls for Cache and Ancient** on the Caller page, and dP^ moves to Side Hall on the Ancient T board.
 - **Profiles and team numbers now cover all 30 games.**
