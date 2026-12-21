@@ -1579,7 +1579,7 @@ def _spots_md(matches: list[Match], mp: str, side: str, roster: list[dict]) -> s
         lines.append(f"{who} planted at A {a[1]} times (we won {a[0]}) and at B {b[1]} times (we won {b[0]}).")
     bullets = []
     for pl in sp["players"]:
-        name = "TREB" if pl.get("slug") == "treb" else _short_name(pl["name"])
+        name = _short_name(pl["name"])
         top = pl["spots"][0]
         if pl["rounds"] < 3:
             continue

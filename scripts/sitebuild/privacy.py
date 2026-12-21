@@ -23,7 +23,7 @@ def teammate_real_names() -> dict[str, str]:
 
 
 def real_names() -> list[str]:
-    """Real names to replace with TREB, from the local team.json."""
+    """Real names to replace with Treb, from the local team.json."""
     if not TEAM_JSON.exists():
         return []
     return list(json.loads(TEAM_JSON.read_text(encoding="utf-8")).get("real_names", []))
@@ -72,7 +72,7 @@ def scrub_text(text: str, replacements: dict[str, str]) -> str:
     for name in sorted((n for n in replacements if _has_letters(n)), key=len, reverse=True):
         text = _word(name).sub(lambda _m, r=replacements[name]: r, text)
     for real in real_names():
-        text = _word(real).sub("TREB", text)
+        text = _word(real).sub("Treb", text)
     for real, handle in teammate_real_names().items():
         text = _word(real).sub(lambda _m, h=handle: h, text)
     return "\n".join(line for line in text.split("\n") if not _DROP_LINE.match(line))

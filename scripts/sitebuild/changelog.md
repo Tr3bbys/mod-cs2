@@ -6,6 +6,13 @@ an estimate and explains how it's worked out.
 
 ## 21 Dec 2026
 
+### Names written as we write them
+
+- **Treb is now written Treb** everywhere on the site: reviews, profiles, the caller page and older notes.
+- **Player names are no longer forced into capitals** on player pages and in the Players menu, so you see Treb, dP^ and SandZ as they are spelt.
+
+*Why:* Treb asked for his name to be written that way.
+
 ### Clubhouse readings on every profile, and a Players menu
 
 - **Each player page now has Clubhouse readings:** the measures where he is furthest from the MOD average, with his number and ours, and a link to all the charts.
@@ -42,7 +49,7 @@ an estimate and explains how it's worked out.
 
 - **Two games from 20 December are in**, matches 29 and 30. Our record is now 17-13, and we've won six of the last seven.
 - **Cache 16-14** went to overtime. We led 11-3, lost 11 of the next 12 and were 12-14 down, then won the last four. dP^ was the best player in the server with 33 kills.
-- **Ancient 13-2** was our best T half yet, 10-2. We won every round where we got the first kill, and TREB won a 1v3 in the pistol round.
+- **Ancient 13-2** was our best T half yet, 10-2. We won every round where we got the first kill, and Treb won a 1v3 in the pistol round.
 - **Both were Part MOD games**, four of us with a stand-in, and dP^ played on his second account. The other team was rated higher in both.
 - **SandZ called both.** His calling record is now 8-4 across 12 games, with 58% of rounds won.
 - **Each game has a full review** with every player's numbers, report card, clip moment and caller's view.
@@ -212,7 +219,7 @@ Two fixes:
 
 - **Every player now has a full review** for the last ten games, in the same layout: numbers, report card, what went well, what to work on, a practice focus and a caller's view. Click your badge on a match page to read yours.
 - That covers the three games from 16 Dec, which had short reviews before, plus the five games from 15 Dec (Dust2 13-3, Anubis 13-6, both Caches and Inferno 9-13).
-- The older games still have TREB's review and everyone's breakdown box. Full reviews for those are next.
+- The older games still have Treb's review and everyone's breakdown box. Full reviews for those are next.
 
 ### Death maps
 
@@ -255,7 +262,7 @@ Two fixes:
 - **A review tab for every player** on each match page. Click your badge to
   read your review. The last three games (Dust2 13-2 and both Nukes) now have
   a full review for each of us, written from a caller's point of view.
-  Older games have TREB's review, and everyone's breakdown box above it.
+  Older games have Treb's review, and everyone's breakdown box above it.
 - **Caller's view lines** in the breakdown boxes for those three games, plus
   a line for the team.
 - **Form guide** on each player page: your last 5 games against all your
@@ -290,7 +297,7 @@ Two fixes:
   trades, flashes and grenade damage, early deaths, plants and defuses, and
   your best and weakest areas. It's all straight from the demo, so it covers
   every game we have.
-- **TREB's own review** of each game is still there, folded away at the
+- **Treb's own review** of each game is still there, folded away at the
   bottom of the page.
 
 ### Overall report card score
@@ -308,8 +315,8 @@ Two fixes:
   match page, and in a new table on the home page.
 - *Why:* the server placing only looks at kills and survival, so it favours
   fraggers. The overall score also counts utility, trading and discipline,
-  the work support players do. Across all 21 games: Sy 7.0, dP^ 6.4, TREB
-  6.2, rosso 5.8, SandZ 4.7. TREB is 4.3 on server placing but third on the
+  the work support players do. Across all 21 games: Sy 7.0, dP^ 6.4, Treb
+  6.2, rosso 5.8, SandZ 4.7. Treb is 4.3 on server placing but third on the
   overall score, which is the anchor's work showing up.
 - It isn't a skill rating. It shows how your all-round game compares with the
   players in the servers we play.
@@ -322,7 +329,7 @@ Two fixes:
 - **Updated badges** for all five players.
 
 - **Every player has his own badge.** It heads his player page, glowing in
-  his colour (Sy yellow, dP^ purple, rosso green, SandZ orange, TREB blue),
+  his colour (Sy yellow, dP^ purple, rosso green, SandZ orange, Treb blue),
   and sits next to his name in the home page player list.
 - **The MOD logo is on every match page**, next to the score and map.
 
@@ -350,7 +357,7 @@ Two fixes:
   from our demos.
 - **New number: what it costs when each player dies early.** On full buys,
   when this player dies in the first 30 seconds, how often do we still win?
-  TREB 30%, rosso 36%, Sy 37%, SandZ 43%, dP^ 48%. When they survive the
+  Treb 30%, rosso 36%, Sy 37%, SandZ 43%, dP^ 48%. When they survive the
   first 30 seconds, we win 59 to 64%. Losing the anchor or the caller early
   hurts most. dP^'s aggression costs least, so it's buying us information.
 - **Team page has a role sheet, map pool advice and practice priorities**, in
