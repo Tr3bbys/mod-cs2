@@ -97,7 +97,10 @@ def _shell(title: str, body: str, roster: list[dict], base: str, desc: str | Non
     links = [f'<a href="{base}index.html">Home</a>', f'<a href="{base}whatsnew.html">What\'s new</a>',
              f'<a href="{base}caller.html">Caller</a>', f'<a href="{base}clubhouse.html">Clubhouse</a>',
              f'<a href="{base}practice.html">Practice</a>']
-    links += [f'<a class="pc-{p["slug"]}" href="{base}players/{p["slug"]}.html">{escape(p["name"])}</a>' for p in roster]
+    players = "".join(f'<a class="pc-{p["slug"]}" href="{base}players/{p["slug"]}.html">{escape(p["name"])}</a>'
+                      for p in roster)
+    links.append('<div class="navdrop"><button type="button" class="navdroplabel" aria-haspopup="true">Players</button>'
+                 f'<div class="navmenu">{players}</div></div>')
     links.append(f'<a href="{base}index.html#matches">Matches</a>')
     links.append(f'<a href="{base}help.html">Help</a>')
     return (
@@ -1238,6 +1241,7 @@ def render_player(player: dict, team_matches: list[Match], profile_md: str,
         + _by_type_html(player, matches, roster)
         + _top_stats_html(player, matches)
         + _career_card_html(matches, ids)
+        + clubhouse.player_section(player, team_matches, roster)
         + f'<section><h2>Totals (all {t["matches"]} games)</h2>{totals}</section>'
         + _form_html(matches, ids)
         + _premier_html(team_matches, ids, player["name"], player["steamid"])

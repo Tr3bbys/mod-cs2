@@ -107,11 +107,11 @@ def round_strip(rounds: list[dict]) -> str:
             'filled won, outline lost">' + "".join(cells) + "</div>")
 
 
-def hbar_chart(bars: list[tuple[str, float | None, str, bool]], avg: float | None, max_val: float,
+def hbar_chart(bars: list[tuple], avg: float | None, max_val: float,
                color: str, fmt, label: str) -> str:
     """One horizontal bar per player (name, value, tooltip, guide only), value at the bar end, and a
     dashed line for the team average. Bars start at zero; the value label sits in text ink."""
-    w, row, left, right, top = 460, 30, 70, 110, 24
+    w, row, left, right, top = 480, 30, 96, 110, 24
     h = top + row * len(bars) + 8
     pw = w - left - right
     max_val = max_val or 1
@@ -124,10 +124,13 @@ def hbar_chart(bars: list[tuple[str, float | None, str, bool]], avg: float | Non
         gx = left + pw * frac
         parts.append(f'<line x1="{gx:.1f}" x2="{gx:.1f}" y1="{top - 6}" y2="{h - 6}" stroke="{GRID}" stroke-width="1"/>')
     labels = []
-    for i, (name, v, tip, guide) in enumerate(bars):
+    for i, (name, v, tip, guide, *img) in enumerate(bars):
         cy = top + row * i + row / 2
-        parts.append(f'<text x="{left - 10}" y="{cy + 4:.1f}" text-anchor="end" class="axis" fill="{TEXT}">'
-                     f'{escape(name)}</text>')
+        src = img[0] if img else None
+        if src:
+            parts.append(f'<image href="{escape(src)}" x="{left - 30}" y="{cy - 11:.1f}" width="22" height="22"/>')
+        parts.append(f'<text x="{left - (36 if src else 10)}" y="{cy + 4:.1f}" text-anchor="end" class="axis" '
+                     f'fill="{TEXT}">{escape(name)}</text>')
         if v is None:
             parts.append(f'<text x="{left + 6}" y="{cy + 4:.1f}" class="axis">no data</text>')
             continue

@@ -21,9 +21,21 @@ MIN_EVENTS = 15              # a style reading needs at least this many events b
 
 
 def _short(name: str) -> str:
-    """'Sy \u272a' -> 'Sy'; TREB is written in capitals across the site."""
-    name = name.replace("\u272a", "").strip()
-    return "TREB" if name.lower() == "treb" else name
+    """'Sy \u272a' -> 'Sy'."""
+    return name.replace("\u272a", "").strip()
+
+
+ASSETS = __import__("pathlib").Path(__file__).resolve().parent / "assets"
+
+
+def logo_src(slug: str, base: str) -> str | None:
+    name = f"player-{slug}-small.png"
+    return f"{base}assets/{name}" if (ASSETS / name).exists() else None
+
+
+def _logo(slug: str, base: str) -> str:
+    src = logo_src(slug, base)
+    return f'<img src="{src}" alt="" class="clublogo pglow pc-{slug}">' if src else ""
 
 
 class _Tally:
@@ -285,7 +297,18 @@ READINGS = [
 ]
 
 
+_CACHE: dict = {}
+
+
 def compute(matches: list[Match], roster: list[dict]) -> dict:
+    key = (tuple(m.match_id for m in matches), tuple(p["slug"] for p in roster))
+    if key not in _CACHE:
+        _CACHE.clear()
+        _CACHE[key] = _compute(matches, roster)
+    return _CACHE[key]
+
+
+def _compute(matches: list[Match], roster: list[dict]) -> dict:
     t = _Tally()
     _from_rows(matches, roster, t)
     _from_saved(matches, roster, t)
@@ -324,8 +347,12 @@ def _counts(n, d, unit):
     return f"{d} rounds"
 
 
+UNIT = {m[1]: m[4] for m in MEASURES}
+
+
 def readings(res: dict, roster: list[dict]) -> dict[str, list[str]]:
-    """Up to four style lines per player: the measures where he is furthest from our average."""
+    """Up to four style lines per player, the measures where he is furthest from our average,
+    each ending with his number and ours."""
     out = {}
     for p in roster:
         found = []
@@ -336,7 +363,9 @@ def readings(res: dict, roster: list[dict]) -> dict[str, list[str]]:
                 continue
             rel = v / avg - 1
             if abs(rel) >= 0.2:
-                found.append((abs(rel), hi if rel > 0 else lo))
+                txt = hi if rel > 0 else lo
+                txt = txt[:1].upper() + txt[1:]
+                found.append((abs(rel), f"{txt} ({_fmt(v, UNIT[key])}, MOD average {_fmt(avg, UNIT[key])})"))
         found.sort(reverse=True)
         out[p["slug"]] = [txt for _, txt in found[:4]]
     return out
@@ -351,13 +380,14 @@ def _chart_block(res, roster, key, side, title, unit, source, meaning, says) -> 
         games = res["games"][source][p["slug"]]
         guide = games < SAMPLE_MIN
         name = _short(p["name"])
-        bars.append((name, v, f"{name}: {_fmt(v, unit)} ({_counts(n, d, unit)}, {games} games)", guide))
+        bars.append((name, v, f"{name}: {_fmt(v, unit)} ({_counts(n, d, unit)}, {games} games)", guide,
+                     logo_src(p["slug"], "")))
         table.append(f"<tr><td>{escape(name)}</td><td>{_fmt(v, unit)}</td><td>{escape(_counts(n, d, unit))}</td>"
                      f"<td>{games}{' (guide only)' if guide else ''}</td></tr>")
     vals = [b[1] for b in bars if b[1] is not None]
     if not vals:
         return ""
-    ranked = sorted(((v, nm) for nm, v, _, _ in bars if v is not None), reverse=True)
+    ranked = sorted(((b[1], b[0]) for b in bars if b[1] is not None), reverse=True)
     top, bottom = ranked[0], ranked[-1]
     side_txt = {"CT": "CT side", "T": "T side"}.get(side, "Both sides")
     summary = (f"Highest: {escape(top[1])} ({_fmt(top[0], unit)}). Lowest: {escape(bottom[1])} "
@@ -381,9 +411,11 @@ def body(matches: list[Match], roster: list[dict]) -> str:
     for p in roster:
         lines = reads[p["slug"]]
         name = _short(p["name"])
-        txt = ("".join(f"<li>{escape(l[:1].upper() + l[1:])}.</li>" for l in lines) if lines
+        txt = ("".join(f"<li>{escape(l)}.</li>" for l in lines) if lines
                 else "<li>Close to our average on every measure here.</li>")
-        cards.append(f'<div class="clubcard"><h3 class="pc-{p["slug"]}">{escape(name)}</h3><ul>{txt}</ul></div>')
+        cards.append(f'<div class="clubcard"><h3 class="clubname">{_logo(p["slug"], "")}'
+                     f'<a class="pc-{p["slug"]}" href="players/{p["slug"]}.html">{escape(name)}</a></h3>'
+                     f'<ul>{txt}</ul></div>')
     intro = (
         "<h1>Clubhouse Stats</h1>"
         "<p>The five of us side by side, one measure at a time. Each chart says what the measure means and "
@@ -413,3 +445,14 @@ def body(matches: list[Match], roster: list[dict]) -> str:
     open_tab = ("<script>(function(){var t=document.getElementById(location.hash.slice(1));"
                 "if(t&&t.classList.contains('tabradio')){t.checked=true;}})();</script>")
     return intro + style + tabs + open_tab
+
+
+def player_section(player: dict, matches: list[Match], roster: list[dict]) -> str:
+    """The Clubhouse readings for one player, for his profile page."""
+    res = compute(matches, roster)
+    lines = readings(res, roster)[player["slug"]]
+    items = ("".join(f"<li>{escape(l)}.</li>" for l in lines) if lines
+             else "<li>Close to our average on every Clubhouse measure.</li>")
+    return ('<section><h2>Clubhouse readings</h2><p>Where he is furthest from the MOD average for the five of us, '
+            f'picked out from our team games. <a href="../clubhouse.html">See every chart on the Clubhouse page.</a></p>'
+            f"<ul>{items}</ul></section>")

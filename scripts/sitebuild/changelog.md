@@ -6,6 +6,15 @@ an estimate and explains how it's worked out.
 
 ## 21 Dec 2026
 
+### Clubhouse readings on every profile, and a Players menu
+
+- **Each player page now has Clubhouse readings:** the measures where he is furthest from the MOD average, with his number and ours, and a link to all the charts.
+- **The readings now show the numbers** on the Clubhouse page too, for example "28%, MOD average 20%".
+- **Player badges** sit next to each name on the Clubhouse cards and charts, and each name links to that player's page.
+- **A Players menu** in the top bar replaces the five separate names, so the bar is shorter. Hover or tap Players to pick one. On a phone the names are listed under Players.
+
+*Why:* the readings belong with each player, and the top bar was getting crowded.
+
 ### New page: Clubhouse Stats
 
 - **The five of us side by side.** A new Clubhouse page in the menu compares us one measure at a time, with a chart for each side and a dashed line for the MOD average.
