@@ -4,6 +4,18 @@ Every change to the site, newest first. All stats are counted from our demos.
 The one estimate on the site, the Premier "plays like" figure, is labelled as
 an estimate and explains how it's worked out.
 
+## 21 Dec 2026
+
+### New page: Clubhouse Stats
+
+- **The five of us side by side.** A new Clubhouse page in the menu compares us one measure at a time, with a chart for each side and a dashed line for the MOD average.
+- **Five tabs:** Impact (K/D and damage), Opening duels, Man up and man down, Trading, and The bomb (after the plant, alive for our plant, retakes).
+- **Every chart explains itself:** what the measure means, and what a high or low number says about how a player plays.
+- **How each of us plays:** a card per player picks out the measures where he is furthest from our average.
+- **All from our own demos.** Trading and the bomb need every player's position at each kill, which we have for 24 of the 31 games. Bars resting on fewer than 20 games are marked guide only.
+
+*Why:* to see our roles in the numbers, not just our results.
+
 ## 20 Dec 2026
 
 ### Third game of the night: Inferno 8-13

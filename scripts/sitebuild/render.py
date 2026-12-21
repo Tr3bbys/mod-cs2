@@ -8,7 +8,7 @@ from pathlib import Path
 
 import markdown as md_lib
 
-from . import clips, deathmaps, playbook, charts, insights, matchlog, media, reportcard
+from . import clips, clubhouse, deathmaps, playbook, charts, insights, matchlog, media, reportcard
 from .data import (Match, match_label, match_type, motm, player_games, player_rows, player_totals,
                    roster_sid_names, team_record)
 from .privacy import (all_opponent_names, all_stand_in_names, display_name, opponent_map,
@@ -95,7 +95,8 @@ SITE_DESC = "MOD's CS2 matches, broken down from the demos: results, player stat
 
 def _shell(title: str, body: str, roster: list[dict], base: str, desc: str | None = None) -> str:
     links = [f'<a href="{base}index.html">Home</a>', f'<a href="{base}whatsnew.html">What\'s new</a>',
-             f'<a href="{base}caller.html">Caller</a>', f'<a href="{base}practice.html">Practice</a>']
+             f'<a href="{base}caller.html">Caller</a>', f'<a href="{base}clubhouse.html">Clubhouse</a>',
+             f'<a href="{base}practice.html">Practice</a>']
     links += [f'<a class="pc-{p["slug"]}" href="{base}players/{p["slug"]}.html">{escape(p["name"])}</a>' for p in roster]
     links.append(f'<a href="{base}index.html#matches">Matches</a>')
     links.append(f'<a href="{base}help.html">Help</a>')
@@ -1610,6 +1611,12 @@ def _calls_age_note(body: str, games: int) -> str:
     return (f'<p class="small samplenote">The lists below are worked out from every game. The calls were '
             f"written after {m.group(1)} games here, and {since} more {'has' if since == 1 else 'have'} "
             "been played since, so check them against the newer numbers.</p>")
+
+
+def render_clubhouse(matches: list[Match], roster: list[dict]) -> str:
+    """Clubhouse Stats: the five of us compared measure by measure, with what each one says."""
+    return _shell("Clubhouse Stats", clubhouse.body(matches, roster) + _ai_note(), roster, "",
+                  desc="The five of us compared side by side, measure by measure, with what each one says about how we play.")
 
 
 def render_caller(caller_md: str, matches: list[Match], roster: list[dict]) -> str:

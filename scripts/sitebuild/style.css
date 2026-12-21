@@ -478,3 +478,17 @@ nav a[class^="pc-"]::after { background: rgb(var(--pc)); box-shadow: 0 0 8px rgb
 .cliptable td:nth-child(4) { white-space: normal; min-width: 14rem; }
 .cliptable td:last-child code { white-space: nowrap; }
 .mtype.faceit { color: #F06292; }
+
+/* Clubhouse Stats */
+.clubcards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.clubcard { background: var(--surface, #0E151C); border: 1px solid #1E2A33; border-radius: 8px; padding: 10px 14px; }
+.clubcard h3 { margin: 4px 0 6px; }
+.clubcard ul { margin: 0; padding-left: 18px; }
+.clubgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px; }
+.clubchart { background: var(--surface, #0E151C); border: 1px solid #1E2A33; border-radius: 8px; padding: 10px 14px; }
+.clubchart h3 { margin: 0 0 6px; }
+.clubside { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; margin: 0; }
+.clubsum { color: #9AA7B4; }
+@media (max-width: 520px) { .clubgrid { grid-template-columns: 1fr; } }
+.chart.hbar .axis { font-size: 13px; }
+.chart.hbar { padding: 4px 0; }

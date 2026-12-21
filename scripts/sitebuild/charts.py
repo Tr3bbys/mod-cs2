@@ -105,3 +105,46 @@ def round_strip(rounds: list[dict]) -> str:
                      f'<span class="rn">{r["round"]}</span></span>')
     return ('<div class="strip" role="list" aria-label="Rounds: gold T side, blue CT side; '
             'filled won, outline lost">' + "".join(cells) + "</div>")
+
+
+def hbar_chart(bars: list[tuple[str, float | None, str, bool]], avg: float | None, max_val: float,
+               color: str, fmt, label: str) -> str:
+    """One horizontal bar per player (name, value, tooltip, guide only), value at the bar end, and a
+    dashed line for the team average. Bars start at zero; the value label sits in text ink."""
+    w, row, left, right, top = 460, 30, 70, 110, 24
+    h = top + row * len(bars) + 8
+    pw = w - left - right
+    max_val = max_val or 1
+
+    def x(v):
+        return left + pw * max(0.0, min(v, max_val)) / max_val
+
+    parts = [f'<svg class="chart hbar" viewBox="0 0 {w} {h}" role="img" aria-label="{escape(label)}">']
+    for frac in (0, 0.5, 1):
+        gx = left + pw * frac
+        parts.append(f'<line x1="{gx:.1f}" x2="{gx:.1f}" y1="{top - 6}" y2="{h - 6}" stroke="{GRID}" stroke-width="1"/>')
+    labels = []
+    for i, (name, v, tip, guide) in enumerate(bars):
+        cy = top + row * i + row / 2
+        parts.append(f'<text x="{left - 10}" y="{cy + 4:.1f}" text-anchor="end" class="axis" fill="{TEXT}">'
+                     f'{escape(name)}</text>')
+        if v is None:
+            parts.append(f'<text x="{left + 6}" y="{cy + 4:.1f}" class="axis">no data</text>')
+            continue
+        bw = max(x(v) - left, 2)
+        parts.append(f'<g class="pt"><title>{escape(tip)}</title>'
+                     f'<rect x="{left}" y="{cy - 9:.1f}" width="{bw:.1f}" height="18" rx="4" fill="{color}"'
+                     f'{" opacity=\"0.55\"" if guide else ""}/>'
+                     f'<rect x="{left}" y="{cy - row / 2:.1f}" width="{pw}" height="{row}" fill="transparent"/></g>')
+        halo = f'style="paint-order:stroke;stroke:{SURFACE};stroke-width:4px"'
+        labels.append(f'<text x="{left + bw + 6:.1f}" y="{cy + 4:.1f}" class="axis" fill="{TEXT}" {halo}>'
+                      f'{escape(fmt(v))}{" (guide only)" if guide else ""}</text>')
+    if avg is not None:
+        ax = x(avg)
+        parts.append(f'<line x1="{ax:.1f}" x2="{ax:.1f}" y1="{top - 10}" y2="{h - 4}" stroke="{TEXT}" '
+                     f'stroke-width="2" stroke-dasharray="5 4" opacity="0.85"/>'
+                     f'<text x="{ax:.1f}" y="{top - 12}" text-anchor="middle" class="axis" fill="{TEXT}">'
+                     f'MOD average {escape(fmt(avg))}</text>')
+    parts += labels
+    parts.append("</svg>")
+    return "".join(parts)

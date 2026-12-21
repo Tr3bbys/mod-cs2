@@ -68,6 +68,7 @@ def build(root: Path, out: Path) -> list[str]:
     if caller.exists():
         _write(out / "caller.html",
                render.render_caller(caller.read_text(encoding="utf-8"), matches, roster))
+    _write(out / "clubhouse.html", render.render_clubhouse(matches, roster))
     _write(out / "practice.html", render.render_practice(
         matches, roster, team_md, caller.read_text(encoding="utf-8") if caller.exists() else ""))
     _write(out / "help.html", render.render_help(roster, matches))
