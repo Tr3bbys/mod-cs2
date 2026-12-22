@@ -6,6 +6,15 @@ rough guide and explains how it's worked out.
 
 ## 22 Dec 2026
 
+### Caller page tidy-up
+
+- **Each call now comes first,** with the numbers behind it folded underneath.
+- **Names on the setup boards are bigger on a phone,** so you can read who stands where.
+- **A shorter AI note** at the top of the Caller page, match reviews and player pages.
+- **Fixed:** on match pages, the key under the rounds (T won, T lost, CT won, CT lost) was squashed together. It is spaced out again.
+
+*Why:* So you read the plan first and can see it clearly on a phone.
+
 ### More pictures for each theme
 
 - **Every map theme now has its own set of pictures,** three for most maps, and the background changes as you move from page to page.

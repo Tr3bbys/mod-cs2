@@ -96,13 +96,11 @@ def _slugs_by_sid(roster: list[dict]) -> dict[str, str]:
     return {sid: p["slug"] for p in roster for sid in p.get("steamids", [p["steamid"]])}
 
 
-AI_NOTE = ("The coach's notes, match reviews and caller's views on this site are written by AI "
-           "from our demo data. AI can get things wrong, so treat them as a guide and check "
-           "anything that doesn't look right. The numbers themselves are counted straight from the demos.")
+AI_NOTE = "from our demos, so treat it as a guide: it can get things wrong."
 
 
 def _ai_note() -> str:
-    return f'<p class="ainote"><b>Written by AI:</b> {escape(AI_NOTE)}</p>'
+    return f'<p class="ainote"><b>Written by AI</b> {escape(AI_NOTE)}</p>'
 
 
 SITE_URL = "https://tr3bbys.github.io/mod-cs2/"
@@ -1738,6 +1736,11 @@ def _fold_caller_notes(html_: str) -> str:
             out.append(f'<details class="toolfold"><summary><h3>{head}</h3></summary>{part[m_.end():]}</details>')
         else:
             out.append(part)
+    # Put each side's call ahead of the folded numbers behind it.
+    for i in range(len(out) - 1):
+        if out[i].startswith('<details class="toolfold">') and "the numbers behind the call" in out[i] \
+                and re.match(r"<h3>[^<]*: the call</h3>", out[i + 1]):
+            out[i], out[i + 1] = out[i + 1], out[i]
     return "".join(out)
 
 

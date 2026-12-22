@@ -211,7 +211,7 @@ p.cardline { margin: .5rem 0; }
 .cell.lost { background: transparent; color: var(--text); }
 .cell:focus { outline: 2px solid var(--cyan); outline-offset: 2px; }
 .legend { color: var(--muted); font-size: .9rem; display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
-.legend .key { display: inline-flex; align-items: center; gap: .3rem; white-space: nowrap; }
+.legend .key { display: inline-flex; align-items: center; gap: .3rem; white-space: nowrap; width: auto; height: auto; border-radius: 0; margin-right: .6rem; }
 .legend .cell { width: 16px; height: 16px; margin-left: .5rem; }
 
 /* ---- Charts ---- */
@@ -876,3 +876,4 @@ html[data-theme="inferno"] body.v3 { background-image: linear-gradient(var(--tin
 /* Pro-HL: a different pair of figures on each page. */
 html[data-theme="prohl"] body.v2 { background-image: linear-gradient(#000, #000), url("bg/prohl-left2.webp"), url("bg/prohl-right2.webp"), linear-gradient(180deg, rgba(2, 3, 4, .62), rgba(2, 3, 4, .94) 60%), url("bg/cache.jpg"); }
 html[data-theme="prohl"] body.v3 { background-image: linear-gradient(#000, #000), url("bg/prohl-left3.webp"), url("bg/prohl-right3.webp"), linear-gradient(180deg, rgba(2, 3, 4, .62), rgba(2, 3, 4, .94) 60%), url("bg/cache.jpg"); }
+@media (max-width: 600px) { .pboard .pbname { font-size: 34px; stroke-width: 8px; } }
