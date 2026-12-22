@@ -11,7 +11,7 @@ from collections import defaultdict
 from html import escape
 from math import dist
 
-from . import charts, insights
+from . import charts, insights, pagehead
 from .data import Match
 
 NEARBY_UNITS = 1000          # about 25 metres: close enough to swing for a trade
@@ -412,15 +412,14 @@ def body(matches: list[Match], roster: list[dict]) -> str:
         cards.append(f'<div class="clubcard"><h3 class="clubname">{_logo(p["slug"], "")}'
                      f'<a class="pc-{p["slug"]}" href="players/{p["slug"]}.html">{escape(name)}</a></h3>'
                      f'<ul>{txt}</ul></div>')
-    intro = (
-        "<h1>Clubhouse Stats</h1>"
+    intro = pagehead.page_head("Clubhouse", "clubhouse", (
         "<p>The five of us side by side, one measure at a time. The dashed line is the MOD average.</p>"
         '<details class="minifold"><summary>How to read it</summary>'
         f"<p>Kills, damage, opening duels and man up or down cover all {res['all_games']} team games. Trading "
         f"and the bomb need each player's exact position when a kill happens, which we have for "
         f"{res['saved_games']} of the {res['all_games']} games. A bar marked <i>guide only</i> rests on fewer "
         f"than {SAMPLE_MIN} games. Stand-ins count as teammates but get no bar.</p></details>"
-    )
+    ))
     style = ('<section><h2>How each of us plays</h2><p>Picked out automatically: the measures where each player is '
              'furthest from our average.</p><div class="clubcards">' + "".join(cards) + "</div></section>")
     inputs, labels, panels, css = [], [], [], []

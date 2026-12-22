@@ -988,12 +988,12 @@ nav a:hover .ni, nav a:focus .ni, .navdrop:hover .navdroplabel .ni, .navdrop:foc
 @media (max-width: 760px) { .ni { width: 1.4em; height: 1.4em; } }
 
 /* ---- Signature on the profile shirt ---- */
-@font-face { font-family: "Sig"; src: url("fonts/GreatVibes.woff2?v=81831577") format("woff2"); font-display: swap; }
+@font-face { font-family: "Sig"; src: url("fonts/Allison.woff2?v=876ff911") format("woff2"); font-display: swap; }
 .stylecard { position: relative; }
-.stylecard .sig { position: absolute; top: .5rem; right: 1rem; font: 3rem/1 "Sig", cursive; color: #F4F6FA;
+.stylecard .sig { position: absolute; top: .5rem; right: 1rem; font: 48px/1 "Sig", cursive; color: #F4F6FA;
   transform: rotate(-8deg); text-shadow: 0 0 10px rgba(var(--pc), .85), 0 2px 3px rgba(0, 0, 0, .8);
   pointer-events: none; white-space: nowrap; }
-@media (max-width: 720px) { .stylecard .sig { font-size: 2.2rem; top: .4rem; right: .7rem; } }
+@media (max-width: 720px) { .stylecard .sig { font-size: 45px; top: .4rem; right: .7rem; } }
 
 /* ---- Home page animation: bomb, wall, badges ---- */
 .boom { --brick: #C9A066; --mortar: #7D5F37; --hi: #E6C48C;
@@ -1058,3 +1058,14 @@ html[data-theme="prohl"].boomon body { background-position: 0 0, left -4vw top 4
 @media (max-width: 600px) {
   html[data-theme="prohl"].boomon body { background-position: 0 0, left -30vw top 400px, right -30vw top 400px, 0 0, center top; }
 }
+
+/* Page header: the menu icon large on the left, title and intro beside it (Treb, 22 Dec 2026). */
+.phead { display: flex; gap: clamp(.9rem, 2.5vw, 1.6rem); align-items: flex-start; margin: 0 0 1.4rem; }
+.phead .phic { width: clamp(64px, 11vw, 128px); height: clamp(64px, 11vw, 128px); margin-top: .2rem;
+  filter: drop-shadow(0 0 12px rgba(var(--acc-rgb), .5)); }
+.phtxt { flex: 1; min-width: 0; }
+.phtxt h1 { margin: 0 0 .4rem; }
+.phtxt p { margin: .35rem 0; max-width: 78ch; }
+.phtxt .phlab { margin-top: .9rem; font-family: "Oswald", sans-serif; font-weight: 600; text-transform: uppercase;
+  letter-spacing: .06em; color: rgb(var(--acc-rgb)); }
+@media (max-width: 600px) { .phead .phic { width: 56px; height: 56px; } }

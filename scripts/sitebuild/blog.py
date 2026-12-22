@@ -10,6 +10,8 @@ from __future__ import annotations
 
 import datetime
 import re
+
+from . import pagehead
 from dataclasses import dataclass, field
 from html import escape
 from pathlib import Path
@@ -138,8 +140,9 @@ def write_body(roster: list[dict], base: str) -> str:
         f'<button type="button" class="shirtpick pc-{escape(p["slug"])}" data-slug="{escape(p["slug"])}" '
         f'data-name="{escape(p["name"])}"><img src="{base}assets/shirts/{escape(p["slug"])}-small.webp" alt="">'
         f'<span>{escape(p["name"])}</span></button>' for p in roster)
-    return f"""<section class="prose writeintro"><h1>Write a post</h1>
-<p>Write a post or your About section for your page. It goes to Treb, and it's live once he approves it.</p></section>
+    head = pagehead.page_head("Write a post", "write", "<p>Write a post or your About section for your page. "
+                              "It goes to Treb, and it's live once he approves it.</p>", base)
+    return head + f"""
 <section class="writecard" id="gate"><h2>Team code</h2>
 <p>Enter the team code to start. You only need to do this once on this device.</p>
 <input id="bcode" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Team code">

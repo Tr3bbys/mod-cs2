@@ -10,7 +10,7 @@ from pathlib import Path
 
 import markdown as md_lib
 
-from . import blog, intro, teamlock, octagon, themes, callertools, clips, clubhouse, deathmaps, playbook, charts, insights, matchlog, media, reportcard, roles
+from . import blog, intro, pagehead, teamlock, octagon, themes, callertools, clips, clubhouse, deathmaps, playbook, charts, insights, matchlog, media, reportcard, roles
 from .data import (Match, match_label, match_type, motm, player_games, player_rows, player_totals,
                    roster_sid_names, team_record)
 from .privacy import (all_opponent_names, all_stand_in_names, display_name, opponent_map,
@@ -163,7 +163,7 @@ def _shell(title: str, body: str, roster: list[dict], base: str, desc: str | Non
              f'{ic("team")}Team</button><div class="navmenu">'
              f'<a href="{base}caller.html">{ic("caller")}Caller</a>'
              f'<a href="{base}practice.html">{ic("practice")}Practice</a>'
-             f'<a class="navwrite" href="{base}write.html">{ic("new")}Write a post</a></div></div>',
+             f'<a class="navwrite" href="{base}write.html">{ic("write")}Write a post</a></div></div>',
              f'<a href="{base}index.html#matches">{ic("matches")}Matches</a>',
              f'<a href="{base}help.html">{ic("help")}Help</a>']
     return (
@@ -1680,7 +1680,11 @@ def public_sections(md: str) -> str:
 
 def render_changelog(changelog_md: str, matches: list[Match], roster: list[dict]) -> str:
     """Patch notes for the team: what changed on the site and why."""
-    body = '<section class="prose">' + render_markdown(_cross_match_scrub(changelog_md, matches, roster)) + "</section>"
+    md = _cross_match_scrub(changelog_md, matches, roster)
+    head, sep, rest = md.partition("\n## ")
+    head = re.sub(r"^# .*\n", "", head, count=1)
+    body = (pagehead.page_head("What's new", "new", render_markdown(head))
+            + '<section class="prose">' + render_markdown(sep.lstrip("\n") + rest) + "</section>")
     return _shell("What's new", body, roster, "")
 
 
@@ -1817,7 +1821,8 @@ def render_caller(caller_md: str, matches: list[Match], roster: list[dict], repl
         css.append(f"#{tid}:checked ~ .tabpanels .p-{slug} {{ display: block; }}"
                    f" #{tid}:checked ~ .tablabels label[for={tid}] {{ color: #FFFFFF; border-color: var(--cyan);"
                    f" background: rgba(47, 216, 240, .12); }}")
-    body = (_ai_note() + '<section class="prose review">' + render_markdown(intro)
+    intro_html = re.sub(r"<h1>.*?</h1>", "", render_markdown(intro), count=1, flags=re.S)
+    body = (pagehead.page_head("Caller", "caller", _ai_note() + intro_html) + '<section class="prose review">'
             + f"<style>{' '.join(css)}</style><div class=\"tabs\">" + "".join(inputs)
             + '<div class="tablabels">' + "".join(labels) + "</div>"
             + '<div class="tabpanels">' + "".join(panels) + "</div></div></section>")
@@ -1863,8 +1868,8 @@ def render_practice(matches: list[Match], roster: list[dict], team_md: str, call
         f'<a class="mapbtn" href="caller.html#ct-{re.sub(r"[^a-z0-9]", "", name.lower())}">{escape(name)}</a>'
         for name in _caller_maps(caller_md) if name.lower() in {map_label(m.map).lower() for m in matches})
     body = (
-        '<section class="prose pwide"><h1>Practice</h1>' + _ai_note()
-        + "<p>Everything to look at before a practice, updated with every game.</p></section>"
+        pagehead.page_head("Practice", "practice",
+                           _ai_note() + "<p>Everything to look at before a practice, updated with every game.</p>")
         + '<section><h2>Each player\'s practice focus</h2><p>From each player\'s latest review'
         + (f': <a href="matches/{common_n[1].match_id}.html">{escape(common_n[0])}</a>' if common_n else "")
         + ".</p>"
@@ -1971,8 +1976,8 @@ def render_help(roster: list[dict], matches: list[Match] | None = None) -> str:
         ("Dates", "Newer games show when the demo file was saved, usually the day of the game. Older games show "
                   "when the demo was added."),
     ]
-    body = ('<section class="prose"><h1>Help</h1><p>What every number and label on the site means. '
-            "Tap a heading to open it.</p></section>"
+    body = (pagehead.page_head("Help", "help", "<p>What every number and label on the site means. "
+                                                "Tap a heading to open it.</p>")
             + "<section><h2>The basics</h2>" + dl(basics) + "</section>"
             + _fold("<section><h2>Ratings and scores</h2>" + dl(ratings) + "</section>")
             + _fold("<section><h2>On a player page</h2>" + dl(player) + "</section>")

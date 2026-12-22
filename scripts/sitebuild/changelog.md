@@ -6,6 +6,15 @@ rough guide and explains how it's worked out.
 
 ## 22 Dec 2026
 
+### Page headers and signatures
+- **Each main page now opens with its menu icon,** large beside the title: Clubhouse, Caller, Practice, Help, What's new and Write a post.
+- **The "How to read it" notes are now open** under the title, so you don't have to tap to see them.
+- **New signature font on the shirts,** picked by the team, at a bigger size on phones.
+- **SandZ now signs as Sandz.**
+- **Write a post has its own icon,** a pad and pen, in the Team menu and on its page.
+
+*Why:* each page is easier to tell apart at a glance, and the signatures read better.
+
 ### Team only pages
 
 - **New Team menu** with Caller, Practice and Write a post.

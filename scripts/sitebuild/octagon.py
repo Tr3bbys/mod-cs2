@@ -203,7 +203,7 @@ def _premier_how(est: dict | None, model: dict | None) -> str:
 
 # How each name is signed on the shirt. A small r at the start doesn't read as an R in the
 # handwriting font, so rosso signs with a capital.
-SIGNATURES = {"rosso": "Rosso"}
+SIGNATURES = {"rosso": "Rosso", "sandz": "Sandz"}
 
 
 def signature(player: dict) -> str:
