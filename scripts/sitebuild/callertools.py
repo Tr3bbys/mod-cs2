@@ -20,6 +20,7 @@ from .deathmaps import CT_COLOUR, T_COLOUR, _calibration
 
 TICKS_PER_FRAME = 64          # one frame a second at 64 tick
 AFTER_END_S = 3               # keep a few seconds after the round ends
+FLASH_S = 1.5                 # a flash is over almost at once; shown briefly where it went off
 SMOKE_S, FIRE_S = 18, 7       # the usual time a smoke and a molotov fire last; the demo copies don't record when each one ends
 
 
@@ -75,6 +76,20 @@ def replay(m: Match, roster: list[dict]) -> dict | None:
         f = gd / f"event_{name}.parquet"
         return pd.read_parquet(f, columns=["tick", "x", "y"]) if f.exists() else None
     smokes, fires = _events("smokegrenade_detonate"), _events("inferno_startburn")
+    # Flashes carry the longest blind they caused, from the blind events at the same tick and grenade.
+    flashes, blind = None, {}
+    if (gd / "event_flashbang_detonate.parquet").exists():
+        flashes = pd.read_parquet(gd / "event_flashbang_detonate.parquet", columns=["tick", "entityid", "x", "y"])
+        if (gd / "event_player_blind.parquet").exists():
+            b = pd.read_parquet(gd / "event_player_blind.parquet", columns=["tick", "entityid", "blind_duration"])
+            blind = b.groupby(["tick", "entityid"]).blind_duration.max().to_dict()
+
+    def _flash_spots(a, b):
+        if flashes is None:
+            return []
+        seg = flashes[(flashes.tick >= a) & (flashes.tick <= b)]
+        return [[round((int(t) - a) / TICKS_PER_FRAME, 1), *_px(cal, x, y), round(float(blind.get((t, e), 0) or 0), 1)]
+                for t, e, x, y in seg.itertuples(index=False) if x == x and y == y]
 
     def _spots(df, a, b):
         if df is None:
@@ -128,7 +143,8 @@ def replay(m: Match, roster: list[dict]) -> dict | None:
         out.append({"n": r["n"], "side": mine["side"], "won": bool(mine["won"]),
                     "end": (r["end"] - r["start"]) // TICKS_PER_FRAME, "frames": frames,
                     "players": players, "kills": kills, "plant": plant,
-                    "smokes": _spots(smokes, r["start"], stop), "fires": _spots(fires, r["start"], stop)})
+                    "smokes": _spots(smokes, r["start"], stop), "fires": _spots(fires, r["start"], stop),
+                    "flashes": _flash_spots(r["start"], stop)})
     return {"map": m.map, "scale": cal["scale"], "rounds": out} if out else None
 
 
@@ -244,11 +260,12 @@ KEY = ('<ul class="rkey">'
        '<li><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="9" fill="#0B0704" stroke="#F3E7CF" stroke-width="4"/></svg>Stand-in on our side</li>'
        '<li><svg viewBox="0 0 40 40"><path d="M11 11l18 18m0-18l-18 18" stroke="#F3E7CF" stroke-width="5" stroke-linecap="round"/></svg>We killed an opponent</li>'
        '<li><svg viewBox="0 0 40 40"><path d="M11 11l18 18m0-18l-18 18" stroke="#FF6B5B" stroke-width="5" stroke-linecap="round"/></svg>One of us died</li>'
-       '<li><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="#C9C2B6" fill-opacity=".6" stroke="#E8E2D8" stroke-width="2"/></svg>Smoke</li>'
-       '<li><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="#FF7A1A" fill-opacity=".45" stroke="#FFB14A" stroke-width="2"/></svg>Fire (molotov)</li>'
+       '<li><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="#C9C2B6" fill-opacity=".6" stroke="#E8E2D8" stroke-width="2"/></svg>Smoke: the ring counts down until it clears</li>'
+       '<li><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#D7261E" fill-opacity=".3"/><path transform="translate(20 21)" d="M0 -14C3 -8 9 -5 9 2A9 9 0 0 1 -9 2C-9 -3 -5 -5 -4 -10C-2 -7 -1 -5 -1 -2C1 -4 1 -8 0 -14Z" fill="#FF4A1C" stroke="#FFD34A" stroke-width="2"/></svg>Fire (molotov): the ring counts down until it burns out</li>'
+       '<li><svg viewBox="0 0 40 40"><path transform="translate(20 20)" d="M0 -15L3 -4L14 -6L5 1L11 11L0 5L-11 11L-5 1L-14 -6L-3 -4Z" fill="#FFFFFF" stroke="#BFD9FF" stroke-width="2"/></svg>Flash: the ring counts down the longest time it blinded someone</li>'
        '<li><svg viewBox="0 0 40 40"><rect x="7" y="11" width="26" height="18" rx="3" fill="#B3261E" stroke="#0B0704" stroke-width="2"/>'
        '<text x="20" y="24" text-anchor="middle" font-size="11" font-weight="700" fill="#FFF">C4</text></svg>Bomb planted</li>'
-       '{lower}</ul><p class="small">Smokes and fires show for the usual time they last (about 18 and 7 seconds), as the demo doesn\'t record when each one ends.</p>')
+       '{lower}</ul><p class="small">Smokes and fires count down from the usual time they last (about 18 and 7 seconds), as the demo doesn\'t record when each one ends. Flash times are the real blind times from the demo.</p>')
 
 
 LOWER_KEY = ('<li><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="14" fill="none" stroke="#F3E7CF" '
@@ -284,7 +301,7 @@ def panel_html(matches: list[Match], mp: str, roster: list[dict], have: set[str]
 def page_script(roster: list[dict]) -> str:
     names = json.dumps({p["slug"]: p["name"] for p in roster})
     return ("<script>var MODNAMES=" + names + ",CTC='" + CT_COLOUR + "',TC='" + T_COLOUR + "'"
-            + f",SMOKE_S={SMOKE_S},FIRE_S={FIRE_S},SMOKE_R=28,FIRE_R=22;</script>"
+            + f",SMOKE_S={SMOKE_S},FIRE_S={FIRE_S},FLASH_S={FLASH_S},SMOKE_R=28,FIRE_R=22;</script>"
             + SCRIPT)
 
 
@@ -420,11 +437,30 @@ SCRIPT = r"""<script>
         var c = k[3] ? '#FF6B5B' : '#F3E7CF';
         layer.appendChild(el('path', {d: 'M' + (k[1] - 9) + ' ' + (k[2] - 9) + 'l18 18m0 -18l-18 18', stroke: c, 'stroke-width': 5, 'stroke-linecap': 'round'}));
       });
+      // A ring that empties as the time runs out.
+      function ring(x, y, rad, left, colour) {
+        layer.appendChild(el('circle', {cx: x, cy: y, r: rad, fill: 'none', stroke: '#0B0704', 'stroke-width': 7, 'stroke-opacity': 0.6}));
+        layer.appendChild(el('circle', {cx: x, cy: y, r: rad, fill: 'none', stroke: colour, 'stroke-width': 5, pathLength: 100,
+          'stroke-dasharray': (Math.max(0, left) * 100).toFixed(1) + ' 100', transform: 'rotate(-90 ' + x + ' ' + y + ')'}));
+      }
       (r.smokes || []).forEach(function (g) {
-        if (g[0] <= f && f < g[0] + SMOKE_S) layer.appendChild(el('circle', {cx: g[1], cy: g[2], r: SMOKE_R, fill: '#C9C2B6', 'fill-opacity': 0.6, stroke: '#E8E2D8', 'stroke-width': 2}));
+        if (!(g[0] <= f && f < g[0] + SMOKE_S)) return;
+        layer.appendChild(el('circle', {cx: g[1], cy: g[2], r: SMOKE_R, fill: '#C9C2B6', 'fill-opacity': 0.6}));
+        ring(g[1], g[2], SMOKE_R, 1 - (f - g[0]) / SMOKE_S, '#F3EFE6');
       });
       (r.fires || []).forEach(function (g) {
-        if (g[0] <= f && f < g[0] + FIRE_S) layer.appendChild(el('circle', {cx: g[1], cy: g[2], r: FIRE_R, fill: '#FF7A1A', 'fill-opacity': 0.45, stroke: '#FFB14A', 'stroke-width': 2}));
+        if (!(g[0] <= f && f < g[0] + FIRE_S)) return;
+        layer.appendChild(el('circle', {cx: g[1], cy: g[2], r: FIRE_R, fill: '#D7261E', 'fill-opacity': 0.3}));
+        ring(g[1], g[2], FIRE_R, 1 - (f - g[0]) / FIRE_S, '#FF4A1C');
+        layer.appendChild(el('path', {d: 'M0 -14C3 -8 9 -5 9 2A9 9 0 0 1 -9 2C-9 -3 -5 -5 -4 -10C-2 -7 -1 -5 -1 -2C1 -4 1 -8 0 -14Z', transform: 'translate(' + g[1] + ' ' + g[2] + ') scale(1.3)', fill: '#FF4A1C', stroke: '#FFD34A', 'stroke-width': 2}));
+      });
+      (r.flashes || []).forEach(function (g) {
+        var age = f - g[0], blind = g[3] || 0;
+        if (age < 0 || age >= Math.max(FLASH_S, blind)) return;
+        if (blind > 0) ring(g[1], g[2], 20, 1 - age / blind, '#BFD9FF');
+        if (age >= FLASH_S) return;
+        layer.appendChild(el('path', {d: 'M0 -15L3 -4L14 -6L5 1L11 11L0 5L-11 11L-5 1L-14 -6L-3 -4Z', transform: 'translate(' + g[1] + ' ' + g[2] + ') scale(' + (1.6 - age * 0.4).toFixed(2) + ')',
+          fill: '#FFFFFF', 'fill-opacity': (1 - age / FLASH_S * 0.6).toFixed(2), stroke: '#BFD9FF', 'stroke-width': 2}));
       });
       if (r.plant && r.plant[0] <= f) {
         var x = r.plant[1], y = r.plant[2];

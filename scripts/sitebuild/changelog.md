@@ -26,6 +26,7 @@ an estimate and explains how it's worked out.
 - **Fixed the same day:** tapping a player or a spot on the Caller maps did nothing, because the map's drag to move took the tap. Taps now work on phones and computers, player badges are smaller, the maps fit on a phone screen, and you can scroll the page past a map.
 
 - **Round replay now shows more:** our players' names above their badges, smokes, molotov fires and a C4 marker where the bomb was planted, with a key under the map. Smokes and fires show for the usual time they last, as the demo doesn't record when each one ends.
+- **Flashes on the replay too,** with a ring that counts down the longest time each flash blinded someone, taken from the demo. Smokes and fires have the same countdown ring, and fire now shows as a flame so it can't be mistaken for a T player.
 
 *Why:* So the caller's plans can be checked, tried and replayed, not just read.
 
