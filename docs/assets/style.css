@@ -551,3 +551,47 @@ main { padding-top: 2.6rem; }
 /* Official CS2 map logos on match lists and match pages */
 img.thumb.maplogo, img.mapimg.maplogo { object-fit: contain; padding: 6px; background: radial-gradient(circle, rgba(217,183,126,.18), rgba(18,12,6,.85) 70%); }
 img.mapimg.maplogo { padding: 14px; }
+
+/* Caller page tools: tap a player, build your setup, plants and retakes, round replay */
+.pboard g.picked circle { stroke: #FFFFFF; }
+.pinfo { margin: .6rem 0 0; padding: .6rem .8rem; border-radius: 12px; background: rgba(18,12,6,.7); border: 1px solid var(--edge-soft); font-size: .92rem; }
+.pinfo ul { margin: .3rem 0 0; padding-left: 1.1rem; }
+.builder .bside, .builder .bchips, .replay .rcontrols { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: .5rem 0; }
+.builder button, .replay button, .replay select { font: inherit; color: var(--text); background: rgba(34,24,14,.9); border: 1px solid var(--edge); border-radius: 999px; padding: .35rem .9rem; cursor: pointer; }
+.builder button.on { border-color: #5CC2B5; background: rgba(92,194,181,.2); color: #FFFFFF; }
+.builder .bchip { display: inline-flex; align-items: center; gap: .4rem; }
+.builder .bchip img { width: 26px; height: 26px; }
+.builder .bchip.placed { opacity: .65; }
+.builder .bchip.placed.on { opacity: 1; }
+.builder .bplace circle { fill: rgba(243,231,207,.18); stroke: rgba(243,231,207,.75); stroke-width: 3; cursor: pointer; }
+.builder .bplace:hover circle, .builder .bplace:focus circle { fill: rgba(92,194,181,.45); stroke: #5CC2B5; outline: none; }
+.builder .bresult { columns: 2 280px; font-size: .92rem; }
+.builder .bresult .muted { color: var(--muted); }
+.builder figure.pboard, .replay figure.pboard { max-width: 640px; }
+.replay .rslider { flex: 1 1 200px; accent-color: #5CC2B5; }
+.replay .rtime { font-variant-numeric: tabular-nums; min-width: 3em; }
+.key { display: inline-block; width: 12px; height: 12px; border-radius: 50%; vertical-align: middle; }
+.key.won { background: #3FCF8E; }
+.key.lost { border: 3px solid #FF6B5B; width: 8px; height: 8px; }
+
+/* A different CS2 picture behind each page, same Dust2 tones */
+body.bg-ancient { background-image: linear-gradient(180deg, rgba(5, 9, 13, .55), rgba(5, 9, 13, .9) 60%), url("bg/ancient.jpg?v=0b72f381"); }
+body.bg-anubis { background-image: linear-gradient(180deg, rgba(5, 9, 13, .55), rgba(5, 9, 13, .9) 60%), url("bg/anubis.jpg?v=426c62ee"); }
+body.bg-cache { background-image: linear-gradient(180deg, rgba(5, 9, 13, .55), rgba(5, 9, 13, .9) 60%), url("bg/cache.jpg?v=1a2d7ba1"); }
+body.bg-dust2_1 { background-image: linear-gradient(180deg, rgba(5, 9, 13, .55), rgba(5, 9, 13, .9) 60%), url("bg/dust2_1.jpg?v=1bc92c96"); }
+body.bg-dust2_2 { background-image: linear-gradient(180deg, rgba(5, 9, 13, .55), rgba(5, 9, 13, .9) 60%), url("bg/dust2_2.jpg?v=0feab464"); }
+body.bg-dust2_3 { background-image: linear-gradient(180deg, rgba(5, 9, 13, .55), rgba(5, 9, 13, .9) 60%), url("bg/dust2_3.jpg?v=b98f9307"); }
+body.bg-inferno { background-image: linear-gradient(180deg, rgba(5, 9, 13, .55), rgba(5, 9, 13, .9) 60%), url("bg/inferno.jpg?v=c02b80e2"); }
+body.bg-mirage { background-image: linear-gradient(180deg, rgba(5, 9, 13, .55), rgba(5, 9, 13, .9) 60%), url("bg/mirage.jpg?v=ee3c401c"); }
+body.bg-nuke { background-image: linear-gradient(180deg, rgba(5, 9, 13, .55), rgba(5, 9, 13, .9) 60%), url("bg/nuke.jpg?v=81f12f3b"); }
+
+/* Page change: the old page fades out and the new one rises in (browsers that support it) */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: pageout .25s ease-in both; }
+::view-transition-new(root) { animation: pagein .4s ease-out both; }
+@keyframes pageout { to { opacity: 0; transform: translateY(-8px); } }
+@keyframes pagein { from { opacity: 0; transform: translateY(14px); } }
+@supports not (view-transition-name: none) { main { animation: pagein .4s ease-out both; } }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root), ::view-transition-new(root), main { animation: none; }
+}

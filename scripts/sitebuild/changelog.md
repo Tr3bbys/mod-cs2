@@ -6,6 +6,17 @@ an estimate and explains how it's worked out.
 
 ## 22 Dec 2026
 
+### The Caller page is now interactive
+
+- **Tap a player on a setup board** to see how every spot has gone for him on that map and side: rounds won, kills and early deaths.
+- **Build your setup:** pick CT or T, tap a player, then tap a spot. Each player's record from that spot shows underneath.
+- **Plants and retakes:** every plant in our games on each map, ours on T and theirs on CT. A filled dot means we won the round, a ring means we lost it.
+- **Round replay:** pick a game and a round, then press play or drag the slider. Our players show with their badge, opponents as plain dots, with kills and the bomb marked. It works for 28 of our 35 games, the ones with saved positions.
+- **A different CS2 map behind each page,** all in the Dust2 colours. Each match review shows the map it was played on.
+- **Pages now fade between each other** when you move around the site.
+
+*Why:* So the caller's plans can be checked, tried and replayed, not just read.
+
 ### New look: Dust2 colours and official map logos
 
 - **The site has a new Dust2 look:** sand and clay colours, a Dust2 background, bolder headings and a torn paint edge under the menu.

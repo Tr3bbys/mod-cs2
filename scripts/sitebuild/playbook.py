@@ -66,14 +66,14 @@ def _board(mp: str, side: str, spots: dict, roster: dict, base: str) -> str:
             ty = cy + 62 if i % 2 == 0 else cy - 44
             name = roster.get(slug, slug)
             marks.append(
-                f'<g><circle cx="{cx:.0f}" cy="{cy:.0f}" r="34" fill="#070B0F" stroke="{colour}" stroke-width="6"/>'
+                f'<g data-slug="{slug}"><circle cx="{cx:.0f}" cy="{cy:.0f}" r="34" fill="#070B0F" stroke="{colour}" stroke-width="6"/>'
                 f'<image href="{base}assets/player-{slug}-small.png" x="{cx - 28:.0f}" y="{cy - 28:.0f}" width="56" height="56"/>'
                 f'<text x="{cx:.0f}" y="{ty:.0f}" text-anchor="middle" class="pbname">{escape(name)}</text></g>')
         low = cal.get("lower_below_z")
         where = place_label(place) + (" (lower level)" if low is not None and places[place][2] < low else "")
         legend.append(f"<li><b>{escape(', '.join(roster.get(s, s) for s in slugs))}:</b> {escape(where)}</li>")
     vx, vy, vw, vh = _crop(mp)
-    return (f'<figure class="pboard"><div class="pzoom"><button type="button" data-z="in" aria-label="Zoom in">+</button>'
+    return (f'<figure class="pboard" data-side="{side}"><div class="pzoom"><button type="button" data-z="in" aria-label="Zoom in">+</button>'
             f'<button type="button" data-z="out" aria-label="Zoom out">&minus;</button>'
             f'<button type="button" data-z="reset">Reset</button></div>'
             f'<svg viewBox="{vx} {vy} {vw} {vh}" data-home="{vx} {vy} {vw} {vh}" role="img" '

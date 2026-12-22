@@ -91,7 +91,7 @@ def leak_check(docs_dir: Path, private_names: set[str]) -> list[str]:
     private_names: every opponent and stand-in name, none of which may appear."""
     problems = []
     patterns = [(n, _word(n)) for n in private_names if _has_letters(n)]
-    for page in sorted(Path(docs_dir).rglob("*.html")):
+    for page in sorted(list(Path(docs_dir).rglob("*.html")) + list(Path(docs_dir).glob("assets/replays/*.js"))):
         text = html.unescape(re.sub(r"<[^>]+>", " ", page.read_text(encoding="utf-8")))
         rel = page.relative_to(docs_dir)
         if STEAMID_RE.search(text):

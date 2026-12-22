@@ -8,7 +8,7 @@ from pathlib import Path
 
 import markdown as md_lib
 
-from . import clips, clubhouse, deathmaps, playbook, charts, insights, matchlog, media, reportcard
+from . import callertools, clips, clubhouse, deathmaps, playbook, charts, insights, matchlog, media, reportcard
 from .data import (Match, match_label, match_type, motm, player_games, player_rows, player_totals,
                    roster_sid_names, team_record)
 from .privacy import (all_opponent_names, all_stand_in_names, display_name, opponent_map,
@@ -96,7 +96,16 @@ SITE_URL = "https://tr3bbys.github.io/mod-cs2/"
 SITE_DESC = "MOD's CS2 matches, broken down from the demos: results, player stats, reviews and the caller's playbook."
 
 
-def _shell(title: str, body: str, roster: list[dict], base: str, desc: str | None = None) -> str:
+# A different CS2 picture behind each page, all in the Dust2 tones (sitebuild/assets/bg).
+PAGE_BG = {"What's new": "dust2_1", "Caller": "mirage", "Clubhouse Stats": "inferno", "Practice": "ancient", "Help": "nuke"}
+PLAYER_BG = {"sy": "dust2_2", "dp": "dust2_3", "rosso": "anubis", "sandz": "cache", "treb": "dust2_1"}
+MAP_BG = {"de_ancient": "ancient", "de_anubis": "anubis", "de_cache": "cache", "de_dust2": "dust2_2",
+          "de_inferno": "inferno", "de_mirage": "mirage", "de_nuke": "nuke"}
+
+
+def _shell(title: str, body: str, roster: list[dict], base: str, desc: str | None = None,
+           bg: str | None = None) -> str:
+    bg = bg or PAGE_BG.get(title)
     links = [f'<a href="{base}index.html">Home</a>', f'<a href="{base}whatsnew.html">What\'s new</a>',
              f'<a href="{base}caller.html">Caller</a>', f'<a href="{base}clubhouse.html">Clubhouse</a>',
              f'<a href="{base}practice.html">Practice</a>']
@@ -118,7 +127,8 @@ def _shell(title: str, body: str, roster: list[dict], base: str, desc: str | Non
         '<meta property="og:type" content="website"><meta name="twitter:card" content="summary">'
         '<meta name="theme-color" content="#2FD8F0">'
         f'<link rel="icon" href="{base}assets/logo-small.png">'
-        f'<link rel="stylesheet" href="{base}assets/style.css?v={CSS_VERSION}"></head><body>'
+        f'<link rel="stylesheet" href="{base}assets/style.css?v={CSS_VERSION}"></head>'
+        + (f'<body class="bg-{bg}">' if bg else "<body>") +
         f'<header><a class="brand" href="{base}index.html"><img src="{base}assets/logo-small.png" alt="" class="logo">MOD</a>'
         '<input type="checkbox" id="navtoggle" class="navtoggle">'
         '<label for="navtoggle" class="navbtn" aria-label="Menu">Menu</label>'
@@ -1297,7 +1307,8 @@ def render_player(player: dict, team_matches: list[Match], profile_md: str,
         + "</section>"
     )
     return _shell(player["name"], body, roster, "../",
-                  f"{player['name']}'s CS2 stats for MOD across {t['matches']} games: report card, form, charts and reviews.")
+                  f"{player['name']}'s CS2 stats for MOD across {t['matches']} games: report card, form, charts and reviews.",
+                  bg=PLAYER_BG.get(player.get("slug", "")))
 
 
 
@@ -1562,7 +1573,8 @@ def render_match(match: Match, roster: list[dict], review_md: str | None,
     sc = match.summary["score"]
     return _shell(title, body, roster, "../",
                   f"MOD {sc['my_team']}-{sc['opponents']} on {map_label(match.map)} "
-                  f"({'won' if sc['result'] == 'win' else 'lost'}). Scoreboard, rounds and player breakdowns.")
+                  f"({'won' if sc['result'] == 'win' else 'lost'}). Scoreboard, rounds and player breakdowns.",
+                  bg=MAP_BG.get(match.map))
 
 
 # Sections of a profile kept off the public page: the running match log (the page
@@ -1646,7 +1658,7 @@ def render_clubhouse(matches: list[Match], roster: list[dict]) -> str:
                   desc="The five of us compared side by side, measure by measure, with what each one says about how we play.")
 
 
-def render_caller(caller_md: str, matches: list[Match], roster: list[dict]) -> str:
+def render_caller(caller_md: str, matches: list[Match], roster: list[dict], replays: set[str] | None = None) -> str:
     """The AI caller's playbook: a tab per map with its numbers, setup boards and notes."""
     maps = {"Nuke": "de_nuke", "Cache": "de_cache", "Dust2": "de_dust2", "Inferno": "de_inferno",
             "Mirage": "de_mirage", "Ancient": "de_ancient", "Anubis": "de_anubis"}
@@ -1685,7 +1697,8 @@ def render_caller(caller_md: str, matches: list[Match], roster: list[dict]) -> s
             body = re.sub(r"(?m)^(### (CT|T) side: where we stand now\n)",
                           lambda h: h.group(1) + "\n" + _spots_md(matches, mp, h.group(2), roster) + "\n", body)
         panels.append(f'<div class="tabpanel p-{slug}"><h2>{escape(title)}</h2>{stats}{note}'
-                      + playbook.boards_html(mp, roster) + render_markdown(body) + "</div>")
+                      + playbook.boards_html(mp, roster) + render_markdown(body)
+                      + (callertools.panel_html(matches, mp, roster, replays or set()) if mp else "") + "</div>")
         css.append(f"#{tid}:checked ~ .tabpanels .p-{slug} {{ display: block; }}"
                    f" #{tid}:checked ~ .tablabels label[for={tid}] {{ color: #FFFFFF; border-color: var(--cyan);"
                    f" background: rgba(47, 216, 240, .12); }}")
@@ -1696,7 +1709,7 @@ def render_caller(caller_md: str, matches: list[Match], roster: list[dict]) -> s
     open_tab = ("<script>(function(){var t=document.getElementById(location.hash.slice(1));"
                 "if(t&&t.classList.contains('tabradio')){t.checked=true;"
                 "var l=document.querySelector('.tablabels');if(l){setTimeout(function(){l.scrollIntoView();},0);}}})();</script>")
-    return _shell("Caller", body + playbook.ZOOM_SCRIPT + open_tab, roster, "")
+    return _shell("Caller", body + playbook.ZOOM_SCRIPT + callertools.page_script(roster) + open_tab, roster, "")
 
 
 

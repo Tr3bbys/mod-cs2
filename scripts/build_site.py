@@ -13,7 +13,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from sitebuild import render  # noqa: E402
+from sitebuild import callertools, render  # noqa: E402
 from sitebuild.data import load_matches, load_notes, load_roster, load_solo, roster_sid_names  # noqa: E402
 from sitebuild.privacy import all_opponent_names, all_stand_in_names, leak_check  # noqa: E402
 
@@ -69,7 +69,8 @@ def build(root: Path, out: Path) -> list[str]:
     caller = Path(__file__).resolve().parent / "sitebuild" / "caller.md"
     if caller.exists():
         _write(out / "caller.html",
-               render.render_caller(caller.read_text(encoding="utf-8"), matches, roster))
+               render.render_caller(caller.read_text(encoding="utf-8"), matches, roster,
+                                   callertools.write_replays(matches, roster, out / "assets" / "replays")))
     _write(out / "clubhouse.html", render.render_clubhouse(matches, roster))
     _write(out / "practice.html", render.render_practice(
         matches, roster, team_md, caller.read_text(encoding="utf-8") if caller.exists() else ""))
