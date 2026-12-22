@@ -6,6 +6,14 @@ an estimate and explains how it's worked out.
 
 ## 22 Dec 2026
 
+### Full reviews for our first 13 games
+
+- **Every player now has a full review in matches 1 to 13,** the games from 8 Dec. Until now those games only had Treb's.
+- **Each one uses the same layout as the newer reviews:** numbers, report card, what went well, what to work on, a practice focus and the caller's view.
+- **Where a game recorded positions, damage is read through the spot.** An anchor holding a site sees less action, so a lower ADR there isn't the same as a quiet game.
+
+*Why:* So every game on the site can be read for all five of us, not just the newer ones.
+
 ### The Caller page is now interactive
 
 - **Tap a player on a setup board** to see how every spot has gone for him on that map and side: rounds won, kills and early deaths.
