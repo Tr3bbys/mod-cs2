@@ -49,6 +49,9 @@ def _cross_match_scrub(md: str, matches: list[Match], roster: list[dict]) -> str
     return scrub_text(clean_profile(md), reps)
 
 
+MAPLOGO_DIR = Path(__file__).parent / "assets" / "maplogos"  # CS2's official map logos, from the game files
+
+
 def _available_maps() -> set[str]:
     return {p.stem for p in MAPS_DIR.glob("*.png")} if MAPS_DIR.exists() else set()
 
@@ -141,6 +144,10 @@ def _fmt(v, suffix: str = "") -> str:
 
 
 def _map_visual(map_name: str, cls: str, base: str, maps: set[str]) -> str:
+    logo = (map_name or "").replace("de_", "")
+    if logo and (MAPLOGO_DIR / f"{logo}.svg").exists():
+        return (f'<img class="{cls} maplogo" src="{base}assets/maplogos/{escape(logo)}.svg" '
+                f'alt="{escape(map_label(map_name))} logo" loading="lazy">')
     if map_name in maps:
         folder = "maps/thumbs" if cls == "thumb" else "maps"
         return (f'<img class="{cls}" src="{base}assets/{folder}/{escape(map_name)}.png" '
@@ -1667,7 +1674,10 @@ def render_caller(caller_md: str, matches: list[Match], roster: list[dict]) -> s
                  f'<div><span>T rounds won</span><b>{pct("T")}</b></div></div>'
                  + _sample_note(len(games), "games on this map"))
         inputs.append(f'<input type="radio" name="callertabs" id="{tid}" class="tabradio"{" checked" if i == 0 else ""}>')
-        icon = (f'<img class="tabmap" src="assets/maps/thumbs/{mp}.png" alt="">' if mp in _available_maps() else "")
+        logo = (mp or "").replace("de_", "")
+        icon = (f'<img class="tabmap maplogo" src="assets/maplogos/{logo}.svg" alt="">'
+                if mp and (MAPLOGO_DIR / f"{logo}.svg").exists()
+                else f'<img class="tabmap" src="assets/maps/thumbs/{mp}.png" alt="">' if mp in _available_maps() else "")
         labels.append(f'<label for="{tid}" class="tablabel">{icon}{escape(title)}</label>')
         note = _calls_age_note(body, len(games))
         body = _CALLS_AFTER.sub("", body)

@@ -6,6 +6,15 @@ an estimate and explains how it's worked out.
 
 ## 22 Dec 2026
 
+### New look: Dust2 colours and official map logos
+
+- **The site has a new Dust2 look:** sand and clay colours, a Dust2 background, bolder headings and a torn paint edge under the menu.
+- **Official CS2 map logos** now show on the caller tabs, the latest match, the matches list and each match review.
+- **New music:** Cinematic Journey by Sutton, from Pixabay.
+- **Every caller board now has all five of us.** rosso was missing from the Ancient T board, and Mirage T had no board. rosso now plays Middle on Ancient T, and on Mirage T Sy, dP^ and Treb hit B through Apartments while rosso takes Mid and SandZ takes Palace.
+
+*Why:* To make the site look and feel like CS2, and because it's 5v5, so every plan needs all five.
+
 ### Placings now read 1st, 2nd, 3rd
 
 - **Server placing is now written as a finishing place.** The best player in the server is "1st of 10", not "10/10".

@@ -4,14 +4,14 @@ from html import escape
 
 # Palette (dark), matching the MOD logo theme in style.css. T gold and CT blue pass the dataviz validator on BG
 # (lightness band, chroma, colour-blind separation, 3:1 mark contrast).
-BG = "#070B0F"
-SURFACE = "#0E151C"
-TEXT = "#E6EDF3"
-MUTED = "#9AA7B4"
-ACCENT = "#2FD8F0"
+BG = "#120C06"
+SURFACE = "#22180E"
+TEXT = "#F3E7CF"
+MUTED = "#C7B391"
+ACCENT = "#5CC2B5"  # Dust2 door green-blue, so it stands apart from the gold goal line
 T_GOLD = "#E0A23A"
 CT_BLUE = "#4C9BFF"
-GRID = "#1E2A33"
+GRID = "#3A2A18"
 SOLO_PURPLE = "#B39DDB"
 FACEIT_PINK = "#F06292"
 # Match type colours: all five of us, two to four of us, one of us on his own.

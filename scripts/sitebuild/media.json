@@ -2,7 +2,7 @@
   "_how": "music.file: an mp3 in scripts/sitebuild/assets. play_of_month: newest first; url is a YouTube or Streamable link, or use file for an mp4 in scripts/sitebuild/assets/clips.",
   "music": {
     "file": "music.mp3",
-    "credit": "Music: Epic by HitsLab, from Pixabay"
+    "credit": "Music: Cinematic Journey by Sutton, from Pixabay"
   },
   "play_of_month": []
 }
