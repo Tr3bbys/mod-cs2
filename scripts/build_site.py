@@ -117,6 +117,7 @@ def build(root: Path, out: Path) -> list[str]:
         shutil.copy2(png, out / "assets" / "maps" / png.name)
         _thumb(png, out / "assets" / "maps" / "thumbs" / png.name)
     (out / ".nojekyll").write_text("", encoding="utf-8")
+    (out / "CNAME").write_text(render.SITE_DOMAIN + "\n", encoding="utf-8")
     return leak_check(out, all_opponent_names(everyone) | all_stand_in_names(everyone, sids))
 
 

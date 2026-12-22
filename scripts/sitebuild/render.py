@@ -104,7 +104,8 @@ def _ai_note() -> str:
     return f'<p class="ainote"><b>Written by AI</b> {escape(AI_NOTE)}</p>'
 
 
-SITE_URL = "https://tr3bbys.github.io/mod-cs2/"
+SITE_URL = "https://www.pro-hl.com/"
+SITE_DOMAIN = "www.pro-hl.com"   # written to docs/CNAME so GitHub Pages serves the site on our own domain
 SITE_DESC = "MOD's CS2 matches, broken down from the demos: results, player stats, reviews and the caller's playbook."
 
 

@@ -6,6 +6,12 @@ rough guide and explains how it's worked out.
 
 ## 22 Dec 2026
 
+### Our own web address
+
+- **The site now lives at www.pro-hl.com.** The old address still works and takes you there.
+
+*Why:* An address that's ours and easy to remember.
+
 ### Both web addresses, and Dust2 means Dust2
 
 - **www.Pro-HL.com and www.TeamMOD.co.uk** now sit side by side at the top of every page.
