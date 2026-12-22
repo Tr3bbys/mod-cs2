@@ -22,7 +22,7 @@ from .data import Match
 PKG = Path(__file__).resolve().parent
 ORDER = ["Firepower", "Aim", "Opening duels", "Trading", "Staying alive", "Utility"]
 # Roles the team gives a player, shown beside what the demos show. Set by the team, not measured.
-TEAM_ROLES = {"sy": {"T": "Lurker"}}
+TEAM_ROLES: dict[str, dict[str, str]] = {}
 BANDS = [(10000, 14999), (15000, 19999), (20000, 24999), (25000, 99999)]
 GUIDE_MIN = 20         # player-games behind a goal before it is more than a guide
 GOAL_MIN = 10          # player-games needed before a band's goal is shown for an attribute
@@ -201,6 +201,15 @@ def _premier_how(est: dict | None, model: dict | None) -> str:
             f"{escape(insights.FACEIT_GUIDE_SOURCE)} as a rough guide only.</p>")
 
 
+# How each name is signed on the shirt. A small r at the start doesn't read as an R in the
+# handwriting font, so rosso signs with a capital.
+SIGNATURES = {"rosso": "Rosso"}
+
+
+def signature(player: dict) -> str:
+    return SIGNATURES.get(player["slug"], player["name"].replace("\u272a", "").strip())
+
+
 def section_html(player: dict, matches: list[Match], team_matches: list[Match], roster: list[dict],
                  leetify: str | None = None) -> str:
     ids = player.get("steamids", [player["steamid"]])
@@ -283,7 +292,9 @@ def section_html(player: dict, matches: list[Match], team_matches: list[Match], 
         if ct:
             sides += (f'<p class="clutchline">Clutches won: <b>{cw} of {ct}</b> ({round(100 * cw / ct)}%). '
                       f'Team: {tw} of {tt} ({round(100 * tw / tt)}%).</p>')
-        style_html = (f'<div class="stylecard"><img class="shirt" src="../assets/shirts/{escape(player["slug"])}.webp" '
+        style_html = (f'<div class="stylecard pc-{escape(player["slug"])}">'
+                      f'<span class="sig" aria-hidden="true">{escape(signature(player))}</span>'
+                      f'<img class="shirt" src="../assets/shirts/{escape(player["slug"])}.webp" '
                       f'alt="{escape(player["name"])} MOD shirt" loading="lazy"><div><h3>Playing style</h3>{sides}'
                       f'<p class="fit">Matches or beats the goal on <b class="fitn">{fit(default) if default else ""}</b> '
                       'attributes</p></div></div>')

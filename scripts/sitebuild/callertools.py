@@ -409,8 +409,12 @@ SCRIPT = r"""<script>
     var timeEl = rp.querySelector('.rtime'), cur = null, timer = null;
     function load(id, then) {
       if (window.MODREPLAY && MODREPLAY[id]) return then(MODREPLAY[id]);
-      var s = document.createElement('script'); s.src = 'assets/replays/' + id + '.js';
-      s.onload = function () { then(MODREPLAY[id]); }; document.head.appendChild(s);
+      // Replays are scrambled with the team code; the unlocked Caller page knows how to open them.
+      fetch('assets/replays/' + id + '.txt').then(function (r) { return r.text(); }).then(function (t) {
+        var p = t.split('.'); return window.modUnscramble(p[0], p[1]);
+      }).then(function (s) {
+        window.MODREPLAY = window.MODREPLAY || {}; MODREPLAY[id] = JSON.parse(s); then(MODREPLAY[id]);
+      });
     }
     function pickGame() {
       stop();

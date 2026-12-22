@@ -6,6 +6,33 @@ rough guide and explains how it's worked out.
 
 ## 22 Dec 2026
 
+### Team only pages
+
+- **New Team menu** with Caller, Practice and Write a post.
+- **Caller and Practice now need the team code.** Enter it once on each device and they open as normal. Opponents only see a code box.
+- **The round replays on the Caller page are locked the same way.**
+
+*Why:* The site is public now, and our plans and spots are for us, not the teams we play.
+
+### A new look
+
+- **The home page opens with a bang.** A bomb blows a hole in a wall drawn in your theme's colours, and each of us jumps out and signs our name. It plays once a visit. Skip it, or play it again with the button.
+- **Icons on the menu,** in your theme's colour, and each player's shirt next to their name in the Players menu.
+- **Your shirt on your page is signed** with your name.
+- **Sy's page no longer shows a planned team role** next to his playing style.
+
+*Why:* To give the site more character, and to keep player pages to what the demos show.
+
+### Player blogs
+
+- **Every player can now have an About section and posts on their own page.**
+- **Tap Write a post** on your page or in the Team menu. Enter the team code once, tap your shirt, write it, add up to 6 photos and check the preview.
+- **Send to Treb** opens your phone's Share menu, so you can send it the way you normally message him. It goes live once he approves it.
+- **Each post gets its own page,** so you can share the link.
+- **Each post has a Post ID** at the bottom. To change or remove a post, send Treb the ID.
+
+*Why:* So the site has your own words on it, not just the numbers.
+
 ### Our own web address
 
 - **The site now lives at www.pro-hl.com.** The old address still works and takes you there.

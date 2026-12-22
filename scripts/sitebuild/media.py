@@ -50,7 +50,12 @@ def music_html(base: str) -> str:
   a.volume = %s;
   // On unless the visitor has turned it off. Browsers only allow sound after a tap or click,
   // so if the first try is blocked it starts on the first tap or key press anywhere.
-  var want = localStorage.getItem('modMusic') !== 'off';
+  // Saving can be blocked by some privacy settings; the music still works, it just won't remember.
+  var ls = {
+    get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  };
+  var want = ls.get('modMusic') !== 'off';
   function track() {
     var t = document.documentElement.getAttribute('data-theme') || '';
     return a.getAttribute('data-t-' + t) ? t : '';
@@ -61,25 +66,25 @@ def music_html(base: str) -> str:
     var t = track(), u = t ? a.getAttribute('data-t-' + t) : a.dataset.main;
     var id = t ? u.split('/').pop().split('?')[0].replace(/^music-|\.mp3$/g, '') : '';
     if (a.dataset.track === id && a.getAttribute('src')) return false;
-    if (a.getAttribute('src')) localStorage.setItem(key(), a.currentTime);
+    if (a.getAttribute('src')) ls.set(key(), a.currentTime);
     a.dataset.track = id; a.src = u;
     delete a.dataset.seeked; return true;
   }
   function show() { b.textContent = want ? 'Music: on' : 'Music: off'; b.setAttribute('aria-pressed', want); }
   function start() {
     if (!want || !a.paused) return;
-    if (!a.dataset.seeked) { a.currentTime = parseFloat(localStorage.getItem(key()) || 0); a.dataset.seeked = 1; }
+    if (!a.dataset.seeked) { a.currentTime = parseFloat(ls.get(key()) || 0); a.dataset.seeked = 1; }
     a.play().catch(function () {});
   }
   b.addEventListener('click', function (e) {
     e.stopPropagation();
-    want = !want; localStorage.setItem('modMusic', want ? 'on' : 'off');
+    want = !want; ls.set('modMusic', want ? 'on' : 'off');
     if (want) start(); else a.pause();
     show();
   });
   ['pointerdown', 'keydown'].forEach(function (t) { document.addEventListener(t, start); });
   document.addEventListener('modtheme', function () { if (load()) { a.pause(); start(); } });
-  window.addEventListener('pagehide', function () { localStorage.setItem(key(), a.currentTime); });
+  window.addEventListener('pagehide', function () { ls.set(key(), a.currentTime); });
   document.querySelectorAll('.potm video').forEach(function (v) {
     v.addEventListener('play', function () { a.pause(); });
   });

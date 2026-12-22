@@ -10,7 +10,7 @@ from pathlib import Path
 
 import markdown as md_lib
 
-from . import octagon, themes, callertools, clips, clubhouse, deathmaps, playbook, charts, insights, matchlog, media, reportcard, roles
+from . import blog, intro, teamlock, octagon, themes, callertools, clips, clubhouse, deathmaps, playbook, charts, insights, matchlog, media, reportcard, roles
 from .data import (Match, match_label, match_type, motm, player_games, player_rows, player_totals,
                    roster_sid_names, team_record)
 from .privacy import (all_opponent_names, all_stand_in_names, display_name, opponent_map,
@@ -145,18 +145,27 @@ def _variant(title: str) -> int:
 
 
 def _shell(title: str, body: str, roster: list[dict], base: str, desc: str | None = None,
-           bg: str | None = None) -> str:
+           bg: str | None = None, top: str = "") -> str:
     bg = bg or PAGE_BG.get(title)
     body = _keep_name_case(body, roster)
-    links = [f'<a href="{base}index.html">Home</a>', f'<a href="{base}whatsnew.html">What\'s new</a>',
-             f'<a href="{base}caller.html">Caller</a>', f'<a href="{base}clubhouse.html">Clubhouse</a>',
-             f'<a href="{base}practice.html">Practice</a>']
-    players = "".join(f'<a class="pc-{p["slug"]}" href="{base}players/{p["slug"]}.html">{escape(p["name"])}</a>'
+    def ic(name: str) -> str:
+        url = f"{base}assets/icons/{name}.png"
+        return f'<i class="ni" style="-webkit-mask-image:url({url});mask-image:url({url})" aria-hidden="true"></i>'
+    players = "".join(f'<a class="pc-{p["slug"]}" href="{base}players/{p["slug"]}.html">'
+                      f'<img class="nshirt" src="{base}assets/shirts/{p["slug"]}-small.webp" alt="">{escape(p["name"])}</a>'
                       for p in roster)
-    links.append('<div class="navdrop"><button type="button" class="navdroplabel" aria-haspopup="true">Players</button>'
-                 f'<div class="navmenu">{players}</div></div>')
-    links.append(f'<a href="{base}index.html#matches">Matches</a>')
-    links.append(f'<a href="{base}help.html">Help</a>')
+    links = [f'<a href="{base}index.html">{ic("home")}Home</a>',
+             f'<a href="{base}whatsnew.html">{ic("new")}What\'s new</a>',
+             f'<a href="{base}clubhouse.html">{ic("clubhouse")}Clubhouse</a>',
+             '<div class="navdrop navplayers"><button type="button" class="navdroplabel" aria-haspopup="true">'
+             f'{ic("players")}Players</button><div class="navmenu">{players}</div></div>',
+             '<div class="navdrop navteam"><button type="button" class="navdroplabel" aria-haspopup="true">'
+             f'{ic("team")}Team</button><div class="navmenu">'
+             f'<a href="{base}caller.html">{ic("caller")}Caller</a>'
+             f'<a href="{base}practice.html">{ic("practice")}Practice</a>'
+             f'<a class="navwrite" href="{base}write.html">{ic("new")}Write a post</a></div></div>',
+             f'<a href="{base}index.html#matches">{ic("matches")}Matches</a>',
+             f'<a href="{base}help.html">{ic("help")}Help</a>']
     return (
         "<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"utf-8\">"
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
@@ -176,7 +185,7 @@ def _shell(title: str, body: str, roster: list[dict], base: str, desc: str | Non
         '<input type="checkbox" id="navtoggle" class="navtoggle">'
         '<label for="navtoggle" class="navbtn" aria-label="Menu">Menu</label>'
         f'<nav>{"".join(links)}</nav>{themes.picker_html()}{media.music_html(base)}</header>'
-        f"<main>{body}</main>"
+        f"{top}<main>{body}</main>"
         '<div class="graffwall" aria-hidden="true"></div>'
         "<footer>Numbers come from the match demos. Opponents are shown as Opponent 1 to 5.<br>"
         "Coach's notes, reviews and caller's views are written by AI and can get things wrong."
@@ -993,7 +1002,7 @@ def render_home(matches: list[Match], roster: list[dict], team_md: str,
     desc = (f"MOD CS2 record {rec_['wins']}-{rec_['losses']} over {len(matches)} matches."
             + (f" Latest: {map_label(last_.map)} {last_.summary['score']['my_team']}-{last_.summary['score']['opponents']}."
                if last_ else ""))
-    return _shell("Home", body, roster, "", desc)
+    return _shell("Home", body, roster, "", desc, top=intro.intro_html(roster))
 
 
 
@@ -1261,7 +1270,8 @@ LEETIFY = {
 
 
 def render_player(player: dict, team_matches: list[Match], profile_md: str,
-                  roster: list[dict] | None = None, solo: list[Match] | None = None) -> str:
+                  roster: list[dict] | None = None, solo: list[Match] | None = None,
+                  blog_dir: Path = blog.BLOG_DIR) -> str:
     """His page covers every game he played: team games plus his own solo and FACEIT games
     (marked by type). Premier sections use team games only, the solo Premier games aside."""
     roster = roster or [player]
@@ -1339,6 +1349,8 @@ def render_player(player: dict, team_matches: list[Match], profile_md: str,
         f'<div><h1>{escape(player["name"])}{_flag_html(player["slug"], "../")}</h1><p>MOD player profile</p></div></div>'
         # The overview stays open; everything else starts closed, a tap away.
         + octagon.section_html(player, matches, team_matches, roster, LEETIFY.get(player["slug"]))
+        # His own About section and posts, written by him and approved by Treb.
+        + blog.profile_html(player, "../", blog_dir, _fold)
         + _player_card_html(player, matches, t, kd)
         + _start_here_html(player, matches, roster)
         + _form_html(matches, ids)
@@ -1947,6 +1959,11 @@ def render_help(roster: list[dict], matches: list[Match] | None = None) -> str:
         ("Written by AI", "Coach's notes, reviews, caller's views and practice focuses are written by AI from the "
                           "demos, and can get things wrong. The numbers are counted straight from the demos."),
         ("Opponents", "Shown as Opponent 1 to 5. Their names stay off the site."),
+        ("Team menu", "Caller, Practice and Write a post are in the Team menu. Caller and Practice are for the team "
+                      "only: enter the team code once on each device to open them. Ask Treb for the code."),
+        ("Player blogs", "Each player can write an About section and posts on their own page. Tap Write a post, "
+                         "enter the team code, write it and send it to Treb. It goes live once he approves it. "
+                         "To change or remove a post, send Treb its Post ID, shown at the bottom of the post."),
         ("Themes", "Pick one from the Theme menu at the top: Dust2, a map, or Pro-HL. It changes the colours and "
                    "background, and your browser remembers it."),
         ("Music", "On by default, quietly, from your first tap or click. The Music button turns it off, and the "
@@ -1964,3 +1981,16 @@ def render_help(roster: list[dict], matches: list[Match] | None = None) -> str:
             + _fold("<section><h2>Maps and the caller</h2>" + dl(maps) + "</section>")
             + _fold("<section><h2>About the site</h2>" + dl(site) + "</section>"))
     return _shell("Help", body, roster, "", "What every number and label on the MOD site means.")
+
+
+def render_post(player: dict, post: "blog.Post", roster: list[dict]) -> str:
+    """A player's post on its own page, so it can be shared as a link."""
+    return _shell(f"{post.title} by {player['name']}", blog.post_body(player, post, "../../../"), roster, "../../../",
+                  f"{post.title}: a post by {player['name']} of MOD.",
+                  bg=PLAYER_BG.get(player.get("slug", "")))
+
+
+def render_write(roster: list[dict]) -> str:
+    """The page where a player writes a post or About section and sends it to Treb."""
+    return _shell("Write a post", blog.write_body(roster, "") + f"<script>{teamlock.KEY_JS}</script>", roster, "",
+                  "Write a post or About section for your MOD player page.")

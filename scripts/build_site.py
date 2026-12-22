@@ -13,7 +13,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from sitebuild import callertools, render  # noqa: E402
+from sitebuild import blog, callertools, render, teamlock  # noqa: E402
 from sitebuild.data import load_matches, load_notes, load_roster, load_solo, roster_sid_names  # noqa: E402
 from sitebuild.privacy import all_opponent_names, all_stand_in_names, leak_check  # noqa: E402
 
@@ -57,6 +57,8 @@ def build(root: Path, out: Path) -> list[str]:
     solo_all = [m for games in solo.values() for m in games]
     roster = load_roster(root / "team.json")
     notes = load_notes(root / "reports")
+    # Team only pages are scrambled with the team code. No code, no build: never publish them open.
+    code = teamlock.team_code(root)
     out.mkdir(parents=True, exist_ok=True)
     _clear(out)
 
@@ -75,10 +77,16 @@ def build(root: Path, out: Path) -> list[str]:
     _write(out / "practice.html", render.render_practice(
         matches, roster, team_md, caller.read_text(encoding="utf-8") if caller.exists() else ""))
     _write(out / "help.html", render.render_help(roster, matches))
+    _write(out / "write.html", render.render_write(roster))
     for p in roster:
         profile_md = (root / p["profile_path"]).read_text(encoding="utf-8")
         _write(out / "players" / f'{p["slug"]}.html',
-               render.render_player(p, matches, profile_md, roster, solo=solo.get(p["slug"], [])))
+               render.render_player(p, matches, profile_md, roster, solo=solo.get(p["slug"], []),
+                                    blog_dir=blog.BLOG_DIR))
+        # His posts, each on its own page so it can be shared.
+        for post in blog.load_posts(p["slug"], blog.BLOG_DIR):
+            _write(out / "players" / p["slug"] / "posts" / f"{post.folder}.html",
+                   render.render_post(p, post, roster))
     sids = roster_sid_names(roster)
     for i, m in enumerate(matches, 1):
         review = m.review_path.read_text(encoding="utf-8") if m.review_path else None
@@ -116,9 +124,18 @@ def build(root: Path, out: Path) -> list[str]:
     for png in (PKG / "maps").glob("*.png"):
         shutil.copy2(png, out / "assets" / "maps" / png.name)
         _thumb(png, out / "assets" / "maps" / "thumbs" / png.name)
+    # Photos from the players' About sections and posts.
+    if blog.BLOG_DIR.is_dir():
+        for f in blog.BLOG_DIR.rglob("*.webp"):
+            dest = out / "assets" / "blog" / f.relative_to(blog.BLOG_DIR)
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(f, dest)
     (out / ".nojekyll").write_text("", encoding="utf-8")
     (out / "CNAME").write_text(render.SITE_DOMAIN + "\n", encoding="utf-8")
-    return leak_check(out, all_opponent_names(everyone) | all_stand_in_names(everyone, sids))
+    # The privacy check reads the pages while they're still readable, then the Team pages are scrambled.
+    problems = leak_check(out, all_opponent_names(everyone) | all_stand_in_names(everyone, sids))
+    teamlock.lock_site(out, code)
+    return problems
 
 
 def main() -> int:
