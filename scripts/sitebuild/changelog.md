@@ -6,6 +6,14 @@ rough guide and explains how it's worked out.
 
 ## 22 Dec 2026
 
+### A shorter home page
+
+- **The latest 10 matches show,** with older ones one tap away.
+- **Less to read:** the mission, form cards and tiles are shorter, and the team average chart folds away.
+- **A new tile for the most man of the match awards.** The average Premier tile is gone, as the mission already shows it.
+
+*Why:* So a visitor sees where we stand at a glance without scrolling through every game.
+
 ### Player profiles, Football Manager style
 
 - **A new Attributes panel at the top of every player page:** six attributes scored 1 to 10, drawn as a shape like Football Manager, with the numbers listed beside it. Only attributes we can measure for every player in the server are shown.

@@ -686,3 +686,8 @@ td { font-variant-numeric: tabular-nums; }
 .teamrole { flex-basis: 100%; font-size: .85rem; color: var(--steel); padding-left: .2rem; }
 .teamrole b { font-size: .95rem; color: #F0D9A8; }
 .stylecard .clutchline { margin: .45rem 0 0; font-size: .92rem; }
+
+/* ---- Small folds inside a section (home page) ---- */
+details.minifold { margin-top: .8rem; }
+details.minifold > summary { cursor: pointer; font-weight: 700; color: var(--cyan); padding: .4rem 0; }
+details.minifold > summary:hover { color: #fff; }

@@ -663,13 +663,10 @@ def _home_tiles(matches: list[Match], roster: list[dict] | None = None) -> str:
     for m in matches:
         k = kinds.setdefault(match_type(m, roster or []), [0, 0])
         k[0 if m.summary["score"]["result"] == "win" else 1] += 1
-    split = ", ".join(f"{name} {w}-{l}" for name, (w, l) in kinds.items()) if roster else ""
-    tiles = [(f'{rec["wins"]}-{rec["losses"]}', f"Record ({len(matches)} matches)" + (f": {split}" if split else ""))]
-    prems = [insights.latest_premier(matches, [p["steamid"]])[0] for p in roster or []]  # main accounts
-    prems = [v for v in prems if v]
-    if prems:
-        tiles.append((f"{round(sum(prems) / len(prems)):,}",
-                      f"Average Premier rating (each player's latest, {len(prems)} players)"))
+    names = {"MOD": "all five of us", "Part MOD": "with a stand-in"}
+    split = ", ".join(f"{names.get(name, name)} {w}-{l}" for name, (w, l) in kinds.items()) if roster else ""
+    # The team's average Premier is in the mission panel above, so it isn't repeated here.
+    tiles = [(f'{rec["wins"]}-{rec["losses"]}', f"Record, {len(matches)} matches" + (f" ({split})" if split else ""))]
     last = matches[-5:]
     if last:
         won = last[-1].summary["score"]["result"] == "win"
@@ -689,13 +686,26 @@ def _home_tiles(matches: list[Match], roster: list[dict] | None = None) -> str:
         worst = min(maps, key=lambda t_: (rate(t_), -(t_[1] + t_[2])))
         tiles.append((f"{escape(map_label(best[0]))} {best[1]}-{best[2]}", f"Best map ({best[1] + best[2]} games, a guide only)" if best[1] + best[2] < insights.SAMPLE_MIN else "Best map"))
         tiles.append((f"{escape(map_label(worst[0]))} {worst[1]}-{worst[2]}", f"Worst map ({worst[1] + worst[2]} games, a guide only)" if worst[1] + worst[2] < insights.SAMPLE_MIN else "Worst map"))
+    if roster:
+        sids = roster_sid_names(roster)
+        counts: dict[str, int] = {}
+        for m in matches:
+            p_ = motm(m, sids)
+            if p_ is not None:
+                name = display_name(m, p_, sids)
+                counts[name] = counts.get(name, 0) + 1
+        if counts:
+            top = max(counts.values())
+            leaders = [n for n, c in counts.items() if c == top]
+            tiles.append((f"{escape(' and '.join(leaders))} {top}",
+                          f"Most man of the match awards ({len(matches)} matches)"))
     tot = {"CT": [0, 0], "T": [0, 0]}
     for d in insights.side_trends(matches).values():
         for s in tot:
             tot[s][0] += d[s][0]; tot[s][1] += d[s][1]
     if tot["CT"][1] and tot["T"][1]:
         tiles.append((f'CT {100 * tot["CT"][0] / tot["CT"][1]:.0f}%  T {100 * tot["T"][0] / tot["T"][1]:.0f}%',
-                      f'Rounds won ({tot["CT"][0]} of {tot["CT"][1]} on CT, {tot["T"][0]} of {tot["T"][1]} on T)'))
+                      f'Rounds won by side'))
     return ('<section class="tiles hometiles">' + "".join(
         f'<div class="tile"><span class="big{" badges" if "badge" in big else ""}">{big}</span><span>{small}</span></div>'
         for big, small in tiles)
@@ -729,21 +739,15 @@ def _in_form_html(matches: list[Match], roster: list[dict]) -> str:
             ten = scores[-GUIDE_LAST:]
             t10 = sum(ten) / len(ten)
             lines = (f'<span class="fnum"><b>{every:.1f}</b> all {len(scores)} games</span>'
-                     f'<span class="fnum guide">{t10:.1f} last {len(ten)}, a guide only</span>'
-                     f'<span class="small">Form starts at {need} games ({len(scores)} so far)</span>'
-                     f'<span class="formbar" aria-hidden="true"><span style="width:{100 * len(scores) / need:.0f}%">'
-                     "</span></span>")
+                     f'<span class="fnum guide">{t10:.1f} last {len(ten)}, a guide only</span>')
         cards.append((-round(headline, 1),
             f'<a class="formcard" href="players/{p["slug"]}.html">'
             f'{_player_logo(p["slug"], "", "chiplogo", small=True)}<span class="fname">{escape(p["name"])}</span>'
             + lines + "</a>"))
     cards = [html for _key, html in sorted(cards, key=lambda c: c[0])]  # highest score first; ties keep roster order
     return ("<section><h2>Players: who's in form</h2>"
-            f"<p>Form compares a player's overall report card score in his last {FORM_LAST} games with the "
-            f"{FORM_LAST} before them, because fewer games can swing a lot through luck alone. Up or down means "
-            f"a change of at least {FORM_LEVEL}. Until a player has {need} games, his card shows his score across "
-            f"all his games, his last {GUIDE_LAST} as a rough guide only, and how close he is. "
-            "Highest score first. Click a card for his page.</p>"
+            f'<p class="small">Overall score out of 10, best first. Form (last {FORM_LAST} games against the '
+            f"{FORM_LAST} before) starts once a player has {need} games. Tap a card for his page.</p>"
             f'<div class="formcards">{"".join(cards)}</div></section>')
 
 
@@ -866,15 +870,17 @@ def _mission_html(matches: list[Match], roster: list[dict]) -> str:
     return (f'<section class="mission"><h2>Our mission</h2><p class="missiontext">{escape(g["statement"])}</p>'
             f'<div class="goalteam"><span class="big">{avg:,.0f}</span> <span>of {team_goal:,} team average</span>'
             f'<span class="bar" aria-hidden="true"><span class="fill avg" style="width:{pct:.0f}%"></span></span>'
-            f'<p>{pct:.0f}% of the way, {max(0, team_goal - avg):,.0f} to go. '
-            f'{reached} of {len(now)} players above {each_goal:,}. '
-            f"Since ratings were first recorded (match {n0}) the team average is {move}.</p></div>"
+            f'<p>{max(0, team_goal - avg):,.0f} to go. {reached} of {len(now)} players above {each_goal:,}. '
+            f"Team average {move} since match {n0}.</p></div>"
             f'<h3>Each player: goal {each_goal:,}</h3>{"".join(rows)}'
-            f'<h3 class="gap">Team average by match</h3>'
+            '<details class="minifold"><summary>Team average by match</summary>'
             + charts.trend_chart(history, "Team average Premier", y_max=team_goal * 1.1, goal=team_goal)
             + '<p class="legend chartnote">Each point is the average of everyone\'s latest Premier rating after '
-            f"that game. The gold dashed line is the goal. Ratings come from the demos, main accounts only, "
-            f"and the first {n0 - 1} games didn't record them. Goal set {escape(g.get('set', ''))}.</p></section>")
+            f"that game, main accounts only. The first {n0 - 1} games didn't record ratings. "
+            f"Goal set {escape(g.get('set', ''))}.</p></details></section>")
+
+HOME_MATCHES = 10  # matches shown open on the home page; the rest sit one tap away
+
 
 def render_home(matches: list[Match], roster: list[dict], team_md: str,
                 notes: dict | None = None) -> str:
@@ -914,8 +920,11 @@ def render_home(matches: list[Match], roster: list[dict], team_md: str,
         + _fold('<section class="prose">'
                 + render_markdown(_cross_match_scrub(public_sections(team_md), matches, roster))
                 + "</section>", "Team notes (written by AI)")
-        + '<section id="matches"><h2>Matches (newest first)</h2>'
-        + _table(["", "Match", "Score", "MOTM"], match_rows, "matches")
+        + '<section id="matches"><h2>Latest matches</h2>'
+        + _table(["", "Match", "Score", "Man of the match"], match_rows[:HOME_MATCHES], "matches")
+        + (f'<details class="minifold"><summary>Older matches ({len(match_rows) - HOME_MATCHES})</summary>'
+           + _table(["", "Match", "Score", "Man of the match"], match_rows[HOME_MATCHES:], "matches")
+           + "</details>" if len(match_rows) > HOME_MATCHES else "")
         + f'<p class="legend">{escape(MOTM_RULE)}</p>'
         + "</section>"
     )
