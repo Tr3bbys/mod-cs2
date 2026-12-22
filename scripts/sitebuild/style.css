@@ -847,3 +847,16 @@ html[data-theme="prohl"] body::before {
   color: rgba(255, 255, 255, .13); -webkit-text-stroke: 2px rgba(255, 255, 255, .2);
   transform: rotate(-6deg);
 }
+
+/* Player page: sections grouped under one closed heading, each with its own sub-heading. */
+.subsec + .subsec { margin-top: 1.6rem; padding-top: 1rem; border-top: 1px solid var(--edge-soft); }
+.subsec > h3:first-child { margin-top: .2rem; }
+.subsec h4 { margin: 1.2rem 0 .4rem; font: 600 .95rem/1.3 "Oswald", "Inter", sans-serif; letter-spacing: .04em;
+  text-transform: uppercase; color: var(--steel); }
+@media (max-width: 600px) {
+  .pcard { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: .6rem; }
+  .pcard .tile { padding: .8rem .8rem; }
+  .pcard .tile .big { font-size: 1.5rem; }
+  .pcard .tile span:not(.big) { font-size: .8rem; }
+  .pbar .pbtick, .pbar .pblabel { font-size: 24px; }
+}

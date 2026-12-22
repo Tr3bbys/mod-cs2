@@ -6,6 +6,16 @@ rough guide and explains how it's worked out.
 
 ## 22 Dec 2026
 
+### A shorter player page
+
+- **Four headline tiles instead of five,** two to a row on a phone. Premier now and your best are on one tile.
+- **The Premier bar says in one line** whether your actual rating fits how you play. How it's worked out, and the rough FACEIT level, are under How this works.
+- **Shorter intros** on the form guide and rank history.
+- **Fewer headings further down: 7 instead of 15.** Coach's notes come first, then Strengths and how to improve, All the numbers, the charts, Positions and where he dies, Clip moments and Matches. Nothing has been taken away, only grouped.
+- **Map areas read properly,** like Bombsite B and CT Spawn.
+
+*Why:* So you can see how a player is doing in one screen, with the detail a tap away.
+
 ### Pick your theme, plus shirts and flags
 
 - **Choose a theme from the menu at the top:** Dust2, Mirage, Inferno, Nuke, Ancient, Anubis, Cache or Pro-HL. Each one changes the colours and the background picture. Your browser remembers your choice.

@@ -566,12 +566,10 @@ def _form_guide_table(f: dict) -> str:
     fmt = lambda v, spec: spec.format(v) if v is not None else "n/a"
     n = f["guide"]
     return (f"<h3>Last {n} games, a guide only</h3>"
-            f"<p>A quick look at his last {n} games against all {f['games']} of his games. Ten games is a small "
-            "sample, so treat this as a hint, not a verdict.</p>"
             + _table(["Measure", f"Last {n} games", f"All {f['games']} games"],
                      [["Rating 1.0", fmt(f["rating"][0], "{:.2f}"), fmt(f["rating"][1], "{:.2f}")],
                       ["ADR", fmt(f["adr"][0], "{:.1f}"), fmt(f["adr"][1], "{:.1f}")],
-                      ["Average finish in the server (1st is best)", fmt(_finish(f["placing"][0]), "{:.1f}"), fmt(_finish(f["placing"][1]), "{:.1f}")]])
+                      ["Average finish (1st is best)", fmt(_finish(f["placing"][0]), "{:.1f}"), fmt(_finish(f["placing"][1]), "{:.1f}")]])
             + _sample_note(n))
 
 
@@ -581,10 +579,8 @@ def _form_html(matches: list[Match], ids) -> str:
         return ""
     if f.get("building"):
         return ("<section><h2>Form guide</h2>"
-                f"<p>Form compares his last {f['last']} games with the {f['last']} before them, because fewer "
-                f"games than that can swing a lot through luck alone. He has {f['games']} games so far, so this "
-                f"starts at {f['need']}. Until then, the trend line on the overall score chart below is the "
-                "best guide to how he's moving.</p>"
+                f"<p>Full form (his last {f['last']} games against the {f['last']} before) starts at "
+                f"{f['need']} games. He has {f['games']}.</p>"
                 + (_form_guide_table(f) if f.get("guide") else "") + "</section>")
     row = lambda lab, pair, fmt: [lab, fmt.format(pair[0]) if pair[0] is not None else "n/a",
                                   fmt.format(pair[1]) if pair[1] is not None else "n/a"]
@@ -593,7 +589,7 @@ def _form_html(matches: list[Match], ids) -> str:
             "more than luck alone usually explains.</p>"
             + _table(["Measure", f"Last {f['last']} games", f"The {f['last']} before"],
                      [row("Rating 1.0", f["rating"], "{:.2f}"), row("ADR", f["adr"], "{:.1f}"),
-                      row("Average finish in the server (1st is best)", (_finish(f["placing"][0]), _finish(f["placing"][1])), "{:.1f}")]) + "</section>")
+                      row("Average finish (1st is best)", (_finish(f["placing"][0]), _finish(f["placing"][1])), "{:.1f}")]) + "</section>")
 
 
 def _overall_table_html(matches: list[Match], roster: list[dict]) -> str:
@@ -850,6 +846,26 @@ def _start_here_html(player: dict, matches: list[Match], roster: list[dict]) -> 
             f"{render_markdown(text)}</section>")
 
 
+def _area(name: str) -> str:
+    """The game's area names, spaced for reading: BombsiteA to Bombsite A, CTSpawn to CT Spawn."""
+    return re.sub(r"(?<=[a-z])(?=[A-Z0-9])|(?<=[A-Z])(?=[A-Z][a-z])", " ", name)
+
+
+def _group(title: str, parts: list[str]) -> str:
+    """Several sections under one closed heading: each keeps its own heading, one level down."""
+    inner = []
+    for p in parts:
+        if not p:
+            continue
+        p = re.sub(r"^<section(?: class=\"([^\"]*)\")?>", lambda m_: f'<div class="subsec {m_.group(1) or ""}">', p, count=1)
+        if p.endswith("</section>"):
+            p = p[: -len("</section>")] + "</div>"
+        p = re.sub(r"<(/?)h3\b", r"<\1h4", p)
+        p = re.sub(r"<(/?)h2\b", r"<\1h3", p)
+        inner.append(p)
+    return _fold(f"<section><h2>{escape(title)}</h2>{''.join(inner)}</section>") if inner else ""
+
+
 def _fold(html_: str, title: str | None = None) -> str:
     """Turn a section into one that starts closed, with its heading as the button."""
     if not html_:
@@ -1087,12 +1103,11 @@ def _player_card_html(player: dict, matches: list[Match], t: dict, kd) -> str:
     now, best = (hist[-1], max(hist)) if hist else (None, None)
     tiles = []
     if now:
-        tiles.append((f"{now:,}", "Premier now"))
-        tiles.append((f"{best:,}", "Best Premier in our games"))
+        tiles.append((f"{now:,}", f"Premier now, best {best:,}"))
     if played:
-        tiles.append((f"{100 * wins / len(played):.0f}%", f"Win rate ({wins} of {len(played)} games)"))
+        tiles.append((f"{100 * wins / len(played):.0f}%", f"Win rate, {wins} of {len(played)} games"))
     pos = sum(1 for m in played if (lambda d: d["kills"] > d["deaths"])(player_rows(m, ids)))
-    tiles.append((_fmt(kd), f"K/D (more kills than deaths in {pos} of {len(played)} games)"))
+    tiles.append((_fmt(kd), f"K/D, positive in {pos} of {len(played)} games"))
     tiles.append((_fmt(t["kast_pct"], "%"), "KAST"))
     return ('<section class="tiles hometiles pcard">' + "".join(
         f'<div class="tile"><span class="big">{big}</span><span>{escape(small)}</span></div>' for big, small in tiles)
@@ -1135,8 +1150,7 @@ def _rank_history_html(player: dict, matches: list[Match]) -> str:
         pass
     best = max(v for _, v in pts)
     return ("<section><h2>Rank history</h2>"
-            f"<p>His Premier rating after each game that recorded it, main account only. The scale is zoomed in to show the changes. "
-            f"Best: {best:,}. The gold dashed line is the team's goal of {goal:,} for every player.</p>"
+            f"<p>After each game, main account only. Best: {best:,}. Dashed line: the goal of {goal:,}.</p>"
             + charts.trend_chart(pts, f'{player["name"]} Premier rating', goal=goal,
                                  y_min=max(0, (min(min(v for _, v in pts), goal) - 1000) // 2000 * 2000),
                                  y_max=(max(best, goal) + 1000) // 2000 * 2000 + 2000)
@@ -1269,12 +1283,10 @@ def render_player(player: dict, team_matches: list[Match], profile_md: str,
         prow = []
         for mp, sides in sorted(pos.items()):
             for side, d in sorted(sides.items()):
-                fmt = lambda items: escape(", ".join(f"{n} ({c})" for n, c in items[:4])) or "n/a"
+                fmt = lambda items: escape(", ".join(f"{_area(n)} ({c})" for n, c in items[:4])) or "n/a"
                 prow.append([escape(map_label(mp)), side, fmt(d["setup"]), fmt(d["deaths"])])
         pos_html = ("<section><h2>Positions</h2><p>Where he was 20 seconds after the buy time ended, "
-                    "and where he died, using the game's own names for each area of the map. The "
-                    "number in brackets is how many rounds. Only games added from 16 December 2026 "
-                    "onwards record this.</p>"
+                    "and where he died, with the number of rounds in brackets. Games from 16 December 2026 on.</p>"
                     + _table(["Map", "Side", "Spot at 20s", "Died at"], prow) + "</section>")
     adr_pts, kast_pts, place_pts, overall_pts, log_rows, log_games = [], [], [], [], [], []
     overall_cols, solo_notes = [], []
@@ -1313,33 +1325,32 @@ def render_player(player: dict, team_matches: list[Match], profile_md: str,
         + _form_html(matches, ids)
         + _rank_history_html(player, team_matches)
         + '<p class="small foldnote">More below: tap a heading to open it.</p>'
-        + _fold(_career_card_html(matches, ids))
-        + _fold(_top_stats_html(player, matches))
-        + _fold(_by_type_html(player, matches, roster))
-        + _fold(_premier_html(team_matches, ids, player["name"], player["steamid"]))
-        + _fold(f'<section><h2>Totals (all {t["matches"]} games)</h2>{totals}</section>')
-        + _fold('<section><h2>Match by match charts</h2><div class="charts"><div><h2>Overall score by match</h2>'
+        + _fold('<section class="prose"><h2>Coach\'s notes</h2>' + _ai_note()
+        + render_markdown(_cross_match_scrub(public_sections(profile_md), team_matches + list(solo or []), roster))
+        + "</section>")
+        + _group("Strengths and how to improve", [
+            _top_stats_html(player, matches), _career_card_html(matches, ids),
+            clubhouse.player_section(player, team_matches, roster)])
+        + _group(f"All the numbers ({t['matches']} games)", [
+            f'<section><h2>Totals</h2>{totals}</section>', _by_type_html(player, matches, roster),
+            "<section><h2>When it matters</h2>" + matters + "</section>", _more_numbers_html(matches, ids),
+            _lobby_html(player, team_matches)])
+        + _fold('<section><h2>Match by match charts</h2><div class="charts"><div><h3>Overall score by match</h3>'
         + charts.trend_chart(overall_pts, f'{player["name"]} overall score', y_max=10, color=charts.ACCENT,
                              trend=True, point_colours=overall_cols)
         + _trend_note(overall_pts) + _type_key_html(player, matches, roster)
-        + "</div><div><h2>Server placing by match (1st at the top)</h2>"
+        + "</div><div><h3>Server placing by match (1st at the top)</h3>"
         + charts.trend_chart(place_pts, f'{player["name"]} server placing', y_max=10, y_min=1, invert=True, color=charts.ACCENT)
-        + "</div><div><h2>ADR by match</h2>"
+        + "</div><div><h3>ADR by match</h3>"
         + charts.trend_chart(adr_pts, f'{player["name"]} ADR', color=charts.ACCENT)
-        + "</div><div><h2>KAST % by match</h2>"
+        + "</div><div><h3>KAST % by match</h3>"
         + charts.trend_chart(kast_pts, f'{player["name"]} KAST %', y_max=100, color=charts.ACCENT)
         + '</div><p class="legend chartnote">Along the bottom: our match number'
         + (", or F for a FACEIT game and S for a solo game" if solo else "") + ". "
         "Hover or tap a point for the map and the figure.</p></div></section>")
-        + _fold(_lobby_html(player, team_matches))
-        + _fold(clubhouse.player_section(player, team_matches, roster))
+        + _group("Positions and where he dies", [
+            deathmaps.deathmaps_html(matches, ids, player["name"], "../"), pos_html])
         + _fold(_clips_player_html(player, matches))
-        + _fold("<section><h2>When it matters</h2>" + matters + "</section>")
-        + _fold(_more_numbers_html(matches, ids)) + _fold(pos_html)
-        + _fold(deathmaps.deathmaps_html(matches, ids, player["name"], "../"))
-        + _fold('<section class="prose"><h2>Coach\'s notes</h2>' + _ai_note()
-        + render_markdown(_cross_match_scrub(public_sections(profile_md), team_matches + list(solo or []), roster))
-        + "</section>")
         + _fold("<section><h2>Matches (newest first)</h2>"
         + "<p>Every game he played, with the notes from his match log.</p>"
         + _table(["Match", "Score", "K-D", "ADR", "KAST", "Rating 1.0", "Placing", "Premier", "Overall", "Notes"],

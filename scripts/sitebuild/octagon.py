@@ -168,6 +168,39 @@ def _premier_bar(actual: int | None, est: dict | None) -> str:
             f'{"".join(parts)}</svg><div class="pbkey">{"".join(key)}</div></div>')
 
 
+def _premier_verdict(actual: int | None, est: dict | None) -> str:
+    """One line under the Premier bar: how he plays, and whether his actual rating fits it."""
+    if not est:
+        return ""
+    lo, hi = est["guide_low"], est["guide_high"]
+    line = f"The rough guide is the middle half of his {est['games']} rated games."
+    if actual:
+        if actual > hi:
+            line += f" His actual {actual:,} is above that: he hasn't been playing at his rating's level in our games."
+        elif actual < lo:
+            line += f" His actual {actual:,} is below that, so it should climb if he keeps this up."
+        else:
+            line += f" His actual {actual:,} is inside it, so it fits how he plays."
+    return f'<p class="small muted">{line}</p>'
+
+
+def _premier_how(est: dict | None, model: dict | None) -> str:
+    """The Premier rough guide explained, inside the panel's How this works."""
+    if not est or not model:
+        return ""
+    faceit = est["faceit_guide_low"] if est["faceit_guide_low"] == est["faceit_guide_high"] \
+        else f"{est['faceit_guide_low']} to {est['faceit_guide_high']}"
+    return ("<p><b>The Premier rough guide.</b> In each of his games we compare his Rating 1.0 and ADR with the "
+            f"average player in that lobby, and turn the gap into Premier points. Across all {model['games']} rated "
+            f"games ({model['n']} player-games), each 1,000 Premier above the lobby goes with only about "
+            f"{model['rating']['slope'] * 1000:.3f} more Rating 1.0 and {model['adr']['slope'] * 1000:.1f} more ADR. "
+            "That link is loose, so we show the middle half of his games rather than one number. It reads entry "
+            "players high and anchors low, because entries do more damage. Premier itself moves with match results "
+            "and includes games we don't have.</p>"
+            f"<p>Rough FACEIT level: {faceit}. There's no official link between Premier and FACEIT, so we use "
+            f"{escape(insights.FACEIT_GUIDE_SOURCE)} as a rough guide only.</p>")
+
+
 def section_html(player: dict, matches: list[Match], team_matches: list[Match], roster: list[dict],
                  leetify: str | None = None) -> str:
     ids = player.get("steamids", [player["steamid"]])
@@ -264,16 +297,15 @@ def section_html(player: dict, matches: list[Match], team_matches: list[Match], 
         '<i class="ok goal"></i>Goal</p></div>'
         f'<ul class="attrlist"><li class="ahead"><span>Attribute</span><span>Score</span><span>Goal</span></li>{"".join(rows)}</ul></div>'
         + _premier_bar(actual, est)
-        + ('<p class="small muted">The rough guide is the middle half of his games: the Premier rating that '
-           'usually goes with how he played each one. It reads entry players high and anchors low.</p>' if est else "")
+        + _premier_verdict(actual, est)
         + '<details class="small"><summary>How this works</summary><p>Each attribute is 1 to 10: where he '
         'ranked in the server in each game, averaged over his games. Only attributes we can measure for every '
-        'player are shown; Discipline is in the report card further down. The blue goal shape is the average of the other players in our games, '
+        'player are shown; Discipline is in the report card under Strengths and how to improve. The blue goal shape is the average of the other players in our games, '
         'never us: either those who played the same role, or those at a Premier rating. Roles come from where '
         'each player stood and what he did in each round: on CT, staying on one bomb site makes an anchor; on T, '
         'taking the opening duel makes an entry and playing away from the team a lurker. In each team the AWP '
         'goes to whoever held it most. A team role is the role the team gives him, shown when the demos '
-        'don\'t show it yet.</p></details></section>'
+        'don\'t show it yet.</p>' + _premier_how(est, model) + '</details></section>'
         + GOAL_SCRIPT)
 
 
