@@ -6,6 +6,15 @@ rough guide and explains how it's worked out.
 
 ## 22 Dec 2026
 
+### A shorter match page
+
+- **The story comes first:** after the result and the rounds, you get the match review, then the scoreboards and each player's review.
+- **The rest is a tap away:** Player numbers (the breakdown cards and report cards together), Team stats, Clip moments and Round by round.
+- **On a phone, the header is smaller,** with the map badge beside the title.
+- **Shorter notes:** one line on how the rating works, and the steps to watch a clip in CS2 are behind a tap.
+
+*Why:* So you can see what happened in a game, and why, without scrolling past every table.
+
 ### Caller page tidy-up
 
 - **Each call now comes first,** with the numbers behind it folded underneath.

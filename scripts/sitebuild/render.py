@@ -1062,6 +1062,10 @@ def _by_type_html(player: dict, matches: list[Match], roster: list[dict]) -> str
             + _table(head, rows, "bytypetable" + (" withall" if len(cols) > 2 else "")) + note + "</section>")
 
 
+def _clip_how() -> str:
+    return f'<details class="minifold"><summary>How to watch one in CS2</summary><p class="small">{escape(CLIP_HOW)}</p></details>'
+
+
 CLIP_HOW = ("To find one: download the game's replay in CS2 (Watch, then Your Matches), open it, "
             "then open the console and type the Replay command shown. Time is how far into the round "
             "the first kill came, and playback starts "
@@ -1089,7 +1093,7 @@ def _clips_match_html(match: Match, roster: list[dict]) -> str:
     rows.sort(key=lambda r: r[0])
     return ("<section><h2>Clip moments</h2><p>Rounds worth a look for a highlight video, found in the demo: "
             "big multi-kills, clutches won, quick kills and the flashy ones (wallbangs, kills through smoke, "
-            "no-scopes and so on). " + CLIP_HOW + "</p>"
+            "no-scopes and so on).</p>" + _clip_how()
             + _table(["Player", "Round", "Time", "What happened", "Replay"], [r for _, r in rows], "cliptable") + "</section>")
 
 
@@ -1102,7 +1106,7 @@ def _clips_player_html(player: dict, matches: list[Match]) -> str:
              f'{c["round"]} ({c["side"]})', _clip_when(c), escape(c["what"]), _clip_tick(c)]
             for m, c in top]
     return ("<section><h2>Clip moments</h2><p>His best rounds for a highlight video, across all his games, "
-            "biggest first. " + CLIP_HOW + "</p>"
+            "biggest first.</p>" + _clip_how()
             + _table(["Match", "Round", "Time", "What happened", "Replay"], rows, "cliptable") + "</section>")
 
 
@@ -1517,11 +1521,11 @@ def split_player_sections(md: str) -> tuple[str, dict[str, str]]:
     return rest, parts
 
 
-def _review_html(match: Match, roster: list[dict], review_md: str | None, scrub) -> str:
+def _review_html(match: Match, roster: list[dict], review_md: str | None, scrub) -> tuple[str, str]:
     """The written review: the team part open, then one tab per MOD player who played.
     Old reviews (before 2026-12-16) are TREB's own, so they become his tab."""
     if not review_md:
-        return ""
+        return "", ""
     rest, parts = split_player_sections(public_sections(review_md))
     # A team review has a section for each player, TREB included. Very old reviews were his alone.
     team_review = "## Caller's view" in rest or "treb" in parts or match.is_solo
@@ -1533,9 +1537,11 @@ def _review_html(match: Match, roster: list[dict], review_md: str | None, scrub)
             md = rest
         tabs.append((p, md))
     if not any(md for _p, md in tabs):
-        return ""
+        return "", ""
+    # The review's own title repeats the page header, so it's left out.
     top = (f'<section class="prose review"><h2>Match review</h2>{_ai_note()}'
-           + render_markdown(scrub(rest)) + "</section>") if team_review else ""
+           + re.sub(r"<h1>.*?</h1>", "", render_markdown(scrub(rest)), count=1, flags=re.S)
+           + "</section>") if team_review else ""
     first = next(i for i, (_p, md) in enumerate(tabs) if md)
     inputs, labels, panels, css = [], [], [], []
     for i, (p, md) in enumerate(tabs):
@@ -1545,12 +1551,12 @@ def _review_html(match: Match, roster: list[dict], review_md: str | None, scrub)
         labels.append(f'<label for="{tid}" class="tablabel">'
                       f'{_player_logo(p["slug"], "../", "namelogo", small=True)}{escape(p["name"])}</label>')
         content = (render_markdown(scrub(md)) if md else
-                   "<p>No full review written for him in this game. His breakdown box above has his numbers.</p>")
+                   "<p>No full review written for him in this game. His numbers are under Player numbers below.</p>")
         panels.append(f'<div class="tabpanel p-{p["slug"]}">{content}</div>')
         css.append(f"#{tid}:checked ~ .tabpanels .p-{p['slug']} {{ display: block; }}"
                    f" #{tid}:checked ~ .tablabels label[for={tid}] {{ color: #FFFFFF; border-color: var(--cyan);"
                    f" background: rgba(47, 216, 240, .12); }}")
-    return (top + '<section class="prose review"><h2>Player reviews</h2>'
+    return top, ('<section class="prose review"><h2>Player reviews</h2>'
             + ("" if team_review else _ai_note())
             + f"<style>{' '.join(css)}</style><div class=\"tabs\">" + "".join(inputs)
             + '<div class="tablabels">' + "".join(labels) + "</div>"
@@ -1611,7 +1617,7 @@ def render_match(match: Match, roster: list[dict], review_md: str | None,
     replacements.update({n: "an opponent" for n in (other_opponents or set())})
     replacements.update(stand_in_map(match, sids))
     replacements.update(opp)
-    review = _review_html(match, roster, review_md, lambda md: scrub_text(md, replacements))
+    review_top, review_players = _review_html(match, roster, review_md, lambda md: scrub_text(md, replacements))
     body = (
         head
         + "<section><h2>Rounds</h2>" + charts.round_strip(s["rounds"])
@@ -1620,19 +1626,23 @@ def render_match(match: Match, roster: list[dict], review_md: str | None,
                   for c, lab in [("t won", "T won"), ("t lost", "T lost"),
                                  ("ct won", "CT won"), ("ct lost", "CT lost")])
         + '<span>Tap or hover a round for the buys.</span></p></section>'
+        # The story first: the review, then the scoreboards and each player's review. The rest is a tap away.
+        + review_top
         + f"<section><h2>{escape(side)}</h2>" + _scoreboard(match, "my_team", sids, _slugs_by_sid(roster))
         + "<h2>Opponents</h2>" + _scoreboard(match, "opponents", sids)
-        + f'<p class="legend">{escape(RATING_NOTE)}</p>'
+        + '<p class="legend">Rating 1.0: about 1.00 is average. Placing: where that rating finished in the server, 1st of 10 is best.</p>'
         + rating_explainer(_match_example(match, sids)) + '</section>'
-        + "<section><h2>Team stats this match</h2>"
+        + review_players
+        + '<p class="small foldnote">More below: tap a heading to open it.</p>'
+        + _group("Player numbers", [
+            _player_breakdowns_html(match, roster, (notes.get(match.match_id) or {}).get("callers_view")),
+            _match_cards_html(match, roster)])
+        + _fold("<section><h2>Team stats this match</h2>"
         + _table(["Measure", "Rounds won"],
                  [[r[0].replace("MOD's", "his team's").replace("MOD ", "his team ") if owner else r[0], *r[1:]]
-                  for r in _team_stats_rows([match], notes)]) + "</section>"
-        + _player_breakdowns_html(match, roster, (notes.get(match.match_id) or {}).get("callers_view"))
-        + _match_cards_html(match, roster)
-        + _clips_match_html(match, roster)
-        + f"<section><h2>Round by round</h2>{details}</section>"
-        + review
+                  for r in _team_stats_rows([match], notes)]) + "</section>")
+        + _fold(_clips_match_html(match, roster))
+        + _fold(f"<section><h2>Round by round</h2>{details}</section>")
     )
     sc = match.summary["score"]
     return _shell(title, body, roster, "../",
