@@ -1,6 +1,6 @@
 """Playbook boards: the AI caller's suggested starting spot for each player, on the map radar.
 
-Spots come from playbook.json (the calls on the Caller page). Positions are never guessed:
+Spots come from reports/site/playbook.json (the calls on the Caller page). Positions are never guessed:
 each place is the median spot where players actually stood in that named area in our games
 (maps/places.json), turned into radar pixels with the game's own calibration."""
 from __future__ import annotations
@@ -16,7 +16,14 @@ PKG = Path(__file__).resolve().parent
 SIDE_NAMES = {"CT": "CT setup", "T": "T setup"}
 
 
-def _load(name: str) -> dict:
+# Team-only sources (the caller's notes and playbook) live in the git-ignored reports folder,
+# so they never reach the public repo. The built pages that use them are locked.
+PRIVATE = PKG.parents[1] / "reports" / "site"
+
+
+def _load(name: str, private: bool = False) -> dict:
+    if private:
+        return json.loads((PRIVATE / name).read_text(encoding="utf-8"))
     path = PKG / name
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
 
@@ -83,7 +90,7 @@ def _board(mp: str, side: str, spots: dict, roster: dict, base: str) -> str:
 
 
 def boards_html(mp: str, roster_list: list[dict], base: str = "") -> str:
-    setups = _load("playbook.json").get(mp)
+    setups = _load("playbook.json", private=True).get(mp)
     if not setups:
         return ""
     roster = {p["slug"]: p["name"] for p in roster_list}
