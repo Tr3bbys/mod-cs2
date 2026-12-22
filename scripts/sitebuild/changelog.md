@@ -6,6 +6,14 @@ rough guide and explains how it's worked out.
 
 ## 22 Dec 2026
 
+### More pictures for each theme
+
+- **Every map theme now has its own set of pictures,** three for most maps, and the background changes as you move from page to page.
+- **Pro-HL has three pairs of figures,** a different pair on each page.
+- **Fixed:** a thin black line showed beside each closed heading. It's now the coloured bar, the same as on open sections.
+
+*Why:* So the site feels fresh as you move around it, whichever theme you pick.
+
 ### A shorter player page
 
 - **Four headline tiles instead of five,** two to a row on a phone. Premier now and your best are on one tile.

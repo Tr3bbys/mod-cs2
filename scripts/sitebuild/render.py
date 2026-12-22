@@ -3,6 +3,7 @@
 import hashlib
 import json
 import re
+import zlib
 from html import escape
 from pathlib import Path
 
@@ -110,6 +111,8 @@ SITE_DESC = "MOD's CS2 matches, broken down from the demos: results, player stat
 
 # A different CS2 picture behind each page, all in the Dust2 tones (sitebuild/assets/bg).
 PAGE_BG = {"What's new": "dust2_1", "Caller": "mirage", "Clubhouse Stats": "inferno", "Practice": "ancient", "Help": "nuke"}
+VARIANTS = {"Home": 1, "What's new": 2, "Caller": 3, "Clubhouse Stats": 1, "Practice": 2, "Help": 3,
+            "Treb": 1, "Sy ✪": 2, "rosso": 3, "dP^": 1, "SandZ": 2}
 PLAYER_BG = {"sy": "dust2_2", "dp": "dust2_3", "rosso": "anubis", "sandz": "cache", "treb": "dust2_1"}
 MAP_BG = {"de_ancient": "ancient", "de_anubis": "anubis", "de_cache": "cache", "de_dust2": "dust2_2",
           "de_inferno": "inferno", "de_mirage": "mirage", "de_nuke": "nuke"}
@@ -129,6 +132,17 @@ def _keep_name_case(html_: str, roster: list[dict]) -> str:
     rx = re.compile(r"(?<![\w^])(" + "|".join(re.escape(n) for n in names) + r")(?![\w^])")
     parts = _SKIP_BLOCKS.split(html_)
     return "".join(part if i % 2 else rx.sub(r'<span class="nm">\1</span>', part) for i, part in enumerate(parts))
+
+
+def _variant(title: str) -> int:
+    """Which of a theme's pictures a page shows (1 to 3): fixed per page, so it only changes when you move
+    page. The menu pages take turns, and match pages go in match order, so neighbours never match."""
+    if title in VARIANTS:
+        return VARIANTS[title]
+    m_ = re.match(r"Match (\d+)", title)
+    if m_:
+        return int(m_.group(1)) % 3 + 1
+    return zlib.crc32(title.encode("utf-8")) % 3 + 1
 
 
 def _shell(title: str, body: str, roster: list[dict], base: str, desc: str | None = None,
@@ -157,7 +171,7 @@ def _shell(title: str, body: str, roster: list[dict], base: str, desc: str | Non
         '<meta name="theme-color" content="#2FD8F0">'
         f'<link rel="icon" href="{base}assets/logo-small.png">' + themes.HEAD_SCRIPT +
         f'<link rel="stylesheet" href="{base}assets/style.css?v={CSS_VERSION}"></head>'
-        + (f'<body class="bg-{bg}">' if bg else "<body>") +
+        + f'<body class="{f"bg-{bg} " if bg else ""}v{_variant(title)}">' +
         f'<header><a class="brand" href="{base}index.html"><img src="{base}assets/logo-small.png" alt="" class="logo">MOD</a>'
         '<input type="checkbox" id="navtoggle" class="navtoggle">'
         '<label for="navtoggle" class="navbtn" aria-label="Menu">Menu</label>'

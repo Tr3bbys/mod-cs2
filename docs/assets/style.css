@@ -365,7 +365,7 @@ table.overalltable td .bar { width: 10rem; }
 .starthere { border-left: 4px solid var(--cyan); }
 details.fold > summary { list-style: none; cursor: pointer; }
 details.fold > summary::-webkit-details-marker { display: none; }
-details.fold > summary h2 { display: inline-block; margin: .4rem 0; }
+details.fold > summary h2 { display: inline-flex; margin: .4rem 0; }
 details.fold > summary h2::after { content: "  show"; font-size: .7rem; color: var(--muted); letter-spacing: .1em; }
 details.fold[open] > summary h2::after { content: "  hide"; }
 .foldnote { margin: .2rem 0 0 .3rem; }
@@ -860,3 +860,19 @@ html[data-theme="prohl"] body::before {
   .pcard .tile span:not(.big) { font-size: .8rem; }
   .pbar .pbtick, .pbar .pblabel { font-size: 24px; }
 }
+
+/* Map themes: each page shows one of that map's pictures (v1 to v3), so the background changes as you move around. */
+html[data-theme="mirage"] body.v2 { background-image: linear-gradient(var(--tint), var(--tint)), linear-gradient(180deg, rgba(var(--shade-rgb), .55), rgba(var(--shade-rgb), .9) 60%), url("bg/mirage_2.jpg?v=1c117fc0"); }
+html[data-theme="ancient"] body.v2 { background-image: linear-gradient(var(--tint), var(--tint)), linear-gradient(180deg, rgba(var(--shade-rgb), .55), rgba(var(--shade-rgb), .9) 60%), url("bg/ancient_2.jpg?v=dcdd7f63"); }
+html[data-theme="ancient"] body.v3 { background-image: linear-gradient(var(--tint), var(--tint)), linear-gradient(180deg, rgba(var(--shade-rgb), .55), rgba(var(--shade-rgb), .9) 60%), url("bg/ancient_3.jpg?v=d200d026"); }
+html[data-theme="anubis"] body.v2 { background-image: linear-gradient(var(--tint), var(--tint)), linear-gradient(180deg, rgba(var(--shade-rgb), .55), rgba(var(--shade-rgb), .9) 60%), url("bg/anubis_2.jpg?v=7f3af0df"); }
+html[data-theme="anubis"] body.v3 { background-image: linear-gradient(var(--tint), var(--tint)), linear-gradient(180deg, rgba(var(--shade-rgb), .55), rgba(var(--shade-rgb), .9) 60%), url("bg/anubis_3.jpg?v=c4114802"); }
+html[data-theme="cache"] body.v2 { background-image: linear-gradient(var(--tint), var(--tint)), linear-gradient(180deg, rgba(var(--shade-rgb), .55), rgba(var(--shade-rgb), .9) 60%), url("bg/cache_2.jpg?v=f51897b2"); }
+html[data-theme="cache"] body.v3 { background-image: linear-gradient(var(--tint), var(--tint)), linear-gradient(180deg, rgba(var(--shade-rgb), .55), rgba(var(--shade-rgb), .9) 60%), url("bg/cache_3.jpg?v=d8879a83"); }
+html[data-theme="nuke"] body.v2 { background-image: linear-gradient(var(--tint), var(--tint)), linear-gradient(180deg, rgba(var(--shade-rgb), .55), rgba(var(--shade-rgb), .9) 60%), url("bg/nuke_2.jpg?v=367a9f05"); }
+html[data-theme="nuke"] body.v3 { background-image: linear-gradient(var(--tint), var(--tint)), linear-gradient(180deg, rgba(var(--shade-rgb), .55), rgba(var(--shade-rgb), .9) 60%), url("bg/nuke_3.jpg?v=7dcbd891"); }
+html[data-theme="inferno"] body.v2 { background-image: linear-gradient(var(--tint), var(--tint)), linear-gradient(180deg, rgba(var(--shade-rgb), .55), rgba(var(--shade-rgb), .9) 60%), url("bg/inferno_2.jpg?v=ee756dee"); }
+html[data-theme="inferno"] body.v3 { background-image: linear-gradient(var(--tint), var(--tint)), linear-gradient(180deg, rgba(var(--shade-rgb), .55), rgba(var(--shade-rgb), .9) 60%), url("bg/inferno_3.jpg?v=2c07bf22"); }
+/* Pro-HL: a different pair of figures on each page. */
+html[data-theme="prohl"] body.v2 { background-image: linear-gradient(#000, #000), url("bg/prohl-left2.webp?v=93678405"), url("bg/prohl-right2.webp?v=6a6b3721"), linear-gradient(180deg, rgba(2, 3, 4, .62), rgba(2, 3, 4, .94) 60%), url("bg/cache.jpg?v=1a2d7ba1"); }
+html[data-theme="prohl"] body.v3 { background-image: linear-gradient(#000, #000), url("bg/prohl-left3.webp?v=3c538c3c"), url("bg/prohl-right3.webp?v=dad8b348"), linear-gradient(180deg, rgba(2, 3, 4, .62), rgba(2, 3, 4, .94) 60%), url("bg/cache.jpg?v=1a2d7ba1"); }
