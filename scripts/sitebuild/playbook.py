@@ -61,13 +61,13 @@ def _board(mp: str, side: str, spots: dict, roster: dict, base: str) -> str:
         x, y, _z, _n = places[place]
         px, py = (x - cal["pos_x"]) / cal["scale"], (cal["pos_y"] - y) / cal["scale"]
         for i, slug in enumerate(slugs):
-            dx = (i - (len(slugs) - 1) / 2) * 84
+            dx = (i - (len(slugs) - 1) / 2) * 60
             cx, cy = px + dx, py
-            ty = cy + 62 if i % 2 == 0 else cy - 44
+            ty = cy + 48 if i % 2 == 0 else cy - 32
             name = roster.get(slug, slug)
             marks.append(
-                f'<g data-slug="{slug}"><circle cx="{cx:.0f}" cy="{cy:.0f}" r="34" fill="#070B0F" stroke="{colour}" stroke-width="6"/>'
-                f'<image href="{base}assets/player-{slug}-small.png" x="{cx - 28:.0f}" y="{cy - 28:.0f}" width="56" height="56"/>'
+                f'<g data-slug="{slug}"><circle cx="{cx:.0f}" cy="{cy:.0f}" r="24" fill="#070B0F" stroke="{colour}" stroke-width="5"/>'
+                f'<image href="{base}assets/player-{slug}-small.png" x="{cx - 19:.0f}" y="{cy - 19:.0f}" width="38" height="38"/>'
                 f'<text x="{cx:.0f}" y="{ty:.0f}" text-anchor="middle" class="pbname">{escape(name)}</text></g>')
         low = cal.get("lower_below_z")
         where = place_label(place) + (" (lower level)" if low is not None and places[place][2] < low else "")
@@ -112,13 +112,20 @@ document.querySelectorAll('.pboard').forEach(function (fig) {
       else { v = home.slice(); set(); }
     });
   });
-  svg.addEventListener('pointerdown', function (e) { drag = [e.clientX, e.clientY]; svg.setPointerCapture(e.pointerId); });
+  // Only start dragging once the pointer has really moved, so a tap still reaches the player or spot under it.
+  var start = null, moved = false;
+  svg.addEventListener('pointerdown', function (e) { start = drag = [e.clientX, e.clientY]; moved = false; });
   svg.addEventListener('pointermove', function (e) {
     if (!drag) return;
+    if (!moved) {
+      if (Math.abs(e.clientX - start[0]) + Math.abs(e.clientY - start[1]) < 8 || v[2] >= home[2] - 1) return;
+      moved = true; svg.setPointerCapture(e.pointerId);
+    }
     var k = v[2] / svg.getBoundingClientRect().width;
     v[0] -= (e.clientX - drag[0]) * k; v[1] -= (e.clientY - drag[1]) * k;
     drag = [e.clientX, e.clientY]; clamp(); set();
   });
   ['pointerup', 'pointercancel'].forEach(function (t) { svg.addEventListener(t, function () { drag = null; }); });
+  svg.addEventListener('click', function (e) { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
 });
 </script>"""

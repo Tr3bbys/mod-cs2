@@ -289,17 +289,18 @@ table.overalltable td .bar { width: 10rem; }
 .dot.t { background: #E0A23A; } .dot.ct { background: #4C9BFF; }
 
 /* Playbook boards */
-.pboards { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 16px; margin: 12px 0 20px; }
+.pboards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr)); gap: 16px; margin: 12px 0 20px; }
 .pboard { margin: 0; background: #120C06; border: 1px solid #3A2A18; border-radius: 8px; padding: 8px; }
 .pboard { position: relative; }
-.pboard svg { width: 100%; height: auto; display: block; touch-action: none; }
+.pboard svg { width: 100%; height: auto; display: block; touch-action: pan-y pinch-zoom; }
+.pboard svg.zoomed { touch-action: none; }
 .pboard svg.zoomed { cursor: grab; }
 .pzoom { position: absolute; top: 14px; right: 14px; display: flex; gap: 6px; z-index: 1; }
 .pzoom button { min-width: 36px; height: 36px; padding: 0 10px; font: 700 1.1rem sans-serif; color: #fff;
   background: #1C140B; border: 1px solid #5A4226; border-radius: 6px; cursor: pointer; }
 .pzoom button:hover { border-color: #4C9BFF; }
 .pzoom button[data-z="reset"] { font-size: .85rem; }
-.pboard .pbname { font: 700 26px sans-serif; fill: #fff; stroke: #120C06; stroke-width: 8px; paint-order: stroke; }
+.pboard .pbname { font: 700 20px sans-serif; fill: #fff; stroke: #120C06; stroke-width: 6px; paint-order: stroke; }
 .pboard figcaption { margin-top: 8px; font-size: 0.95rem; }
 .pboard figcaption ul { margin: 6px 0 0; padding-left: 18px; }
 

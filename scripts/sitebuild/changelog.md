@@ -15,6 +15,8 @@ an estimate and explains how it's worked out.
 - **A different CS2 map behind each page,** all in the Dust2 colours. Each match review shows the map it was played on.
 - **Pages now fade between each other** when you move around the site.
 
+- **Fixed the same day:** tapping a player or a spot on the Caller maps did nothing, because the map's drag to move took the tap. Taps now work on phones and computers, player badges are smaller, the maps fit on a phone screen, and you can scroll the page past a map.
+
 *Why:* So the caller's plans can be checked, tried and replayed, not just read.
 
 ### New look: Dust2 colours and official map logos

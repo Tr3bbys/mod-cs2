@@ -211,7 +211,7 @@ def build_html(mp: str, roster: list[dict]) -> str:
         px, py = _px(cal, x, y)
         label = playbook.place_label(name) + (" (lower level)" if low is not None and z < low else "")
         dots.append(f'<g class="bplace" data-place="{escape(name)}" data-x="{px}" data-y="{py}" tabindex="0">'
-                    f'<circle cx="{px}" cy="{py}" r="26"/><title>{escape(label)}</title></g>')
+                    f'<circle cx="{px}" cy="{py}" r="18"/><title>{escape(label)}</title></g>')
     chips = "".join(f'<button type="button" class="bchip" data-slug="{p["slug"]}">'
                     f'<img src="assets/player-{p["slug"]}-small.png" alt="">{escape(p["name"])}</button>' for p in roster)
     return (f'<h3>Build your setup</h3><p class="small">Pick a side, tap a player, then tap a spot on the map. '
@@ -300,9 +300,9 @@ SCRIPT = r"""<script>
         Object.keys(byPlace).forEach(function (place) {
           var g = b.querySelector('.bplace[data-place="' + place + '"]'), x = +g.dataset.x, y = +g.dataset.y;
           byPlace[place].forEach(function (slug, i) {
-            var cx = x + (i - (byPlace[place].length - 1) / 2) * 70;
-            marks.appendChild(el('circle', {cx: cx, cy: y, r: 30, fill: '#0B0704', stroke: side === 'CT' ? CTC : TC, 'stroke-width': 6}));
-            marks.appendChild(el('image', {href: 'assets/player-' + slug + '-small.png', x: cx - 24, y: y - 24, width: 48, height: 48}));
+            var cx = x + (i - (byPlace[place].length - 1) / 2) * 48;
+            marks.appendChild(el('circle', {cx: cx, cy: y, r: 21, fill: '#0B0704', stroke: side === 'CT' ? CTC : TC, 'stroke-width': 4}));
+            marks.appendChild(el('image', {href: 'assets/player-' + slug + '-small.png', x: cx - 17, y: y - 17, width: 34, height: 34}));
           });
         });
         Object.keys(MODNAMES).forEach(function (slug) {
@@ -384,7 +384,7 @@ SCRIPT = r"""<script>
       r.kills.forEach(function (k) {
         if (k[0] > f) return;
         var c = k[3] ? '#FF6B5B' : '#F3E7CF';
-        layer.appendChild(el('path', {d: 'M' + (k[1] - 12) + ' ' + (k[2] - 12) + 'l24 24m0 -24l-24 24', stroke: c, 'stroke-width': 7, 'stroke-linecap': 'round'}));
+        layer.appendChild(el('path', {d: 'M' + (k[1] - 9) + ' ' + (k[2] - 9) + 'l18 18m0 -18l-18 18', stroke: c, 'stroke-width': 5, 'stroke-linecap': 'round'}));
       });
       if (r.plant && r.plant[0] <= f) {
         var x = r.plant[1], y = r.plant[2], pts = [];
@@ -394,14 +394,14 @@ SCRIPT = r"""<script>
       r.players.forEach(function (p) {
         var xy = at(p.p, f); if (!xy) return;
         var col = p.s === 'CT' ? CTC : TC, lower = p.lo && p.lo[Math.round(f)] === '1';
-        var ring = {cx: xy[0], cy: xy[1], stroke: col, 'stroke-width': 6};
+        var ring = {cx: xy[0], cy: xy[1], stroke: col, 'stroke-width': 5};
         if (lower) ring['stroke-dasharray'] = '8 6';
         if (p.k === 'opp' || p.k === 'stand') {
-          ring.r = 15; ring.fill = p.k === 'opp' ? col : '#0B0704'; ring['fill-opacity'] = p.k === 'opp' ? 0.55 : 1;
+          ring.r = 10; ring.fill = p.k === 'opp' ? col : '#0B0704'; ring['fill-opacity'] = p.k === 'opp' ? 0.55 : 1;
           layer.appendChild(el('circle', ring));
         } else {
-          ring.r = 30; ring.fill = '#0B0704'; layer.appendChild(el('circle', ring));
-          var im = el('image', {href: 'assets/player-' + p.k + '-small.png', x: xy[0] - 24, y: xy[1] - 24, width: 48, height: 48});
+          ring.r = 16; ring['stroke-width'] = 4; ring.fill = '#0B0704'; layer.appendChild(el('circle', ring));
+          var im = el('image', {href: 'assets/player-' + p.k + '-small.png', x: xy[0] - 13, y: xy[1] - 13, width: 26, height: 26});
           var t = el('title', {}); t.textContent = MODNAMES[p.k]; im.appendChild(t); layer.appendChild(im);
         }
       });
