@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta name="robots" content="noindex"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Practice | MOD</title><meta name="description" content="Team only. Enter the team code to open this page."><meta property="og:site_name" content="MOD: Back for Glory"><meta property="og:title" content="Practice | MOD"><meta property="og:description" content="Team only. Enter the team code to open this page."><meta property="og:image" content="https://www.pro-hl.com/assets/logo.png"><meta property="og:type" content="website"><meta name="twitter:card" content="summary"><meta name="theme-color" content="#2FD8F0"><link rel="icon" href="assets/logo-small.png"><script>try{var t=localStorage.getItem('modtheme');if(t&&t!=='dust2')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script><link rel="stylesheet" href="assets/style.css?v=4b8515b1"></head><body class="bg-ancient v2"><div class="bgpic" aria-hidden="true"></div><div class="topsite"><span>www.Pro-HL.com</span><span>www.TeamMOD.co.uk</span></div><header><a class="brand" href="index.html"><img src="assets/logo-small.png" alt="" class="logo">MOD</a><input type="checkbox" id="navtoggle" class="navtoggle"><label for="navtoggle" class="navbtn" aria-label="Menu">Menu</label><nav><a href="index.html"><i class="ni" style="-webkit-mask-image:url(assets/icons/home.png);mask-image:url(assets/icons/home.png)" aria-hidden="true"></i>Home</a><a href="whatsnew.html"><i class="ni" style="-webkit-mask-image:url(assets/icons/new.png);mask-image:url(assets/icons/new.png)" aria-hidden="true"></i>What's new</a><a href="clubhouse.html"><i class="ni" style="-webkit-mask-image:url(assets/icons/clubhouse.png);mask-image:url(assets/icons/clubhouse.png)" aria-hidden="true"></i>Clubhouse</a><div class="navdrop navplayers"><button type="button" class="navdroplabel" aria-haspopup="true"><i class="ni" style="-webkit-mask-image:url(assets/icons/players.png);mask-image:url(assets/icons/players.png)" aria-hidden="true"></i>Players</button><div class="navmenu"><a class="pc-sy" href="players/sy.html"><img class="nshirt" src="assets/shirts/sy-small.webp" alt="">Sy ✪</a><a class="pc-dp" href="players/dp.html"><img class="nshirt" src="assets/shirts/dp-small.webp" alt="">dP^</a><a class="pc-rosso" href="players/rosso.html"><img class="nshirt" src="assets/shirts/rosso-small.webp" alt="">rosso</a><a class="pc-sandz" href="players/sandz.html"><img class="nshirt" src="assets/shirts/sandz-small.webp" alt="">SandZ</a><a class="pc-treb" href="players/treb.html"><img class="nshirt" src="assets/shirts/treb-small.webp" alt="">Treb</a></div></div><div class="navdrop navteam"><button type="button" class="navdroplabel" aria-haspopup="true"><i class="ni" style="-webkit-mask-image:url(assets/icons/team.png);mask-image:url(assets/icons/team.png)" aria-hidden="true"></i>Team</button><div class="navmenu"><a href="caller.html"><i class="ni" style="-webkit-mask-image:url(assets/icons/caller.png);mask-image:url(assets/icons/caller.png)" aria-hidden="true"></i>Caller</a><a href="practice.html"><i class="ni" style="-webkit-mask-image:url(assets/icons/practice.png);mask-image:url(assets/icons/practice.png)" aria-hidden="true"></i>Practice</a><a class="navwrite" href="write.html"><i class="ni" style="-webkit-mask-image:url(assets/icons/new.png);mask-image:url(assets/icons/new.png)" aria-hidden="true"></i>Write a post</a></div></div><a href="index.html#matches"><i class="ni" style="-webkit-mask-image:url(assets/icons/matches.png);mask-image:url(assets/icons/matches.png)" aria-hidden="true"></i>Matches</a><a href="help.html"><i class="ni" style="-webkit-mask-image:url(assets/icons/help.png);mask-image:url(assets/icons/help.png)" aria-hidden="true"></i>Help</a></nav><label class="themepick"><span>Theme</span><select id="themesel" aria-label="Site theme"><option value="dust2">Dust2</option><option value="mirage">Mirage</option><option value="inferno">Inferno</option><option value="nuke">Nuke</option><option value="ancient">Ancient</option><option value="anubis">Anubis</option><option value="cache">Cache</option><option value="prohl">Pro-HL</option></select></label><script>(function(){var s=document.getElementById('themesel');if(!s)return;s.value=document.documentElement.getAttribute('data-theme')||'dust2';s.addEventListener('change',function(){var v=s.value;if(v==='dust2')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',v);try{localStorage.setItem('modtheme',v);}catch(e){}document.dispatchEvent(new Event('modtheme'));});})();</script><button type="button" id="musicbtn" class="musicbtn" aria-pressed="true">Music: on</button><audio id="music" data-main="assets/music.mp3?v=ede08d0b" data-t-prohl="assets/music-prohl.mp3?v=f713ede7" data-t-mirage="assets/music-maps.mp3?v=a75abbe0" data-t-inferno="assets/music-maps.mp3?v=a75abbe0" data-t-nuke="assets/music-maps.mp3?v=a75abbe0" data-t-ancient="assets/music-maps.mp3?v=a75abbe0" data-t-anubis="assets/music-maps.mp3?v=a75abbe0" data-t-cache="assets/music-maps.mp3?v=a75abbe0" loop preload="none"></audio><script>
+(function () {
+  var a = document.getElementById('music'), b = document.getElementById('musicbtn');
+  a.volume = 0.12;
+  // On unless the visitor has turned it off. Browsers only allow sound after a tap or click,
+  // so if the first try is blocked it starts on the first tap or key press anywhere.
+  // Saving can be blocked by some privacy settings; the music still works, it just won't remember.
+  var ls = {
+    get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  };
+  var want = ls.get('modMusic') !== 'off';
+  function track() {
+    var t = document.documentElement.getAttribute('data-theme') || '';
+    return a.getAttribute('data-t-' + t) ? t : '';
+  }
+  function key() { return 'modMusicAt' + (a.dataset.track ? '_' + a.dataset.track : ''); }
+  // Themes that share a file share one track, so moving between them carries on the same song.
+  function load() {
+    var t = track(), u = t ? a.getAttribute('data-t-' + t) : a.dataset.main;
+    var id = t ? u.split('/').pop().split('?')[0].replace(/^music-|\.mp3$/g, '') : '';
+    if (a.dataset.track === id && a.getAttribute('src')) return false;
+    if (a.getAttribute('src')) ls.set(key(), a.currentTime);
+    a.dataset.track = id; a.src = u;
+    delete a.dataset.seeked; return true;
+  }
+  function show() { b.textContent = want ? 'Music: on' : 'Music: off'; b.setAttribute('aria-pressed', want); }
+  function start() {
+    if (!want || !a.paused) return;
+    if (!a.dataset.seeked) { a.currentTime = parseFloat(ls.get(key()) || 0); a.dataset.seeked = 1; }
+    a.play().catch(function () {});
+  }
+  b.addEventListener('click', function (e) {
+    e.stopPropagation();
+    want = !want; ls.set('modMusic', want ? 'on' : 'off');
+    if (want) start(); else a.pause();
+    show();
+  });
+  ['pointerdown', 'keydown'].forEach(function (t) { document.addEventListener(t, start); });
+  document.addEventListener('modtheme', function () { if (load()) { a.pause(); start(); } });
+  window.addEventListener('pagehide', function () { ls.set(key(), a.currentTime); });
+  document.querySelectorAll('.potm video').forEach(function (v) {
+    v.addEventListener('play', function () { a.pause(); });
+  });
+  load(); show(); start();
+})();
+</script></header><main><section class="locked" id="teamlock"><h2>Team only</h2><p>This page is for the MOD team. Enter the team code to open it. You only need to do this once on each device.</p><p class="lockrow"><label for="lcode">Team code</label><input id="lcode" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="lgo" type="button" class="btn">Open</button></p><p id="lmsg" class="small" role="status"></p></section><div id="lockedbody"></div><script type="application/octet-stream" id="lockdata" data-iv="/n04IqGfZbgff6xf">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</script><script>async function modLockKey(code){var e=new TextEncoder();var k=await crypto.subtle.importKey('raw',e.encode(code),'PBKDF2',false,['deriveBits']);var b=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:e.encode('mod-pro-hl-lock-v1'),iterations:300000},k,256);var s='';new Uint8Array(b).forEach(function(x){s+=String.fromCharCode(x)});try{localStorage.setItem('modteamkey',btoa(s))}catch(err){}return btoa(s)}</script><script>
+(function(){
+  var box=document.getElementById('teamlock'),data=document.getElementById('lockdata'),out=document.getElementById('lockedbody');
+  var msg=document.getElementById('lmsg'),input=document.getElementById('lcode');
+  function bytes(b64){var s=atob(b64),a=new Uint8Array(s.length);for(var i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a}
+  function get(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  async function unscramble(keyB64,iv,ct){
+    var key=await crypto.subtle.importKey('raw',bytes(keyB64),'AES-GCM',false,['decrypt']);
+    return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(iv)},key,bytes(ct)));
+  }
+  async function open(keyB64){
+    var plain=await unscramble(keyB64,data.dataset.iv,data.textContent);
+    // Replays and other team files are scrambled the same way: they open with the key this page used.
+    window.modUnscramble=function(iv,ct){return unscramble(keyB64,iv,ct)};
+    out.innerHTML=plain;
+    out.querySelectorAll('script').forEach(function(old){
+      if(old.type&&old.type!=='text/javascript')return;
+      var s=document.createElement('script');s.textContent=old.textContent;old.replaceWith(s)});
+    box.hidden=true;
+    if(location.hash){var t=document.getElementById(location.hash.slice(1));if(t)t.scrollIntoView()}
+  }
+  if(!window.crypto||!crypto.subtle){msg.textContent='This browser can\'t open team pages. Try Chrome, Edge or Safari.';return}
+  var saved=get('modteamkey');
+  if(saved)open(saved).catch(function(){try{localStorage.removeItem('modteamkey')}catch(e){}});
+  async function go(){
+    var v=input.value.toLowerCase().replace(/\s+/g,'');if(!v)return;
+    msg.textContent='Checking...';
+    try{var k=await modLockKey(v);await open(k);msg.textContent='';
+      try{localStorage.setItem('modblogok','62ee43626a4256380ef6196f2362c75cd27edd56e12f6d157f7dcb212f6f2c52')}catch(e){}}
+    catch(e){try{localStorage.removeItem('modteamkey')}catch(x){}msg.textContent='That code isn\'t right. Ask Treb for it.'}
+  }
+  document.getElementById('lgo').addEventListener('click',go);
+  input.addEventListener('keydown',function(e){if(e.key==='Enter')go()});
+})();
+</script></main><div class="graffwall" aria-hidden="true"></div><footer>Numbers come from the match demos. Opponents are shown as Opponent 1 to 5.<br>Coach's notes, reviews and caller's views are written by AI and can get things wrong.<br>Music: Cinematic Journey by Sutton, from Pixabay<br>Pro-HL theme music by lNplusMusic, from Pixabay<br>Map theme music by AudioAtlant, from Pixabay</footer></body></html>
