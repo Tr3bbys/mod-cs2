@@ -1670,6 +1670,23 @@ def render_clubhouse(matches: list[Match], roster: list[dict]) -> str:
                   desc="The five of us compared side by side, measure by measure, with what each one says about how we play.")
 
 
+def _fold_caller_notes(html_: str) -> str:
+    """On each map: the calls stay open; the numbers behind them and the after-game checks start
+    closed, one tap away."""
+    parts = re.split(r"(?=<h3>)", html_)
+    out = []
+    for part in parts:
+        m_ = re.match(r"<h3>(.*?)</h3>", part, flags=re.S)
+        if m_ and ("where we stand now" in m_.group(1).lower() or m_.group(1).lower().startswith("what to check")):
+            head = m_.group(1)
+            if "where we stand now" in head.lower():
+                head = head.split(":")[0] + ": the numbers behind the call"
+            out.append(f'<details class="toolfold"><summary><h3>{head}</h3></summary>{part[m_.end():]}</details>')
+        else:
+            out.append(part)
+    return "".join(out)
+
+
 def render_caller(caller_md: str, matches: list[Match], roster: list[dict], replays: set[str] | None = None) -> str:
     """The AI caller's playbook: a tab per map with its numbers, setup boards and notes."""
     maps = {"Nuke": "de_nuke", "Cache": "de_cache", "Dust2": "de_dust2", "Inferno": "de_inferno",
@@ -1678,6 +1695,10 @@ def render_caller(caller_md: str, matches: list[Match], roster: list[dict], repl
     parts = re.split(r"^## ", md, flags=re.M)
     intro, sections = parts[0], [p for p in parts[1:] if p.strip()]
     trends = insights.side_trends(matches)
+    # Open on the map we played last, so the newest calls are the first thing you see.
+    titles = [sec.partition("\n")[0].strip() for sec in sections]
+    last_map = next((t for t, mp_ in maps.items() if matches and mp_ == matches[-1].map and t in titles), None)
+    first = last_map or (titles[0] if titles else "")
     inputs, labels, panels, css = [], [], [], []
     for i, sec in enumerate(sections):
         title, _, body = sec.partition("\n")
@@ -1697,7 +1718,7 @@ def render_caller(caller_md: str, matches: list[Match], roster: list[dict], repl
                  f'<div><span>CT rounds won</span><b>{pct("CT")}</b></div>'
                  f'<div><span>T rounds won</span><b>{pct("T")}</b></div></div>'
                  + _sample_note(len(games), "games on this map"))
-        inputs.append(f'<input type="radio" name="callertabs" id="{tid}" class="tabradio"{" checked" if i == 0 else ""}>')
+        inputs.append(f'<input type="radio" name="callertabs" id="{tid}" class="tabradio"{" checked" if title == first else ""}>')
         logo = (mp or "").replace("de_", "")
         icon = (f'<img class="tabmap maplogo" src="assets/maplogos/{logo}.svg" alt="">'
                 if mp and (MAPLOGO_DIR / f"{logo}.svg").exists()
@@ -1709,7 +1730,7 @@ def render_caller(caller_md: str, matches: list[Match], roster: list[dict], repl
             body = re.sub(r"(?m)^(### (CT|T) side: where we stand now\n)",
                           lambda h: h.group(1) + "\n" + _spots_md(matches, mp, h.group(2), roster) + "\n", body)
         panels.append(f'<div class="tabpanel p-{slug}"><h2>{escape(title)}</h2>{stats}{note}'
-                      + playbook.boards_html(mp, roster) + render_markdown(body)
+                      + playbook.boards_html(mp, roster) + _fold_caller_notes(render_markdown(body))
                       + (callertools.panel_html(matches, mp, roster, replays or set()) if mp else "") + "</div>")
         css.append(f"#{tid}:checked ~ .tabpanels .p-{slug} {{ display: block; }}"
                    f" #{tid}:checked ~ .tablabels label[for={tid}] {{ color: #FFFFFF; border-color: var(--cyan);"

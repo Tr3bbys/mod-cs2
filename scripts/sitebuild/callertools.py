@@ -11,6 +11,7 @@ stand-ins are never named, and no SteamIDs leave this module: players are a rost
 from __future__ import annotations
 
 import json
+import re
 from html import escape
 from pathlib import Path
 
@@ -295,7 +296,13 @@ def replay_html(matches: list[Match], mp: str, have: set[str]) -> str:
 def panel_html(matches: list[Match], mp: str, roster: list[dict], have: set[str]) -> str:
     data = json.dumps(spot_data(matches, mp, roster), separators=(",", ":"))
     return (f'<script type="application/json" class="spotdata" data-map="{mp}">{data}</script>'
-            + build_html(mp, roster) + plants_html(matches, mp) + replay_html(matches, mp, have))
+            + _fold(build_html(mp, roster)) + _fold(plants_html(matches, mp)) + _fold(replay_html(matches, mp, have)))
+
+
+def _fold(html: str) -> str:
+    """A tool that starts closed, its heading as the button, so the page isn't one long scroll."""
+    return re.sub(r"^<h3>(.*?)</h3>", r'<details class="toolfold"><summary><h3>\1</h3></summary>', html, count=1) \
+        + "</details>" if html.startswith("<h3>") else html
 
 
 def page_script(roster: list[dict]) -> str:
@@ -358,8 +365,8 @@ SCRIPT = r"""<script>
         });
         Object.keys(MODNAMES).forEach(function (slug) {
           var place = setup[side][slug], li = document.createElement('li');
-          if (!place) { li.textContent = MODNAMES[slug] + ': not placed yet.'; li.className = 'muted'; }
-          else {
+          if (!place) return;  // only players placed on the map are listed
+          {
             var s = (data[side][slug] || []).filter(function (x) { return x.place === place; })[0];
             var label = b.querySelector('.bplace[data-place="' + place + '"] title').textContent;
             li.textContent = MODNAMES[slug] + ', ' + label + ': ' + (s ? rec(s) : 'has not played here on this side in our games');

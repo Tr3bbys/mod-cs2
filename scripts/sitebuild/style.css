@@ -691,3 +691,9 @@ td { font-variant-numeric: tabular-nums; }
 details.minifold { margin-top: .8rem; }
 details.minifold > summary { cursor: pointer; font-weight: 700; color: var(--cyan); padding: .4rem 0; }
 details.minifold > summary:hover { color: #fff; }
+details.toolfold { margin: .7rem 0; border: 1px solid var(--edge-soft); border-radius: 12px; padding: .1rem .8rem; background: var(--inset); }
+details.toolfold > summary { cursor: pointer; list-style: none; }
+details.toolfold > summary::-webkit-details-marker { display: none; }
+details.toolfold > summary h3 { display: inline-block; margin: .55rem 0; }
+details.toolfold > summary h3::before { content: "\25B8  "; color: var(--cyan); }
+details.toolfold[open] > summary h3::before { content: "\25BE  "; }

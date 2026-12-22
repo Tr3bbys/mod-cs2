@@ -6,6 +6,15 @@ rough guide and explains how it's worked out.
 
 ## 22 Dec 2026
 
+### A shorter Caller page
+
+- **It opens on the map we played last,** so the newest calls are the first thing you see.
+- **The calls come first.** The numbers behind each call, and what to check after the next game, are one tap away.
+- **Build your setup, Plants and retakes and Round replay** each open with a tap, instead of all being open at once.
+- **Fixed:** Mirage's T side numbers weren't showing. They are now.
+
+*Why:* So you can read the plan for a map in a few seconds before a game.
+
 ### A shorter home page
 
 - **The latest 10 matches show,** with older ones one tap away.
