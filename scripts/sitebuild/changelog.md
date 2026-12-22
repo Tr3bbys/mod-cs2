@@ -4,6 +4,18 @@ Every change to the site, newest first. All stats are counted from our demos.
 The one estimate on the site, the Premier "plays like" figure, is labelled as
 an estimate and explains how it's worked out.
 
+## 22 Dec 2026
+
+### Four games from Monday night: two wins, two losses
+
+- **New match reviews:** Cache 13-5 win, Ancient 7-13 loss, Inferno 13-10 win and Mirage 10-13 loss. SandZ called all four, and all five of us played.
+- **Sy was the best player in the server in three of the four,** with a 2.01 rating on Cache.
+- **Every profile and the team page now cover all 35 games.** Our record is 19-16, and SandZ is 10-7 as caller.
+- **The caller page has new calls for Cache, Ancient, Inferno and Mirage,** with updated boards.
+- **Fixed:** Treb's deaths to the bomb were miscounted on his profile. The right figure is 10 deaths in 9 games.
+
+*Why:* four new demos, and the calls for those maps were written before these games.
+
 ## 21 Dec 2026
 
 ### Names written as we write them
