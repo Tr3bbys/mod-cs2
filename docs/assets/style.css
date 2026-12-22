@@ -899,3 +899,16 @@ main > section.pwide { max-width: none; }
   .focuscard .chiplogo { width: 36px; height: 36px; }
   .focuscard p { font-size: .9rem; }
 }
+
+/* Pro-HL: a brick wall at the foot of every page, sprayed with "Back in the Day" and "I'll meet you there".
+   Its edges fade into the background. A taller wall on phones. */
+.graffwall { display: none; }
+html[data-theme="prohl"] .graffwall { display: block; width: 100%; max-width: 1600px; margin: 1rem auto -1rem;
+  aspect-ratio: 2000 / 640; background: url("bg/graffiti-wall.webp?v=4ed5dde7") center / contain no-repeat; }
+@media (max-width: 600px) {
+  html[data-theme="prohl"] .graffwall { aspect-ratio: 1000 / 820; background-image: url("bg/graffiti-wall-m.webp?v=d3d0f67a"); }
+}
+
+/* Every theme: the old site's address in a thin strip above the menu. */
+.topsite { background: var(--hdr2); border-bottom: 1px solid var(--frame); text-align: center; padding: .3rem 1rem;
+  font: 600 .95rem/1.2 "Oswald", "Inter", sans-serif; letter-spacing: .14em; color: var(--cyan); }

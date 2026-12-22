@@ -6,6 +6,22 @@ rough guide and explains how it's worked out.
 
 ## 22 Dec 2026
 
+### Graffiti wall, www.Pro-HL.com and new map music
+
+- **www.Pro-HL.com now sits across the top of every page,** in every theme.
+- **In the Pro-HL theme, a black brick wall at the foot of every page** has "Back in the Day" and "I'll meet you there" sprayed on it in faded paint.
+- **The map themes have their own music.** Mirage, Inferno, Nuke, Ancient, Anubis and Cache play a new track. Dust2 and Pro-HL keep theirs. Moving between map themes carries on the same song.
+
+*Why:* A nod to where it all started.
+
+### A shorter Help page
+
+- **Everything is in five headings you tap to open,** with The basics open to start.
+- **New entries for things added lately:** attributes and Compare with, playing style and roles, and themes.
+- **Shorter entries,** with the "how to improve" tips left on each player's report card where they're used.
+
+*Why:* So you can find what a number means without scrolling past everything else.
+
 ### A tidier Practice page
 
 - **A one-line intro.**

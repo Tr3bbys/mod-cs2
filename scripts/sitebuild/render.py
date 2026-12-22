@@ -10,7 +10,7 @@ from pathlib import Path
 
 import markdown as md_lib
 
-from . import octagon, themes, callertools, clips, clubhouse, deathmaps, playbook, charts, insights, matchlog, media, reportcard
+from . import octagon, themes, callertools, clips, clubhouse, deathmaps, playbook, charts, insights, matchlog, media, reportcard, roles
 from .data import (Match, match_label, match_type, motm, player_games, player_rows, player_totals,
                    roster_sid_names, team_record)
 from .privacy import (all_opponent_names, all_stand_in_names, display_name, opponent_map,
@@ -171,11 +171,13 @@ def _shell(title: str, body: str, roster: list[dict], base: str, desc: str | Non
         f'<link rel="icon" href="{base}assets/logo-small.png">' + themes.HEAD_SCRIPT +
         f'<link rel="stylesheet" href="{base}assets/style.css?v={CSS_VERSION}"></head>'
         + f'<body class="{f"bg-{bg} " if bg else ""}v{_variant(title)}">' +
+        '<div class="topsite">www.Pro-HL.com</div>'
         f'<header><a class="brand" href="{base}index.html"><img src="{base}assets/logo-small.png" alt="" class="logo">MOD</a>'
         '<input type="checkbox" id="navtoggle" class="navtoggle">'
         '<label for="navtoggle" class="navbtn" aria-label="Menu">Menu</label>'
         f'<nav>{"".join(links)}</nav>{themes.picker_html()}{media.music_html(base)}</header>'
         f"<main>{body}</main>"
+        '<div class="graffwall" aria-hidden="true"></div>'
         "<footer>Numbers come from the match demos. Opponents are shown as Opponent 1 to 5.<br>"
         "Coach's notes, reviews and caller's views are written by AI and can get things wrong."
         + "".join(f"<br>{escape(c)}" for c in media.credits())
@@ -1890,86 +1892,75 @@ def render_help(roster: list[dict], matches: list[Match] | None = None) -> str:
         ("CT and T", "The two sides. CT defends the bomb sites, T plants the bomb. Each team plays both."),
     ]
     ratings = [
-        ("Rating 1.0", escape(RATING_NOTE) + ' The full working is on the <a href="index.html#rating">home page</a>, under How the ratings work.'),
-        ("Server placing", "Where your Rating 1.0 finished among all 10 players in the server: 1st is the best, "
-                           "10th the worst. Averages are shown as an average finish, so lower is better and 5.5 is the middle."),
-        ("Report card", f"Your game split into areas. In each area you're scored 1 to 10 by where you rank "
-                        "against everyone in the server that game (Discipline only against our own side). "
-                        f"{reportcard.STRONG:g} or above is Strong, {reportcard.WEAK:g} or below is Work on, "
-                        "and in between is Average. Across games, each area is the average of your game scores."),
-        ("Overall score", "The plain average of your report card areas, with every area counted the same."),
-        ("Premier \"Plays like\"", "A rough guide: the Premier rating that usually goes with how you perform "
-                                    "against the lobbies we play, shown as the middle half of your games. It reads "
-                                    "entry players high and anchors low, and is labelled as a guide wherever it appears."),
-        ("Top stats", "On a player page: his five best numbers against everyone in the server, both teams. "
-                      "\"Better than 78%\" means that, on average across his games, he beat 78% of the other "
-                      "players in the server on that number. Only numbers where he beats more than half are shown."),
-        ("Rank history", "On a player page: his Premier rating after each game that recorded it, main account "
-                         "only, with the team goal marked. \"Best Premier\" is the highest seen in our demos."),
-        ("Lobby strength", "On a player page: the average Premier rating of everyone in his servers, going into "
-                           "each game. Only games where at least 6 players were rated count. His games are then split "
-                           "into the easier and the tougher half to show how he plays against stronger lobbies."),
-        ("Premier (match table)", "How much his Premier rating went up or down in that game, with the lobby "
-                                  "average under it."),
-        ("Our mission", "The team's Premier goal on the home page. It uses each player's latest actual Premier "
-                        "rating from the demos, main accounts only, and tracks the team average after every game."),
+        ("Rating 1.0", "HLTV's published formula: kills, survival and multi-kill rounds per round. About 1.00 is "
+                       "average. It doesn't count damage, utility or trades, so read it next to ADR and KAST. "
+                       'The full working is on the <a href="index.html#rating">home page</a>.'),
+        ("Server placing", "Where your Rating 1.0 finished among all 10 players in the server: 1st of 10 is the best. "
+                           "An average finish of 5.5 is the middle."),
+        ("Report card", f"Your game split into areas, each scored 1 to 10 by where you rank against everyone in the "
+                        "server (Discipline against our own side only). "
+                        f"{reportcard.STRONG:g} or above is Strong, {reportcard.WEAK:g} or below is Work on."),
+        ("Overall score", "The plain average of your report card areas."),
+        ("Sample size", f"Under {insights.SAMPLE_MIN} games, luck alone can move an average a lot, so those numbers "
+                        "are marked as a guide only. Win rate needs 50 or more games before small gaps mean anything."),
         ("Man of the match", escape(MOTM_RULE.replace("Man of the match: the", "The"))),
-        ("Sample size", f"How many games a number is based on. Over fewer than {insights.SAMPLE_MIN} games, luck "
-                        "alone can move an average a lot, so the site marks those numbers as a guide only. "
-                        "Measured on our demos, a 20-game average ADR can still be out by about 6, and Rating 1.0 "
-                        "by about 0.16. Win rate needs 50 or more games before small differences mean anything."),
-        ("Form guide (player page)", f"Your Rating 1.0 in your last {insights.SAMPLE_MIN} games against the "
-                                     f"{insights.SAMPLE_MIN} before them. Up or down means a change of at least "
-                                     f"{insights.FORM_STEP:.2f}, more than luck usually explains. It starts once you "
-                                     f"have {2 * insights.SAMPLE_MIN} games."),
-        ("Who's in form (home page)", f"Your overall score in your last {FORM_LAST} games against the {FORM_LAST} "
-                                      f"before them. Up or down means a change of at least {FORM_LEVEL}; "
-                                      f"otherwise Level. Until then, the card shows your score across all games."),
-        ("Last 10 games guide", f"Until form switches on at {2 * insights.SAMPLE_MIN} games, the form cards and "
-                                "player pages show your last 10 games next to all your games. Ten games is a small "
-                                "sample, so it is a rough hint only, not a verdict."),
-        ("MOD, Part MOD, Solo and FACEIT", "Every match is tagged. MOD: all five of us played. Part MOD: two to "
-                                   "four of us, with others filling the spots. Solo: one of us on his own in Premier. "
-                                   "FACEIT: one of us on FACEIT, which has its own rating, so it doesn't touch the Premier "
-                                   "mission. Team numbers use MOD and Part MOD games only, and the home page splits the "
-                                   "record between them. Solo and FACEIT games count only on that player's own page: his "
-                                   "totals, report card, charts and match list include them, tagged. Their match pages keep "
-                                   "everyone else anonymous. Each player page has a By match type table, and the overall "
-                                   "score chart colours each dot by type."),
-        ("Clip moments", "Rounds worth recording for a highlight video, picked from the demo: 3 or more kills, "
-                         "clutches won against two or more, two kills in quick succession, and flashy kills such as "
-                         "wallbangs, kills through smoke, no-scopes, knife and Zeus kills. Each one gives the round, "
-                         "how far into the round the first kill came, and the demo_gototick number to jump straight "
-                         "there in the replay. Every match page lists them, and each player page shows his best 10."),
-        ("Trend line", "The dashed line on the overall score chart: the straight line that best fits all your "
-                       "scores, to show whether you're getting better or worse over time."),
+        ("MOD, Part MOD, Solo and FACEIT", "MOD: all five of us. Part MOD: two to four of us. Solo: one of us in "
+                                          "Premier on his own. FACEIT: one of us on FACEIT. Team numbers use MOD and Part "
+                                          "MOD games only; Solo and FACEIT count on that player's own page."),
     ]
-    areas = [(name, escape(info[0]) + f" <i>To improve:</i> {escape(info[1])}") for name, info in reportcard.AREA_INFO.items()]
+    player = [
+        ("Attributes", "The shape at the top of a player page: six areas scored 1 to 10 by where he ranked in the "
+                       "server, averaged over his games. The blue goal shape is a typical player from our games "
+                       "(never us), either in the same role or at a Premier rating: pick which in Compare with."),
+        ("Playing style", "His usual role on each side, from where he stood and what he did each round. On CT: "
+                          f"Anchor ({roles.ROLE_INFO[('CT', 'Anchor')]}) or Rotator ({roles.ROLE_INFO[('CT', 'Rotator')]}). "
+                          f"On T: Entry ({roles.ROLE_INFO[('T', 'Entry')]}), Support, or Lurker "
+                          f"({roles.ROLE_INFO[('T', 'Lurker')]}). The AWPer is whoever held the AWP most. "
+                          "A team role is the one the team gives him."),
+        ("Premier \"Plays like\"", "A rough guide: the Premier rating that usually goes with how he performs against "
+                                    "the lobbies we play, shown as the middle half of his games. It reads entry players "
+                                    "high and anchors low."),
+        ("Form guide", f"His Rating 1.0 in his last {insights.SAMPLE_MIN} games against the {insights.SAMPLE_MIN} "
+                       f"before them. Up or down means a change of at least {insights.FORM_STEP:.2f}. It starts at "
+                       f"{2 * insights.SAMPLE_MIN} games; until then his last 10 games show as a rough hint."),
+        ("Who's in form (home page)", f"The same idea with the overall score: a change of at least {FORM_LEVEL} "
+                                      "is Up or Down, otherwise Level."),
+        ("Rank history", "His Premier rating after each game, main account only, with the team goal marked."),
+        ("Top stats", "His best numbers against everyone in the server. \"Better than 78%\" means he beat 78% of "
+                      "the other players on that number, on average."),
+        ("Lobby strength", "The average Premier rating of everyone in his servers, and how he plays in the easier "
+                           "and the tougher half of his games."),
+        ("Trend line", "The dashed line on the overall score chart: the straight line that best fits all his scores."),
+        ("Clip moments", "Rounds worth recording for a highlight video: multi-kills, clutches, quick kills and flashy "
+                         "ones. Each gives a Replay command to jump straight there in the CS2 replay."),
+        ("Our mission", "The team's Premier goal on the home page, from each player's latest rating on his main account."),
+    ]
+    areas = [(name, escape(info[0])) for name, info in reportcard.AREA_INFO.items()]
     maps = [
-        ("Caller page", "How an AI pro caller would set us up on each map, from where we stand and what happens "
-                        "from there in our demos. \"Won 12 of 16\" means the player started in that spot 16 times "
-                        "and we won 12 of those rounds."),
-        ("Playbook boards", "Where each of us starts on CT and on T. Each spot is the middle of where players "
-                            "actually stood in that part of the map in our games. Use the plus and minus buttons "
-                            "to zoom, and drag to move around."),
-        ("Positions", "On a player page: where he was 20 seconds after the buy time ended, on each map and side."),
-        ("Where he dies", "On a player page: a dot for every death, gold on T and blue on CT."),
+        ("Caller page", "How an AI pro caller would set us up on each map, from what happens in our demos. "
+                        "\"Won 12 of 16\" means the player started in that spot 16 times and we won 12 of those rounds."),
+        ("Playbook boards", "Where each of us starts on CT and on T. Use plus and minus to zoom, and drag to move."),
+        ("Positions and where he dies", "On a player page: where he was 20 seconds into each round, and a dot for "
+                                        "every death, gold on T and blue on CT."),
     ]
     site = [
         ("Written by AI", "Coach's notes, reviews, caller's views and practice focuses are written by AI from the "
-                          "demos. AI can get things wrong, so check anything that doesn't look right. The numbers "
-                          "themselves are counted straight from the demos."),
+                          "demos, and can get things wrong. The numbers are counted straight from the demos."),
         ("Opponents", "Shown as Opponent 1 to 5. Their names stay off the site."),
-        ("Dates", "The demo files don't hold the date a game was played. For newer games the site shows when the "
-                  "demo file was saved, which is usually the day of the game. Older games show when the demo was "
-                  "added to the site."),
-        ("Music", "On by default, quietly. Your browser starts it the first time you tap or click on the page. "
-                  "Press the Music button to turn it off, and the site remembers your choice."),
+        ("Themes", "Pick one from the Theme menu at the top: Dust2, a map, or Pro-HL. It changes the colours and "
+                   "background, and your browser remembers it."),
+        ("Music", "On by default, quietly, from your first tap or click. The Music button turns it off, and the "
+                  "site remembers."),
+        ("Dates", "Newer games show when the demo file was saved, usually the day of the game. Older games show "
+                  "when the demo was added."),
     ]
-    body = ('<section class="prose"><h1>Help</h1><p>What every number and label on the site means.</p></section>'
+    body = ('<section class="prose"><h1>Help</h1><p>What every number and label on the site means. '
+            "Tap a heading to open it.</p></section>"
             + "<section><h2>The basics</h2>" + dl(basics) + "</section>"
-            + "<section><h2>Ratings and scores</h2>" + dl(ratings) + "</section>"
-            + "<section><h2>Report card areas</h2>" + dl(areas) + "</section>"
-            + "<section><h2>Maps and the caller</h2>" + dl(maps) + "</section>"
-            + "<section><h2>About the site</h2>" + dl(site) + "</section>")
+            + _fold("<section><h2>Ratings and scores</h2>" + dl(ratings) + "</section>")
+            + _fold("<section><h2>On a player page</h2>" + dl(player) + "</section>")
+            + _fold("<section><h2>Report card areas</h2><p class=\"small\">How to improve each one is on every "
+                    "player's report card.</p>" + dl(areas) + "</section>")
+            + _fold("<section><h2>Maps and the caller</h2>" + dl(maps) + "</section>")
+            + _fold("<section><h2>About the site</h2>" + dl(site) + "</section>"))
     return _shell("Help", body, roster, "", "What every number and label on the MOD site means.")

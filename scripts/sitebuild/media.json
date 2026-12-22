@@ -1,5 +1,5 @@
 {
-  "_how": "music.file: an mp3 in scripts/sitebuild/assets. play_of_month: newest first; url is a YouTube or Streamable link, or use file for an mp4 in scripts/sitebuild/assets/clips. music.themes: a different mp3 for a site theme, e.g. prohl.",
+  "_how": "music.file: an mp3 in scripts/sitebuild/assets. play_of_month: newest first; url is a YouTube or Streamable link, or use file for an mp4 in scripts/sitebuild/assets/clips. music.themes: a different mp3 for a site theme, e.g. prohl. Themes can share a file.",
   "music": {
     "file": "music.mp3",
     "credit": "Music: Cinematic Journey by Sutton, from Pixabay",
@@ -7,6 +7,30 @@
       "prohl": {
         "file": "music-prohl.mp3",
         "credit": "Pro-HL theme music by lNplusMusic, from Pixabay"
+      },
+      "mirage": {
+        "file": "music-maps.mp3",
+        "credit": "Map theme music by AudioAtlant, from Pixabay"
+      },
+      "inferno": {
+        "file": "music-maps.mp3",
+        "credit": "Map theme music by AudioAtlant, from Pixabay"
+      },
+      "nuke": {
+        "file": "music-maps.mp3",
+        "credit": "Map theme music by AudioAtlant, from Pixabay"
+      },
+      "ancient": {
+        "file": "music-maps.mp3",
+        "credit": "Map theme music by AudioAtlant, from Pixabay"
+      },
+      "anubis": {
+        "file": "music-maps.mp3",
+        "credit": "Map theme music by AudioAtlant, from Pixabay"
+      },
+      "cache": {
+        "file": "music-maps.mp3",
+        "credit": "Map theme music by AudioAtlant, from Pixabay"
       }
     }
   },

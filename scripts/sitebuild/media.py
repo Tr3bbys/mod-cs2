@@ -38,7 +38,7 @@ def music_html(base: str) -> str:
         return ""
     def src(name):
         return f'{base}assets/{escape(name)}?v={hashlib.md5((PKG / "assets" / name).read_bytes()).hexdigest()[:8]}'
-    # A theme can have its own track (Pro-HL does); it swaps in when that theme is picked.
+    # A theme can have its own track (Pro-HL and the map themes do); it swaps in when that theme is picked.
     alts = {t: src(v["file"]) for t, v in (music.get("themes") or {}).items()
             if v.get("file") and (PKG / "assets" / v["file"]).exists()}
     alt_attrs = "".join(f' data-t-{escape(t)}="{u}"' for t, u in alts.items())
@@ -56,11 +56,13 @@ def music_html(base: str) -> str:
     return a.getAttribute('data-t-' + t) ? t : '';
   }
   function key() { return 'modMusicAt' + (a.dataset.track ? '_' + a.dataset.track : ''); }
+  // Themes that share a file share one track, so moving between them carries on the same song.
   function load() {
-    var t = track();
-    if (a.dataset.track === t && a.getAttribute('src')) return false;
+    var t = track(), u = t ? a.getAttribute('data-t-' + t) : a.dataset.main;
+    var id = t ? u.split('/').pop().split('?')[0].replace(/^music-|\.mp3$/g, '') : '';
+    if (a.dataset.track === id && a.getAttribute('src')) return false;
     if (a.getAttribute('src')) localStorage.setItem(key(), a.currentTime);
-    a.dataset.track = t; a.src = t ? a.getAttribute('data-t-' + t) : a.dataset.main;
+    a.dataset.track = id; a.src = u;
     delete a.dataset.seeked; return true;
   }
   function show() { b.textContent = want ? 'Music: on' : 'Music: off'; b.setAttribute('aria-pressed', want); }
@@ -91,7 +93,8 @@ def credits() -> list[str]:
     music = load().get("music") or {}
     out = []
     for item in [music, *(music.get("themes") or {}).values()]:
-        if item.get("file") and item.get("credit") and (PKG / "assets" / item["file"]).exists():
+        if (item.get("file") and item.get("credit") and item["credit"] not in out
+                and (PKG / "assets" / item["file"]).exists()):
             out.append(item["credit"])
     return out
 
