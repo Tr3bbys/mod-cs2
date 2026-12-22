@@ -171,9 +171,25 @@ def _motm_text(m: Match, roster_sids) -> str:
             f'({_fmt(p["adr"])} ADR, {_fmt(p["kast_pct"], "%")} KAST)')
 
 
+def ordinal(n: int) -> str:
+    """1 -> 1st, 2 -> 2nd, 11 -> 11th."""
+    suf = "th" if 10 <= n % 100 <= 20 else {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
+    return f"{n}{suf}"
+
+
+def place_text(pl: dict) -> str:
+    """A player's place in the server for one game, e.g. "1st of 10"."""
+    return f'{ordinal(pl["rank"])} of {pl["of"]}'
+
+
+def _finish(score):
+    """Turn an average placing score (10 best) into an average finish (1st best)."""
+    return None if score is None else 11 - score
+
+
 RATING_NOTE = ("Rating 1.0 is HLTV's published formula (kills, survival and multi-kill rounds "
                "per round); about 1.00 is average. Placing is where that rating finished among "
-               "everyone in the server: 10/10 best, 1/10 worst. It doesn't count damage, utility "
+               "everyone in the server: 1st of 10 is the best, 10th of 10 the worst. It doesn't count damage, utility "
                "or trades, so read it next to ADR and KAST.")
 
 
@@ -196,9 +212,9 @@ def rating_explainer(example: tuple[str, str, dict] | None = None, open_: bool =
         "score, then divide by 2.7.</p>",
         "<p>A player's overall rating comes from his totals across all his games, "
         "not an average of the game ratings.</p>",
-        "<p><b>Server placing (1 to 10):</b> in each game, all 10 players in the server (both "
-        "teams) are ranked by their rating for that game. The best gets 10 and the worst gets 1. The average "
-        "placing is the average of those scores across a player's games. 5.5 is the middle.</p>",
+        "<p><b>Server placing:</b> in each game, all 10 players in the server (both "
+        "teams) are ranked by their rating for that game, from 1st (best) to 10th (worst). The average "
+        "finish is the average of those places across a player's games, so lower is better and 5.5 is the middle.</p>",
         "<p><b>What it doesn't count:</b> damage, assists, flashes and other utility, trades, "
         "the bomb, or how much a kill mattered. A support player who flashes, holds a site and "
         "survives can be worth more than his rating shows, so read it next to ADR and KAST.</p>",
@@ -522,7 +538,7 @@ def _form_guide_table(f: dict) -> str:
             + _table(["Measure", f"Last {n} games", f"All {f['games']} games"],
                      [["Rating 1.0", fmt(f["rating"][0], "{:.2f}"), fmt(f["rating"][1], "{:.2f}")],
                       ["ADR", fmt(f["adr"][0], "{:.1f}"), fmt(f["adr"][1], "{:.1f}")],
-                      ["Server placing", fmt(f["placing"][0], "{:.1f}/10"), fmt(f["placing"][1], "{:.1f}/10")]])
+                      ["Average finish in the server (1st is best)", fmt(_finish(f["placing"][0]), "{:.1f}"), fmt(_finish(f["placing"][1]), "{:.1f}")]])
             + _sample_note(n))
 
 
@@ -544,7 +560,7 @@ def _form_html(matches: list[Match], ids) -> str:
             "more than luck alone usually explains.</p>"
             + _table(["Measure", f"Last {f['last']} games", f"The {f['last']} before"],
                      [row("Rating 1.0", f["rating"], "{:.2f}"), row("ADR", f["adr"], "{:.1f}"),
-                      row("Server placing", f["placing"], "{:.1f}/10")]) + "</section>")
+                      row("Average finish in the server (1st is best)", (_finish(f["placing"][0]), _finish(f["placing"][1])), "{:.1f}")]) + "</section>")
 
 
 def _overall_table_html(matches: list[Match], roster: list[dict]) -> str:
@@ -557,7 +573,7 @@ def _overall_table_html(matches: list[Match], roster: list[dict]) -> str:
         if score is None:
             continue
         pls = [pl["score"] for m in matches for sid, pl in insights.server_placings(m).items() if sid in ids]
-        place = f"{sum(pls) / len(pls):.1f}/10" if pls else "n/a"
+        place = f"{_finish(sum(pls) / len(pls)):.1f}" if pls else "n/a"
         rows.append((score, [_name_cell(p["name"], p["slug"], ""), _bar(score) + _grade(score), place,
                              _form_cell(insights.form(matches, ids))]))
     if not rows:
@@ -567,7 +583,7 @@ def _overall_table_html(matches: list[Match], roster: list[dict]) -> str:
             "all his games, next to his average server placing. The placing only looks at kills and "
             "survival. The overall score also counts utility, trading and discipline, so support "
             "players can score higher on it.</p>"
-            + _table(["Player", "Overall score", "Server placing (avg)", "Form (last 5)"], [r for _s, r in rows], "overalltable")
+            + _table(["Player", "Overall score", "Average finish (1st is best)", "Form (last 5)"], [r for _s, r in rows], "overalltable")
             + f'<p class="legend">{escape(OVERALL_NOTE)}</p></section>')
 
 
@@ -1139,7 +1155,7 @@ def _solo_note(m: Match, ids) -> str:
     bits = []
     pl = insights.server_placings(m).get(d["steamid"])
     if pl:
-        bits.append(f'Rating {pl["rating"]:.2f} ({pl["score"]}/10)')
+        bits.append(f'Rating {pl["rating"]:.2f} ({place_text(pl)})')
     mk = ", ".join(f"{n}x {k[0]}k" for k, n in sorted((d.get("multi_kills") or {}).items(), reverse=True)
                    if n and k != "2k")
     if mk:
@@ -1168,14 +1184,14 @@ def render_player(player: dict, team_matches: list[Match], profile_md: str,
     kd = round(t["kills"] / t["deaths"], 2) if t["deaths"] else None
     placings = [pl for m in matches for sid, pl in insights.server_placings(m).items() if sid in ids]
     career = insights.career_rating(matches, ids)
-    avg_place = round(sum(pl["score"] for pl in placings) / len(placings), 1) if placings else None
+    avg_place = round(_finish(sum(pl["score"] for pl in placings) / len(placings)), 1) if placings else None
     totals = _table(
-        ["Matches", "Rounds", "K / D / A", "K/D", "ADR", "KAST", "Rating 1.0", "Server placing (avg)",
+        ["Matches", "Rounds", "K / D / A", "K/D", "ADR", "KAST", "Rating 1.0", "Average finish (1st is best)",
          "HS", "Opening duels W-L", "Trade kills", "Deaths traded"],
         [[t["matches"], t["rounds"], f'{t["kills"]} / {t["deaths"]} / {t["assists"]}', _fmt(kd),
           _fmt(t["adr"]), _fmt(t["kast_pct"], "%"),
           _fmt(round(career, 2) if career is not None else None),
-          _fmt(avg_place, "/10"), _fmt(t["hs_pct"], "%"),
+          _fmt(avg_place), _fmt(t["hs_pct"], "%"),
           f'{t["opening_wins"]}-{t["opening_losses"]}', t["trade_kills"], t["traded_deaths"]]])
     totals += f'<p class="legend">{escape(RATING_NOTE)}</p>'
     own = [m for m in matches if player_rows(m, ids)]
@@ -1217,7 +1233,7 @@ def render_player(player: dict, team_matches: list[Match], profile_md: str,
         adr_pts.append((tag, d["adr"]))
         kast_pts.append((tag, d["kast_pct"]))
         pl = insights.server_placings(m).get(d["steamid"])
-        place_pts.append((tag, pl["score"] if pl else None))
+        place_pts.append((tag, pl["rank"] if pl else None))
         ov = reportcard.overall(reportcard.match_card(m, ids))
         overall_pts.append((tag, round(ov, 1) if ov is not None else None))
         overall_cols.append(charts.TYPE_COLOURS[match_type(m, roster)])
@@ -1230,7 +1246,7 @@ def render_player(player: dict, team_matches: list[Match], profile_md: str,
             f'<br><span class="small">{_when(m)}</span> {_type_badge(m, roster)}',
             f'{s["my_team"]}-{s["opponents"]} {_result_badge(m)}',
             f'{d["kills"]}-{d["deaths"]}', _fmt(d["adr"]), _fmt(d["kast_pct"], "%"),
-            _fmt(pl["rating"] if pl else None), f'{pl["score"]}/10' if pl else "n/a",
+            _fmt(pl["rating"] if pl else None), place_text(pl) if pl else "n/a",
             _prem_cell(m, ids),
             f'<span class="grade {_cls(ov)}">{ov:.1f}</span>' if ov is not None else "n/a"])
     body = (
@@ -1252,8 +1268,8 @@ def render_player(player: dict, team_matches: list[Match], profile_md: str,
         + charts.trend_chart(overall_pts, f'{player["name"]} overall score', y_max=10, color=charts.ACCENT,
                              trend=True, point_colours=overall_cols)
         + _trend_note(overall_pts) + _type_key_html(player, matches, roster)
-        + "</div><div><h2>Server placing by match</h2>"
-        + charts.trend_chart(place_pts, f'{player["name"]} server placing', y_max=10, color=charts.ACCENT)
+        + "</div><div><h2>Server placing by match (1st at the top)</h2>"
+        + charts.trend_chart(place_pts, f'{player["name"]} server placing', y_max=10, y_min=1, invert=True, color=charts.ACCENT)
         + "</div><div><h2>ADR by match</h2>"
         + charts.trend_chart(adr_pts, f'{player["name"]} ADR', color=charts.ACCENT)
         + "</div><div><h2>KAST % by match</h2>"
@@ -1302,7 +1318,7 @@ def _scoreboard(m: Match, side: str, sids: set[str], slugs: dict[str, str] | Non
         rows.append([_name_cell(display_name(m, p, sids), (slugs or {}).get(p["steamid"]), "../"), p["kills"], p["deaths"], p["assists"],
                      _fmt(p["adr"]), _fmt(p["kast_pct"], "%"),
                      f'{p["opening_wins"]}-{p["opening_losses"]}',
-                     _fmt(pl["rating"] if pl else None), f'{pl["score"]}/10' if pl else "n/a"])
+                     _fmt(pl["rating"] if pl else None), place_text(pl) if pl else "n/a"])
     return _table(["Player", "K", "D", "A", "ADR", "KAST", "Opening W-L", "Rating 1.0", "Placing"],
                   rows, "score")
 
@@ -1339,7 +1355,7 @@ def _player_breakdown_box(match: Match, p: dict, view: str | None = None) -> str
     head = (f'<div class="areahead">{_name_cell(p["name"], p["slug"], "../")}'
             + (_grade(ov) if ov is not None else "") + "</div>")
     line = (f'<p><b>{d["kills"]}-{d["deaths"]}</b>, {_fmt(d["adr"])} ADR, {_fmt(d["kast_pct"], "%")} KAST'
-            + (f', Rating 1.0 {pl["rating"]:.2f} ({pl["score"]}/10 in the server)' if pl else "") + ".</p>")
+            + (f', Rating 1.0 {pl["rating"]:.2f} ({place_text(pl)} in the server)' if pl else "") + ".</p>")
     facts = []
     ow, ol = d.get("opening_wins", 0), d.get("opening_losses", 0)
     if ow or ol:
@@ -1748,8 +1764,8 @@ def render_help(roster: list[dict], matches: list[Match] | None = None) -> str:
     ]
     ratings = [
         ("Rating 1.0", escape(RATING_NOTE) + ' The full working is on the <a href="index.html#rating">home page</a>, under How the ratings work.'),
-        ("Server placing", "Where your Rating 1.0 finished among all 10 players in the server: 10 is the best, "
-                           "1 the worst, and 5.5 is the middle."),
+        ("Server placing", "Where your Rating 1.0 finished among all 10 players in the server: 1st is the best, "
+                           "10th the worst. Averages are shown as an average finish, so lower is better and 5.5 is the middle."),
         ("Report card", f"Your game split into areas. In each area you're scored 1 to 10 by where you rank "
                         "against everyone in the server that game (Discipline only against our own side). "
                         f"{reportcard.STRONG:g} or above is Strong, {reportcard.WEAK:g} or below is Work on, "

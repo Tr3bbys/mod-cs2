@@ -6,6 +6,11 @@ from __future__ import annotations
 
 import re
 
+
+def _ordinal(n: int) -> str:
+    suf = "th" if 10 <= n % 100 <= 20 else {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
+    return f"{n}{suf}"
+
 KILLS = {"2": "two-kill", "3": "three-kill", "4": "four-kill", "5": "five-kill"}
 
 
@@ -40,7 +45,7 @@ def plain(note: str) -> str:
     s = re.sub(r"\bADR rank (\d+)/(\d+)\b", r"ADR rank \1 of \2", s)
     s = re.sub(r"\b(T|CT) ([\d.]+) ADR\b", r"ADR \2 on \1", s)
     s = re.sub(r"\b(\d+)s\b", r"\1 seconds", s)
-    s = re.sub(r"\((\d+)/10(, )?", lambda m: f"(placing {m.group(1)} of 10{m.group(2) or ''}", s)
+    s = re.sub(r"\((\d+)/10(, )?", lambda m: f"({_ordinal(11 - int(m.group(1)))} of 10 in the server{m.group(2) or ''}", s)
     s = re.sub(r"\b(\d+)/(\d+)\b", r"\1 of \2", s)
     s = re.sub(r"\bMOTM\b", "man of the match", s)
     s = re.sub(r"\bmulti-kills: ", "", s)

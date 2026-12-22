@@ -6,6 +6,14 @@ an estimate and explains how it's worked out.
 
 ## 22 Dec 2026
 
+### Placings now read 1st, 2nd, 3rd
+
+- **Server placing is now written as a finishing place.** The best player in the server is "1st of 10", not "10/10".
+- **Averages are an average finish,** so lower is better: Sy's is 3.2, for example. The placing chart on each player page has 1st at the top.
+- **Reviews and profiles** use the same wording.
+
+*Why:* "10 out of 10" for first place was confusing.
+
 ### Four games from Monday night: two wins, two losses
 
 - **New match reviews:** Cache 13-5 win, Ancient 7-13 loss, Inferno 13-10 win and Mirage 10-13 loss. SandZ called all four, and all five of us played.
