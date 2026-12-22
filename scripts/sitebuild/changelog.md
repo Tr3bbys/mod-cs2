@@ -6,6 +6,15 @@ rough guide and explains how it's worked out.
 
 ## 22 Dec 2026
 
+### Both web addresses, and Dust2 means Dust2
+
+- **www.Pro-HL.com and www.TeamMOD.co.uk** now sit side by side at the top of every page.
+- **The Dust2 theme now only shows Dust2 pictures.** Match and player pages used to show other maps behind them.
+- **The graffiti wall is toned down,** so it looks like old faded paint.
+- **Every background now moves a little,** with a slow zoom and drift so the page feels alive. It stays still if your device is set to reduce motion.
+
+*Why:* So each theme looks like its map, and the wall sits quietly in the background.
+
 ### Graffiti wall, www.Pro-HL.com and new map music
 
 - **www.Pro-HL.com now sits across the top of every page,** in every theme.

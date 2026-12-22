@@ -112,9 +112,8 @@ SITE_DESC = "MOD's CS2 matches, broken down from the demos: results, player stat
 PAGE_BG = {"What's new": "dust2_1", "Caller": "mirage", "Clubhouse Stats": "inferno", "Practice": "ancient", "Help": "nuke"}
 VARIANTS = {"Home": 1, "What's new": 2, "Caller": 3, "Clubhouse Stats": 1, "Practice": 2, "Help": 3,
             "Treb": 1, "Sy ✪": 2, "rosso": 3, "dP^": 1, "SandZ": 2}
-PLAYER_BG = {"sy": "dust2_2", "dp": "dust2_3", "rosso": "anubis", "sandz": "cache", "treb": "dust2_1"}
-MAP_BG = {"de_ancient": "ancient", "de_anubis": "anubis", "de_cache": "cache", "de_dust2": "dust2_2",
-          "de_inferno": "inferno", "de_mirage": "mirage", "de_nuke": "nuke"}
+# Dust2 theme: the picture behind each player page. Every other page takes one of the Dust2 pictures in turn.
+PLAYER_BG = {"sy": "dust2_2", "dp": "dust2_3", "treb": "dust2_1"}
 
 
 _SKIP_BLOCKS = re.compile(r"(<script\b.*?</script>|<style\b.*?</style>|<svg\b.*?</svg>|<title\b.*?</title>"
@@ -170,8 +169,8 @@ def _shell(title: str, body: str, roster: list[dict], base: str, desc: str | Non
         '<meta name="theme-color" content="#2FD8F0">'
         f'<link rel="icon" href="{base}assets/logo-small.png">' + themes.HEAD_SCRIPT +
         f'<link rel="stylesheet" href="{base}assets/style.css?v={CSS_VERSION}"></head>'
-        + f'<body class="{f"bg-{bg} " if bg else ""}v{_variant(title)}">' +
-        '<div class="topsite">www.Pro-HL.com</div>'
+        + f'<body class="{f"bg-{bg} " if bg else ""}v{_variant(title)}"><div class="bgpic" aria-hidden="true"></div>' +
+        '<div class="topsite"><span>www.Pro-HL.com</span><span>www.TeamMOD.co.uk</span></div>'
         f'<header><a class="brand" href="{base}index.html"><img src="{base}assets/logo-small.png" alt="" class="logo">MOD</a>'
         '<input type="checkbox" id="navtoggle" class="navtoggle">'
         '<label for="navtoggle" class="navbtn" aria-label="Menu">Menu</label>'
@@ -1651,7 +1650,7 @@ def render_match(match: Match, roster: list[dict], review_md: str | None,
     return _shell(title, body, roster, "../",
                   f"MOD {sc['my_team']}-{sc['opponents']} on {map_label(match.map)} "
                   f"({'won' if sc['result'] == 'win' else 'lost'}). Scoreboard, rounds and player breakdowns.",
-                  bg=MAP_BG.get(match.map))
+                  )
 
 
 # Sections of a profile kept off the public page: the running match log (the page

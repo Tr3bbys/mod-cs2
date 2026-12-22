@@ -588,16 +588,12 @@ img.mapimg.maplogo { padding: 14px; }
 .key.won { background: #3FCF8E; }
 .key.lost { border: 3px solid #FF6B5B; width: 8px; height: 8px; }
 
-/* A different CS2 picture behind each page, same Dust2 tones */
-body.bg-ancient { background-image: linear-gradient(180deg, rgba(var(--shade-rgb), .55), rgba(var(--shade-rgb), .9) 60%), url("bg/ancient.jpg?v=0b72f381"); }
-body.bg-anubis { background-image: linear-gradient(180deg, rgba(var(--shade-rgb), .55), rgba(var(--shade-rgb), .9) 60%), url("bg/anubis.jpg?v=426c62ee"); }
-body.bg-cache { background-image: linear-gradient(180deg, rgba(var(--shade-rgb), .55), rgba(var(--shade-rgb), .9) 60%), url("bg/cache.jpg?v=1a2d7ba1"); }
+/* Dust2 theme: only Dust2 pictures, a different one as you move between pages. */
+body.v2 { background-image: linear-gradient(180deg, rgba(var(--shade-rgb), .55), rgba(var(--shade-rgb), .9) 60%), url("bg/dust2_2.jpg?v=0feab464"); }
+body.v3 { background-image: linear-gradient(180deg, rgba(var(--shade-rgb), .55), rgba(var(--shade-rgb), .9) 60%), url("bg/dust2_3.jpg?v=b98f9307"); }
 body.bg-dust2_1 { background-image: linear-gradient(180deg, rgba(var(--shade-rgb), .55), rgba(var(--shade-rgb), .9) 60%), url("bg/dust2_1.jpg?v=1bc92c96"); }
 body.bg-dust2_2 { background-image: linear-gradient(180deg, rgba(var(--shade-rgb), .55), rgba(var(--shade-rgb), .9) 60%), url("bg/dust2_2.jpg?v=0feab464"); }
 body.bg-dust2_3 { background-image: linear-gradient(180deg, rgba(var(--shade-rgb), .55), rgba(var(--shade-rgb), .9) 60%), url("bg/dust2_3.jpg?v=b98f9307"); }
-body.bg-inferno { background-image: linear-gradient(180deg, rgba(var(--shade-rgb), .55), rgba(var(--shade-rgb), .9) 60%), url("bg/inferno.jpg?v=c02b80e2"); }
-body.bg-mirage { background-image: linear-gradient(180deg, rgba(var(--shade-rgb), .55), rgba(var(--shade-rgb), .9) 60%), url("bg/mirage.jpg?v=ee3c401c"); }
-body.bg-nuke { background-image: linear-gradient(180deg, rgba(var(--shade-rgb), .55), rgba(var(--shade-rgb), .9) 60%), url("bg/nuke.jpg?v=81f12f3b"); }
 
 /* Page change: the old page fades out and the new one rises in (browsers that support it) */
 @view-transition { navigation: auto; }
@@ -904,11 +900,25 @@ main > section.pwide { max-width: none; }
    Its edges fade into the background. A taller wall on phones. */
 .graffwall { display: none; }
 html[data-theme="prohl"] .graffwall { display: block; width: 100%; max-width: 1600px; margin: 1rem auto -1rem;
-  aspect-ratio: 2000 / 640; background: url("bg/graffiti-wall.webp?v=4ed5dde7") center / contain no-repeat; }
+  aspect-ratio: 2000 / 640; background: url("bg/graffiti-wall.webp?v=afa9fdff") center / contain no-repeat; }
 @media (max-width: 600px) {
-  html[data-theme="prohl"] .graffwall { aspect-ratio: 1000 / 820; background-image: url("bg/graffiti-wall-m.webp?v=d3d0f67a"); }
+  html[data-theme="prohl"] .graffwall { aspect-ratio: 1000 / 820; background-image: url("bg/graffiti-wall-m.webp?v=6ed806be"); }
 }
 
-/* Every theme: the old site's address in a thin strip above the menu. */
+/* Every theme: our two web addresses in a thin strip above the menu. */
 .topsite { background: var(--hdr2); border-bottom: 1px solid var(--frame); text-align: center; padding: .3rem 1rem;
   font: 600 .95rem/1.2 "Oswald", "Inter", sans-serif; letter-spacing: .14em; color: var(--cyan); }
+.topsite span + span { margin-left: 2.5rem; }
+@media (max-width: 600px) { .topsite { font-size: .8rem; letter-spacing: .08em; } .topsite span + span { margin-left: 1.2rem; } }
+
+/* Every theme: the background picture is copied onto its own layer that slowly zooms and drifts,
+   so the page feels alive. Kept small and slow; still for anyone who asks for less motion. */
+.bgpic { position: fixed; inset: 0; z-index: -2; pointer-events: none;
+  background: inherit; background-blend-mode: inherit; background-attachment: scroll;
+  animation: alive 50s ease-in-out infinite alternate; will-change: transform; }
+@keyframes alive {
+  0% { transform: scale(1.04) translate3d(0, 0, 0); }
+  50% { transform: scale(1.08) translate3d(-1.2%, -.8%, 0); }
+  100% { transform: scale(1.05) translate3d(1%, .6%, 0); }
+}
+@media (prefers-reduced-motion: reduce) { .bgpic { animation: none; } }
