@@ -8,7 +8,7 @@ from pathlib import Path
 
 import markdown as md_lib
 
-from . import callertools, clips, clubhouse, deathmaps, playbook, charts, insights, matchlog, media, reportcard
+from . import octagon, callertools, clips, clubhouse, deathmaps, playbook, charts, insights, matchlog, media, reportcard
 from .data import (Match, match_label, match_type, motm, player_games, player_rows, player_totals,
                    roster_sid_names, team_record)
 from .privacy import (all_opponent_names, all_stand_in_names, display_name, opponent_map,
@@ -463,7 +463,7 @@ def _aim_html(matches: list[Match], ids) -> str:
 
 
 def _premier_html(matches: list[Match], ids, name: str, main_id: str | None = None) -> str:
-    """Actual Premier against the rating his play points to, with the working in words.
+    """Actual Premier against a rough guide to the rating his play points to.
     The actual rating is his main account's: a second account has its own, lower rating."""
     model = insights.premier_model(matches)
     e = insights.premier_estimate(matches, ids, model)
@@ -471,44 +471,31 @@ def _premier_html(matches: list[Match], ids, name: str, main_id: str | None = No
     if not e:
         return ""
     n = escape(name)
-    lines = [f"<p><b>How {n} plays:</b> like a typical <b>{e['estimate']:,}</b> player "
-             f"(likely range {e['low']:,} to {e['high']:,}).</p>"]
+    lo, hi = e["guide_low"], e["guide_high"]
+    lines = [f"<p><b>How {n} plays, rough guide:</b> like a <b>{lo:,} to {hi:,}</b> player "
+             f"(the middle half of his {e['games']} rated games).</p>"]
     if prem:
-        if prem > e["high"]:
-            verdict = (f"His actual rating ({prem:,}) is above that range. In the games we have, he "
-                       f"hasn't been playing at the level of his rating. That doesn't mean the rating "
-                       f"is wrong: it moves with match results and includes games we don't have. "
-                       f"But on this evidence he's playing like a {e['estimate']:,} player.")
-        elif prem < e["low"]:
-            verdict = (f"His actual rating ({prem:,}) is below that range. He's playing better than "
-                       f"his rating, so if he keeps this up his rating should climb.")
+        if prem > hi:
+            verdict = "above the guide: in the games we have, he hasn't been playing at his rating's level."
+        elif prem < lo:
+            verdict = "below the guide: he's playing better than his rating, so it should climb if he keeps this up."
         else:
-            verdict = f"His actual rating ({prem:,}) is inside that range, so it matches how he plays."
-        lines.append(f"<p><b>Actual Premier:</b> {prem:,} (after {escape(_game_label(pm))}). {verdict}</p>")
+            verdict = "inside the guide, so it fits how he plays."
+        lines.append(f"<p><b>Actual Premier:</b> {prem:,} (after {escape(_game_label(pm))}), {verdict}</p>")
+    faceit = e["faceit_guide_low"] if e["faceit_guide_low"] == e["faceit_guide_high"] \
+        else f"{e['faceit_guide_low']} to {e['faceit_guide_high']}"
     lines.append(
-        "<p><b>How we work it out:</b></p><ol>"
-        f"<li>We use the {e['games']} games that recorded everyone's Premier rating. In his games the "
-        f"lobby averaged {e['lobby']:,}.</li>"
-        f"<li>Across all {model['games']} rated games ({model['n']} player-games), we measured how "
-        f"performance changes with rating. Each 1,000 Premier above the lobby average goes with about "
-        f"{model['rating']['slope'] * 1000:.3f} more Rating 1.0 and {model['adr']['slope'] * 1000:.1f} more ADR.</li>"
-        f"<li>In each of his games we compare his Rating 1.0 and ADR with what an average player in "
-        f"that lobby gets, and turn the difference into Premier points. His Rating 1.0 points to "
-        f"{e['by_rating']:,} and his ADR to {e['by_adr']:,}. The estimate is the middle of the two, "
-        f"averaged over all his games.</li>"
-        "<li>The range is how sure we can be: single games vary a lot, so the range is narrower for "
-        "players with more games.</li></ol>")
-    lines.append(
-        "<p><b>Why it can differ from his actual rating:</b> Premier goes up and down with match "
-        "results and the team's average rating, not with how well each player plays. Everyone in a "
-        "game plays a lobby near the team average, so a high-rated player in a lower-rated team plays "
-        "easier lobbies, and the other way round. His rating also includes games that aren't in "
-        "this set.</p>")
-    lines.append(
-        f"<p><b>Rough FACEIT level:</b> {e['faceit']}"
-        + (f" (range {e['faceit_low']} to {e['faceit_high']})" if e["faceit_low"] != e["faceit_high"] else "")
-        + f". This comes from how he plays, not from his real level. There's no official link between "
-        f"Premier and FACEIT, so we use {insights.FACEIT_GUIDE_SOURCE} as a rough guide only.</p>")
+        "<details><summary>How this works, and why it's only a guide</summary>"
+        f"<p>In each of his games we compare his Rating 1.0 and ADR with the average player in that lobby, "
+        f"and turn the gap into Premier points. Across all {model['games']} rated games ({model['n']} "
+        f"player-games), each 1,000 Premier above the lobby goes with only about "
+        f"{model['rating']['slope'] * 1000:.3f} more Rating 1.0 and {model['adr']['slope'] * 1000:.1f} more ADR. "
+        "That link is loose, so small differences in a game move the figure a long way. That's why we show "
+        "the middle half of his games rather than one number.</p>"
+        "<p>It reads entry players high and anchors low, because entries do more damage. Premier itself moves "
+        "with match results, not with how each player plays, and includes games we don't have.</p>"
+        f"<p>Rough FACEIT level: {faceit}. There's no official link between Premier and FACEIT, so we use "
+        f"{insights.FACEIT_GUIDE_SOURCE} as a rough guide only.</p></details>")
     return "<section><h2>Premier rating: actual and how he plays</h2>" + "".join(lines) + "</section>"
 
 
@@ -614,16 +601,18 @@ def _premier_table_html(matches: list[Match], roster: list[dict]) -> str:
         if not e:
             continue
         rows.append([e["estimate"], _name_cell(p["name"], p["slug"], ""),
-                     f"{prem:,}" if prem else "n/a", f"{e['estimate']:,}", f"{e['low']:,} to {e['high']:,}",
-                     e["faceit"] if e["faceit_low"] == e["faceit_high"] else f"{e['faceit_low']} to {e['faceit_high']}"])
+                     f"{prem:,}" if prem else "n/a", f"{e['guide_low']:,} to {e['guide_high']:,}",
+                     e["faceit_guide_low"] if e["faceit_guide_low"] == e["faceit_guide_high"]
+                     else f"{e['faceit_guide_low']} to {e['faceit_guide_high']}"])
     if not rows:
         return ""
     rows = [r[1:] for r in sorted(rows, key=lambda r: -r[0])]
     return ("<section><h2>Premier: actual and how we play</h2>"
-            "<p>\"Plays like\" is the Premier rating that usually goes with how each player performs "
+            "<p>\"Plays like\" is a rough guide: the Premier rating that usually goes with how each player performs "
             "against the lobbies we actually play, measured over every game that recorded the ratings. "
-            "Sorted best to worst by \"Plays like\". Open a player for the full working.</p>"
-            + _table(["Player", "Actual Premier", "Plays like", "Likely range", "Rough FACEIT level"], rows)
+            "It shows the middle half of his games, and reads entry players high and anchors low. "
+            "Open a player for more.</p>"
+            + _table(["Player", "Actual Premier", "Plays like (rough guide)", "Rough FACEIT level"], rows)
             + f'<p class="legend">FACEIT levels are a rough guide from {escape(insights.FACEIT_GUIDE_SOURCE)}. '
               "There's no official conversion.</p></section>")
 
@@ -1190,6 +1179,16 @@ def _solo_note(m: Match, ids) -> str:
     return matchlog.plain("; ".join(bits))
 
 
+# Leetify profiles, by player.
+LEETIFY = {
+    "sy": "https://leetify.com/app/profile/76561197961295544",
+    "rosso": "https://leetify.com/app/profile/76561197972387400",
+    "sandz": "https://leetify.com/app/profile/76561197961207897",
+    "dp": "https://leetify.com/app/profile/76561197990464640",
+    "treb": "https://leetify.com/app/profile/76561197976215376",
+}
+
+
 def render_player(player: dict, team_matches: list[Match], profile_md: str,
                   roster: list[dict] | None = None, solo: list[Match] | None = None) -> str:
     """His page covers every game he played: team games plus his own solo and FACEIT games
@@ -1269,19 +1268,19 @@ def render_player(player: dict, team_matches: list[Match], profile_md: str,
     body = (
         f'<div class="hero player-{player["slug"]}">{_player_logo(player["slug"], "../", "herologo")}'
         f'<div><h1>{escape(player["name"])}</h1><p>MOD player profile</p></div></div>'
-        + _start_here_html(player, matches, roster)
+        # The overview stays open; everything else starts closed, a tap away.
+        + octagon.section_html(player, matches, team_matches, roster, LEETIFY.get(player["slug"]))
         + _player_card_html(player, matches, t, kd)
-        + _by_type_html(player, matches, roster)
-        + _top_stats_html(player, matches)
-        + _career_card_html(matches, ids)
-        + clubhouse.player_section(player, team_matches, roster)
-        + f'<section><h2>Totals (all {t["matches"]} games)</h2>{totals}</section>'
+        + _start_here_html(player, matches, roster)
         + _form_html(matches, ids)
-        + _premier_html(team_matches, ids, player["name"], player["steamid"])
         + _rank_history_html(player, team_matches)
-        + _lobby_html(player, team_matches)
-        + _clips_player_html(player, matches)
-        + '<section class="charts"><div><h2>Overall score by match</h2>'
+        + '<p class="small foldnote">More below: tap a heading to open it.</p>'
+        + _fold(_career_card_html(matches, ids))
+        + _fold(_top_stats_html(player, matches))
+        + _fold(_by_type_html(player, matches, roster))
+        + _fold(_premier_html(team_matches, ids, player["name"], player["steamid"]))
+        + _fold(f'<section><h2>Totals (all {t["matches"]} games)</h2>{totals}</section>')
+        + _fold('<section><h2>Match by match charts</h2><div class="charts"><div><h2>Overall score by match</h2>'
         + charts.trend_chart(overall_pts, f'{player["name"]} overall score', y_max=10, color=charts.ACCENT,
                              trend=True, point_colours=overall_cols)
         + _trend_note(overall_pts) + _type_key_html(player, matches, roster)
@@ -1293,18 +1292,22 @@ def render_player(player: dict, team_matches: list[Match], profile_md: str,
         + charts.trend_chart(kast_pts, f'{player["name"]} KAST %', y_max=100, color=charts.ACCENT)
         + '</div><p class="legend chartnote">Along the bottom: our match number'
         + (", or F for a FACEIT game and S for a solo game" if solo else "") + ". "
-        "Hover or tap a point for the map and the figure.</p></section>"
-        + "<section><h2>When it matters</h2>" + matters + "</section>"
-        + _more_numbers_html(matches, ids) + pos_html
-        + deathmaps.deathmaps_html(matches, ids, player["name"], "../")
-        + '<section class="prose"><h2>Coach\'s notes</h2>' + _ai_note()
+        "Hover or tap a point for the map and the figure.</p></div></section>")
+        + _fold(_lobby_html(player, team_matches))
+        + _fold(clubhouse.player_section(player, team_matches, roster))
+        + _fold(_clips_player_html(player, matches))
+        + _fold("<section><h2>When it matters</h2>" + matters + "</section>")
+        + _fold(_more_numbers_html(matches, ids)) + _fold(pos_html)
+        + _fold(deathmaps.deathmaps_html(matches, ids, player["name"], "../"))
+        + _fold('<section class="prose"><h2>Coach\'s notes</h2>' + _ai_note()
         + render_markdown(_cross_match_scrub(public_sections(profile_md), team_matches + list(solo or []), roster))
-        + "</section><section><h2>Matches (newest first)</h2>"
+        + "</section>")
+        + _fold("<section><h2>Matches (newest first)</h2>"
         + "<p>Every game he played, with the notes from his match log.</p>"
         + _table(["Match", "Score", "K-D", "ADR", "KAST", "Rating 1.0", "Placing", "Premier", "Overall", "Notes"],
                  [row + [f'<span class="lognote">{escape(_cross_match_scrub(sn or n, team_matches + list(solo or []), roster))}</span>']
                   for row, n, sn in zip(log_rows, matchlog.notes_for(log_games, profile_md), solo_notes)][::-1])
-        + "</section>"
+        + "</section>")
     )
     return _shell(player["name"], body, roster, "../",
                   f"{player['name']}'s CS2 stats for MOD across {t['matches']} games: report card, form, charts and reviews.",
@@ -1794,8 +1797,9 @@ def render_help(roster: list[dict], matches: list[Match] | None = None) -> str:
                         f"{reportcard.STRONG:g} or above is Strong, {reportcard.WEAK:g} or below is Work on, "
                         "and in between is Average. Across games, each area is the average of your game scores."),
         ("Overall score", "The plain average of your report card areas, with every area counted the same."),
-        ("Premier \"Plays like\"", "An estimate: the Premier rating that usually goes with how you perform "
-                                    "against the lobbies we play. It's the one estimate on the site and is labelled as one."),
+        ("Premier \"Plays like\"", "A rough guide: the Premier rating that usually goes with how you perform "
+                                    "against the lobbies we play, shown as the middle half of your games. It reads "
+                                    "entry players high and anchors low, and is labelled as a guide wherever it appears."),
         ("Top stats", "On a player page: his five best numbers against everyone in the server, both teams. "
                       "\"Better than 78%\" means that, on average across his games, he beat 78% of the other "
                       "players in the server on that number. Only numbers where he beats more than half are shown."),

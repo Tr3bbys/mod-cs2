@@ -255,7 +255,9 @@ table.overalltable td .bar { width: 10rem; }
 .charts { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
 .charts h2 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .charts .chartnote { grid-column: 1 / -1; margin: 0; }
-@media (max-width: 700px) { .charts { grid-template-columns: 1fr; } }
+@media (max-width: 700px) { .charts { grid-template-columns: minmax(0, 1fr); } }
+.charts > div { min-width: 0; }
+.charts svg.chart { max-width: 100%; }
 
 /* ---- Player breakdowns on match pages ---- */
 .pgrid { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
@@ -602,3 +604,85 @@ body.bg-nuke { background-image: linear-gradient(180deg, rgba(5, 9, 13, .55), rg
 .rkey { list-style: none; padding: 0; margin: .6rem 0 .3rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: .35rem .9rem; font-size: .9rem; }
 .rkey li { display: flex; align-items: center; gap: .5rem; }
 .rkey svg { width: 24px; height: 24px; flex: none; }
+
+/* ---- Attributes octagon (Football Manager style) ---- */
+.attrs .attrhead { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.2rem; }
+.attrs .attrhead h2 { margin: 0; }
+.goalpick { font-size: .9rem; color: var(--muted); }
+.goalpick select { background: var(--panel-solid); color: var(--text); border: 1px solid var(--edge); border-radius: 6px; padding: .25rem .4rem; font: inherit; }
+a.leetify { margin-left: auto; padding: .35rem .8rem; border: 1px solid var(--edge); border-radius: 999px; text-decoration: none; font-weight: 700; font-size: .9rem; }
+a.leetify::after { content: " \2197"; }
+a.leetify:hover { background: var(--inset); }
+.attrgrid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(220px, 1fr); gap: 1rem 2rem; align-items: center; margin-top: .6rem; }
+@media (max-width: 720px) { .attrgrid { grid-template-columns: 1fr; } }
+svg.octagon { width: 100%; max-width: 540px; display: block; margin: 0 auto; overflow: visible; }
+.octagon .ring { fill: none; stroke: var(--grid); stroke-width: 1; }
+.octagon .spoke { stroke: var(--grid); stroke-width: 1; }
+.octagon .ogoal { fill: rgba(56, 166, 196, .08); stroke: #38A6C4; stroke-width: 2.5; stroke-dasharray: 7 4; stroke-linejoin: round; }
+.octagon .gdot { fill: #38A6C4; stroke: var(--panel-solid); stroke-width: 1.5; }
+.octagon .gdot:hover { r: 6; }
+.octagon .ome { fill: rgba(208, 138, 42, .30); stroke: #D08A2A; stroke-width: 2; stroke-linejoin: round; }
+.octagon .odot { fill: #D08A2A; stroke: var(--panel-solid); stroke-width: 2; }
+.octagon .odot:hover { r: 7; }
+.octagon .olabel { fill: var(--text); font-size: 13px; font-weight: 600; }
+.okey { text-align: center; font-size: .85rem; color: var(--muted); margin: .3rem 0 0; }
+.ok { display: inline-block; width: 18px; height: 10px; margin: 0 .35rem 0 .9rem; vertical-align: middle; border-radius: 2px; }
+.ok.me { background: rgba(208, 138, 42, .45); border: 2px solid #D08A2A; }
+.ok.goal { border: 2px dashed #38A6C4; background: rgba(56, 166, 196, .08); }
+ul.attrlist { list-style: none; margin: 0; padding: 0; }
+ul.attrlist li { display: grid; grid-template-columns: 1fr 3.2rem 3.2rem; align-items: center; padding: .38rem .6rem; border-bottom: 1px solid var(--edge-soft); }
+ul.attrlist li:not(.ahead):hover { background: var(--inset); }
+ul.attrlist li.ahead { font-size: .75rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); border-bottom-color: var(--edge); }
+ul.attrlist li > span:nth-child(n+2) { text-align: center; }
+.aval { font-weight: 800; font-size: 1.05rem; border-radius: 5px; padding: .1rem 0; }
+.aval.good { color: #0B0704; background: var(--good); }
+.aval.mid { color: var(--text); background: rgba(217, 183, 126, .18); }
+.aval.weak { color: #0B0704; background: var(--bad); }
+.aval.na { color: var(--muted); }
+.agoal { color: #7FC9DE; font-weight: 600; }
+.pbar { margin-top: 1rem; }
+.pbar svg { width: 100%; max-width: 720px; display: block; overflow: visible; }
+.pbtick { fill: var(--muted); font-size: 12px; }
+.pblabel { font-size: 12px; font-weight: 700; fill: var(--text); }
+.pbkey { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; font-size: .9rem; margin-top: .2rem; }
+.pk { display: inline-block; width: 12px; height: 12px; margin-right: .35rem; vertical-align: -1px; }
+.pk.actual { border-radius: 50%; background: var(--text); }
+.pk.plays { width: 22px; border-radius: 6px; background: rgba(208, 138, 42, .6); border: 2px solid #D08A2A; }
+.pk.goal { width: 3px; background: #38A6C4; }
+.attrs details { margin-top: .8rem; color: var(--muted); }
+.attrs details summary { cursor: pointer; }
+
+/* ---- Esports type everywhere: condensed caps for every label, number and control; paragraphs stay readable ---- */
+h3, h4, th, thead td, summary, button, select, label, .badge, .mtype, .grade, .tile, .tile span, .pname, .fname,
+.fnum, .goalnum, .goalrow, .tagline, .legend b, .pbkey, .okey, .attrlist, .aval, .agoal, a.leetify, .key, .rkey,
+.pbname, .rname, .octagon .olabel, .pbtick, .pblabel, .axis, figcaption, .navdroplabel, footer, .tablabel, dt {
+  font-family: "Oswald", "Inter", sans-serif;
+}
+h3, h4, th, summary, button, .badge, .mtype, .tile span, .pname, .fname, .tagline, a.leetify, .attrlist .ahead,
+figcaption, dt { text-transform: uppercase; letter-spacing: .07em; }
+h3 { font-weight: 700; font-size: 1.05rem; color: #F0D9A8; }
+th { font-weight: 600; font-size: .82rem; color: var(--steel); }
+td { font-variant-numeric: tabular-nums; }
+.grade, .aval, .fnum, .goalnum { font-weight: 700; letter-spacing: .03em; }
+.hero p:not(.est) { font-family: "Oswald", "Inter", sans-serif; text-transform: uppercase; letter-spacing: .18em; color: var(--muted); }
+
+/* ---- Team shirts and playing style ---- */
+.hero .heroshirt { height: 150px; width: auto; margin-left: 1.2rem; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, .7)); transform: rotate(4deg); }
+@media (max-width: 720px) { .hero .heroshirt { height: 96px; } }
+.stylecard { display: flex; gap: 1.2rem; align-items: center; margin: .9rem 0 .2rem; padding: .8rem 1rem; border: 1px solid var(--edge); border-radius: 14px; background: var(--inset); }
+.stylecard .shirt { width: 96px; height: auto; flex: none; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .6)); }
+.stylecard h3 { margin: 0 0 .35rem; }
+.srole { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .6rem; margin: .2rem 0; }
+.srole b { font-family: "Oswald", "Inter", sans-serif; font-size: 1.15rem; text-transform: uppercase; letter-spacing: .06em; }
+.srole .small { color: var(--muted); }
+.sside { font-family: "Oswald", "Inter", sans-serif; font-weight: 700; font-size: .75rem; padding: .05rem .45rem; border-radius: 4px; color: #0B0704; }
+.sside.ct { background: var(--ct); }
+.sside.t { background: var(--t); }
+.stylecard .fit { margin: .4rem 0 0; }
+.goalpick { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .5rem; max-width: 100%; }
+.goalpick select { max-width: 100%; min-width: 0; }
+@media (max-width: 720px) { a.leetify { margin-left: 0; } .stylecard .shirt { width: 72px; } }
+@media (max-width: 720px) { .octagon .olabel { font-size: 17px; } }
+.teamrole { flex-basis: 100%; font-size: .85rem; color: var(--steel); padding-left: .2rem; }
+.teamrole b { font-size: .95rem; color: #F0D9A8; }
+.stylecard .clutchline { margin: .45rem 0 0; font-size: .92rem; }

@@ -1,10 +1,24 @@
 # What's new
 
 Every change to the site, newest first. All stats are counted from our demos.
-The one estimate on the site, the Premier "plays like" figure, is labelled as
-an estimate and explains how it's worked out.
+The one estimate on the site, the Premier "plays like" figure, is shown as a
+rough guide and explains how it's worked out.
 
 ## 22 Dec 2026
+
+### Player profiles, Football Manager style
+
+- **A new Attributes panel at the top of every player page:** six attributes scored 1 to 10, drawn as a shape like Football Manager, with the numbers listed beside it. Only attributes we can measure for every player in the server are shown.
+- **Compare with a typical player in your role,** or with players at a Premier rating. The blue goal shape comes from other players in our games, never us, and the panel says how many attributes you match or beat.
+- **Playing style:** your usual role on each side, worked out from where you stood and what you did each round. On CT, anchor, rotator or AWPer; on T, entry, support, lurker or AWPer. It works for the 28 games with saved positions. A role the team gives you shows beside it when the demos don't show it yet.
+- **Team shirts** on each playing style card, and your clutch win rate next to the team's.
+- **Leetify profile links** for all five of us.
+- **Premier "plays like" is now a rough guide band,** the middle half of your games, instead of one exact number. The link between rating and how you play in our lobbies is loose, and it reads entry players high and anchors low, so one number claimed too much.
+- **Shorter player pages:** the overview stays open and the detail sits under headings you tap to open.
+- **A sharper esports look** for headings, labels, numbers and buttons on every page.
+- **Fixed:** player pages were wider than a phone screen because of the charts.
+
+*Why:* Less reading, more at a glance, and a fair comparison: an anchor is judged against other anchors.
 
 ### Full reviews for our first 13 games
 

@@ -475,7 +475,15 @@ def premier_estimate(matches: list[Match], steamids, model: dict | None) -> dict
     sd = (sum((v - mean) ** 2 for v in per_game) / (n - 1)) ** 0.5
     se = sd / n ** 0.5
     rnd = lambda v: int(round(v / 100.0)) * 100
+    # The rough guide: the middle half of his games (from the quarter mark to the three-quarter
+    # mark), rounded to the nearest 1,000. Wide on purpose: the link between rating and play in
+    # our lobbies is loose, and Rating 1.0 and ADR read entry players high and anchors low.
+    srt = sorted(per_game)
+    q = lambda f: srt[min(n - 1, int(f * (n - 1) + 0.5))]
+    r1k = lambda v: max(0, int(round(v / 1000.0)) * 1000)
     return {"games": n, "estimate": rnd(mean), "low": rnd(mean - se), "high": rnd(mean + se),
+            "guide_low": r1k(q(0.25)), "guide_high": r1k(q(0.75)),
+            "faceit_guide_low": faceit_guide(q(0.25)), "faceit_guide_high": faceit_guide(q(0.75)),
             "lobby": rnd(sum(lobbies) / n), "by_rating": rnd(sum(ratings) / n),
             "by_adr": rnd(sum(adr_gaps) / n), "faceit": faceit_guide(mean),
             "faceit_low": faceit_guide(mean - se), "faceit_high": faceit_guide(mean + se)}
