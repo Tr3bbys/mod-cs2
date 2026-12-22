@@ -20,6 +20,7 @@ from .deathmaps import CT_COLOUR, T_COLOUR, _calibration
 
 TICKS_PER_FRAME = 64          # one frame a second at 64 tick
 AFTER_END_S = 3               # keep a few seconds after the round ends
+SMOKE_S, FIRE_S = 18, 7       # the usual time a smoke and a molotov fire last; the demo copies don't record when each one ends
 
 
 ZOOM = ('<div class="pzoom"><button type="button" data-z="in" aria-label="Zoom in">+</button>'
@@ -70,6 +71,18 @@ def replay(m: Match, roster: list[dict]) -> dict | None:
               if (gd / "event_player_death.parquet").exists() else None)
     plants = (pd.read_parquet(gd / "event_bomb_planted.parquet", columns=["tick", "user_X", "user_Y"])
               if (gd / "event_bomb_planted.parquet").exists() else None)
+    def _events(name):
+        f = gd / f"event_{name}.parquet"
+        return pd.read_parquet(f, columns=["tick", "x", "y"]) if f.exists() else None
+    smokes, fires = _events("smokegrenade_detonate"), _events("inferno_startburn")
+
+    def _spots(df, a, b):
+        if df is None:
+            return []
+        seg = df[(df.tick >= a) & (df.tick <= b)]
+        return [[round((int(t) - a) / TICKS_PER_FRAME, 1), *_px(cal, x, y)]
+                for t, x, y in seg.itertuples(index=False) if x == x and y == y]
+
     out = []
     for r in meta["rounds"]:
         mine = ours.get(r["n"])
@@ -114,8 +127,9 @@ def replay(m: Match, roster: list[dict]) -> dict | None:
                 plant = [round((int(t) - r["start"]) / TICKS_PER_FRAME, 1), *_px(cal, x, y)]
         out.append({"n": r["n"], "side": mine["side"], "won": bool(mine["won"]),
                     "end": (r["end"] - r["start"]) // TICKS_PER_FRAME, "frames": frames,
-                    "players": players, "kills": kills, "plant": plant})
-    return {"map": m.map, "rounds": out} if out else None
+                    "players": players, "kills": kills, "plant": plant,
+                    "smokes": _spots(smokes, r["start"], stop), "fires": _spots(fires, r["start"], stop)})
+    return {"map": m.map, "scale": cal["scale"], "rounds": out} if out else None
 
 
 def write_replays(matches: list[Match], roster: list[dict], folder: Path) -> set[str]:
@@ -223,6 +237,23 @@ def build_html(mp: str, roster: list[dict]) -> str:
             f'<ul class="bresult"></ul></div>')
 
 
+KEY = ('<ul class="rkey">'
+       '<li><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="15" fill="#0B0704" stroke="#4C9BFF" stroke-width="4"/></svg>One of us on CT</li>'
+       '<li><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="15" fill="#0B0704" stroke="#E0A23A" stroke-width="4"/></svg>One of us on T</li>'
+       '<li><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="9" fill="#4C9BFF" fill-opacity=".55" stroke="#4C9BFF" stroke-width="4"/></svg>Opponent (blue CT, orange T)</li>'
+       '<li><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="9" fill="#0B0704" stroke="#F3E7CF" stroke-width="4"/></svg>Stand-in on our side</li>'
+       '<li><svg viewBox="0 0 40 40"><path d="M11 11l18 18m0-18l-18 18" stroke="#F3E7CF" stroke-width="5" stroke-linecap="round"/></svg>We killed an opponent</li>'
+       '<li><svg viewBox="0 0 40 40"><path d="M11 11l18 18m0-18l-18 18" stroke="#FF6B5B" stroke-width="5" stroke-linecap="round"/></svg>One of us died</li>'
+       '<li><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="#C9C2B6" fill-opacity=".6" stroke="#E8E2D8" stroke-width="2"/></svg>Smoke</li>'
+       '<li><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="#FF7A1A" fill-opacity=".45" stroke="#FFB14A" stroke-width="2"/></svg>Fire (molotov)</li>'
+       '<li><svg viewBox="0 0 40 40"><rect x="7" y="11" width="26" height="18" rx="3" fill="#B3261E" stroke="#0B0704" stroke-width="2"/>'
+       '<text x="20" y="24" text-anchor="middle" font-size="11" font-weight="700" fill="#FFF">C4</text></svg>Bomb planted</li>'
+       '{lower}</ul><p class="small">Smokes and fires show for the usual time they last (about 18 and 7 seconds), as the demo doesn\'t record when each one ends.</p>')
+
+
+LOWER_KEY = ('<li><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="14" fill="none" stroke="#F3E7CF" '
+             'stroke-width="4" stroke-dasharray="6 5"/></svg>Dashed ring: on the lower level</li>')
+
 def replay_html(matches: list[Match], mp: str, have: set[str]) -> str:
     games = [m for m in matches if m.map == mp and m.match_id in have]
     if not games:
@@ -233,13 +264,15 @@ def replay_html(matches: list[Match], mp: str, have: set[str]) -> str:
     if not opts:
         return ""
     return (f'<h3>Round replay</h3><p class="small">Pick a game and a round, then press play. '
-            f'Our players show with their badge, opponents as plain dots. A cross marks a kill, the star is the bomb.</p>'
+            f'Our players show with their badge and name, opponents as plain dots.</p>'
             f'<div class="replay" data-map="{mp}"><div class="rcontrols"><select class="rgame">{opts}</select>'
             f'<select class="rround"></select><button type="button" class="rplay">Play</button>'
             f'<input type="range" class="rslider" min="0" max="0" value="0" step="0.25" aria-label="Round time">'
             f'<span class="rtime">0:00</span></div>'
             f'<figure class="pboard">{_svg_open(mp, "Round replay")}<g class="rlayer"></g></svg>'
-            f'<figcaption class="rinfo"></figcaption></figure></div>')
+            f'<figcaption class="rinfo"></figcaption></figure>'
+            + KEY.replace("{lower}", LOWER_KEY if (_calibration().get(mp) or {}).get("lower_below_z") is not None else "")
+            + '</div>')
 
 
 def panel_html(matches: list[Match], mp: str, roster: list[dict], have: set[str]) -> str:
@@ -250,7 +283,8 @@ def panel_html(matches: list[Match], mp: str, roster: list[dict], have: set[str]
 
 def page_script(roster: list[dict]) -> str:
     names = json.dumps({p["slug"]: p["name"] for p in roster})
-    return ("<script>var MODNAMES=" + names + ",CTC='" + CT_COLOUR + "',TC='" + T_COLOUR + "';</script>"
+    return ("<script>var MODNAMES=" + names + ",CTC='" + CT_COLOUR + "',TC='" + T_COLOUR + "'"
+            + f",SMOKE_S={SMOKE_S},FIRE_S={FIRE_S},SMOKE_R=28,FIRE_R=22;</script>"
             + SCRIPT)
 
 
@@ -362,7 +396,7 @@ SCRIPT = r"""<script>
           var o = document.createElement('option'); o.value = i;
           o.textContent = 'Round ' + r.n + ' (' + r.side + ', ' + (r.won ? 'won' : 'lost') + ')'; roundSel.appendChild(o);
         });
-        cur = g; pickRound();
+        cur = g; SMOKE_R = 144 / (g.scale || 5); FIRE_R = 110 / (g.scale || 5); pickRound();
       });
     }
     function pickRound() {
@@ -386,11 +420,19 @@ SCRIPT = r"""<script>
         var c = k[3] ? '#FF6B5B' : '#F3E7CF';
         layer.appendChild(el('path', {d: 'M' + (k[1] - 9) + ' ' + (k[2] - 9) + 'l18 18m0 -18l-18 18', stroke: c, 'stroke-width': 5, 'stroke-linecap': 'round'}));
       });
+      (r.smokes || []).forEach(function (g) {
+        if (g[0] <= f && f < g[0] + SMOKE_S) layer.appendChild(el('circle', {cx: g[1], cy: g[2], r: SMOKE_R, fill: '#C9C2B6', 'fill-opacity': 0.6, stroke: '#E8E2D8', 'stroke-width': 2}));
+      });
+      (r.fires || []).forEach(function (g) {
+        if (g[0] <= f && f < g[0] + FIRE_S) layer.appendChild(el('circle', {cx: g[1], cy: g[2], r: FIRE_R, fill: '#FF7A1A', 'fill-opacity': 0.45, stroke: '#FFB14A', 'stroke-width': 2}));
+      });
       if (r.plant && r.plant[0] <= f) {
-        var x = r.plant[1], y = r.plant[2], pts = [];
-        for (var i = 0; i < 10; i++) { var a = Math.PI / 5 * i - Math.PI / 2, d = i % 2 ? 11 : 26; pts.push((x + d * Math.cos(a)).toFixed(1) + ',' + (y + d * Math.sin(a)).toFixed(1)); }
-        layer.appendChild(el('polygon', {points: pts.join(' '), fill: '#FF3B30', stroke: '#0B0704', 'stroke-width': 4}));
+        var x = r.plant[1], y = r.plant[2];
+        layer.appendChild(el('rect', {x: x - 17, y: y - 12, width: 34, height: 24, rx: 4, fill: '#B3261E', stroke: '#0B0704', 'stroke-width': 3}));
+        var c4 = el('text', {x: x, y: y + 6, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 700, fill: '#FFF'}); c4.textContent = 'C4';
+        layer.appendChild(c4);
       }
+      var names = [];
       r.players.forEach(function (p) {
         var xy = at(p.p, f); if (!xy) return;
         var col = p.s === 'CT' ? CTC : TC, lower = p.lo && p.lo[Math.round(f)] === '1';
@@ -403,8 +445,10 @@ SCRIPT = r"""<script>
           ring.r = 16; ring['stroke-width'] = 4; ring.fill = '#0B0704'; layer.appendChild(el('circle', ring));
           var im = el('image', {href: 'assets/player-' + p.k + '-small.png', x: xy[0] - 13, y: xy[1] - 13, width: 26, height: 26});
           var t = el('title', {}); t.textContent = MODNAMES[p.k]; im.appendChild(t); layer.appendChild(im);
+          var nm = el('text', {x: xy[0], y: xy[1] - 22, 'text-anchor': 'middle', 'class': 'rname'}); nm.textContent = MODNAMES[p.k].replace('\u272a', '').trim(); names.push(nm);
         }
       });
+      names.forEach(function (n) { layer.appendChild(n); });
       var s = Math.floor(f); timeEl.textContent = Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2);
     }
     function stop() { if (timer) { clearInterval(timer); timer = null; } playBtn.textContent = 'Play'; }

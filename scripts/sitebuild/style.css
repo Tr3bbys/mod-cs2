@@ -596,3 +596,9 @@ body.bg-nuke { background-image: linear-gradient(180deg, rgba(5, 9, 13, .55), rg
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(root), ::view-transition-new(root), main { animation: none; }
 }
+
+/* Round replay: names over our players, and the key */
+.replay .rname { font: 700 17px sans-serif; fill: #FFFFFF; stroke: #0B0704; stroke-width: 5px; paint-order: stroke; }
+.rkey { list-style: none; padding: 0; margin: .6rem 0 .3rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: .35rem .9rem; font-size: .9rem; }
+.rkey li { display: flex; align-items: center; gap: .5rem; }
+.rkey svg { width: 24px; height: 24px; flex: none; }
