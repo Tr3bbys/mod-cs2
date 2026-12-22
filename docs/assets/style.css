@@ -891,3 +891,11 @@ html[data-theme="prohl"] body.v3 { background-image: linear-gradient(#000, #000)
 .clubmeasure > p { margin: .7rem 0 0; }
 .chart.hbar .axis { font-size: 15px; }
 @media (max-width: 600px) { .chart.hbar .axis { font-size: 19px; } .chart.hbar { overflow: visible; padding-top: 12px; } }
+/* Practice: every panel the same width; focus cards two to a row on a phone. */
+main > section.pwide { max-width: none; }
+@media (max-width: 600px) {
+  .focuscards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+  .focuscard { flex-direction: column; gap: .3rem; padding: .6rem .7rem; }
+  .focuscard .chiplogo { width: 36px; height: 36px; }
+  .focuscard p { font-size: .9rem; }
+}

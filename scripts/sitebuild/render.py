@@ -4,6 +4,7 @@ import hashlib
 import json
 import re
 import zlib
+from collections import Counter
 from html import escape
 from pathlib import Path
 
@@ -1826,17 +1827,19 @@ def _caller_maps(caller_md: str) -> list[str]:
 
 def render_practice(matches: list[Match], roster: list[dict], team_md: str, caller_md: str) -> str:
     """One page to open before a practice: each player's focus, the team's list and the map plans."""
+    focus = [(p, _latest_focus(p, matches, roster)) for p in roster]
+    focus = [(p, got) for p, got in focus if got]
+    # Most focuses come from the same review: name it once, and only on a card when it differs.
+    common = Counter(got[1].match_id for _p, got in focus).most_common(1)[0][0] if focus else None
+    common_n = next((got for _p, got in focus if got[1].match_id == common), None)
     cards = []
-    for p in roster:
-        got = _latest_focus(p, matches, roster)
-        if not got:
-            continue
-        n, m, text = got
+    for p, (n, m, text) in focus:
         cards.append(
             f'<div class="focuscard">{_player_logo(p["slug"], "", "chiplogo", small=True)}'
             f'<div><a class="fname" href="players/{p["slug"]}.html">{escape(p["name"])}</a>'
-            f'{render_markdown(text)}<p class="small">From <a href="matches/{m.match_id}.html">'
-            f"{escape(n)}</a></p></div></div>")
+            f'{render_markdown(text)}'
+            + (f'<p class="small">From <a href="matches/{m.match_id}.html">{escape(n)}</a></p>'
+               if m.match_id != common else "") + "</div></div>")
     team = _md_section(public_sections(team_md), "What to work on as a team")
     latest = next((m for m in reversed(matches) if m.review_path), None)
     plan = (_md_section(public_sections(latest.review_path.read_text(encoding="utf-8")), "Practice plan")
@@ -1846,15 +1849,16 @@ def render_practice(matches: list[Match], roster: list[dict], team_md: str, call
         f'<a class="mapbtn" href="caller.html#ct-{re.sub(r"[^a-z0-9]", "", name.lower())}">{escape(name)}</a>'
         for name in _caller_maps(caller_md) if name.lower() in {map_label(m.map).lower() for m in matches})
     body = (
-        '<section class="prose"><h1>Practice</h1>' + _ai_note()
-        + "<p>Everything to look at before a practice session, in one place. It's taken from the reviews "
-        "and the team profile, so it updates every time a game is added.</p></section>"
-        + '<section><h2>Each player\'s practice focus</h2><p>From each player\'s latest review.</p>'
+        '<section class="prose pwide"><h1>Practice</h1>' + _ai_note()
+        + "<p>Everything to look at before a practice, updated with every game.</p></section>"
+        + '<section><h2>Each player\'s practice focus</h2><p>From each player\'s latest review'
+        + (f': <a href="matches/{common_n[1].match_id}.html">{escape(common_n[0])}</a>' if common_n else "")
+        + ".</p>"
         + f'<div class="focuscards">{"".join(cards)}</div></section>'
-        + (f'<section class="prose"><h2>The team: what to work on</h2><p class="small">Across all {len(matches)} '
+        + (f'<section class="prose pwide"><h2>The team: what to work on</h2><p class="small">Across all {len(matches)} '
            "games, from the team profile.</p>"
            + render_markdown(_cross_match_scrub(team, matches, roster)) + "</section>" if team else "")
-        + (f'<section class="prose"><h2>From our latest game</h2><p class="small">The practice plan from '
+        + (f'<section class="prose pwide"><h2>From our latest game</h2><p class="small">The practice plan from '
            f'<a href="matches/{latest.match_id}.html">Match {n_latest}, {escape(map_label(latest.map))}</a>.</p>'
            + render_markdown(_cross_match_scrub(plan, matches, roster)) + "</section>" if plan else "")
         + ("<section><h2>Playing a map next?</h2><p>Open the caller's plan and playbook boards for it.</p>"

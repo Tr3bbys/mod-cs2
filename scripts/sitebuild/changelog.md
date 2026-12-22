@@ -6,6 +6,14 @@ rough guide and explains how it's worked out.
 
 ## 22 Dec 2026
 
+### A tidier Practice page
+
+- **A one-line intro.**
+- **Which game each practice focus comes from is said once,** and only shown on a card when it's from an older game.
+- **Every panel is the same width,** and on a phone the focus cards sit two to a row.
+
+*Why:* So you can read everyone's focus at a glance before a session.
+
 ### A tidier Clubhouse
 
 - **A one-line intro,** with how to read the charts a tap away.
