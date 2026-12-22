@@ -885,3 +885,9 @@ html[data-theme="prohl"] body.v3 { background-image: linear-gradient(#000, #000)
   .matchhead h1 { font-size: 1.35rem; }
   .matchhead > img.matchlogo { display: none; }
 }
+/* Clubhouse: one block per measure, its CT and T charts side by side, explained once. */
+.clubmeasure + .clubmeasure { margin-top: 1.4rem; padding-top: 1rem; border-top: 1px solid var(--edge-soft); }
+.clubmeasure > h3 { margin: .2rem 0 .6rem; }
+.clubmeasure > p { margin: .7rem 0 0; }
+.chart.hbar .axis { font-size: 15px; }
+@media (max-width: 600px) { .chart.hbar .axis { font-size: 19px; } .chart.hbar { overflow: visible; padding-top: 12px; } }

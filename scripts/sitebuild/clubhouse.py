@@ -390,18 +390,11 @@ def _chart_block(res, roster, key, side, title, unit, source, meaning, says) -> 
     vals = [b[1] for b in bars if b[1] is not None]
     if not vals:
         return ""
-    ranked = sorted(((b[1], b[0]) for b in bars if b[1] is not None), reverse=True)
-    top, bottom = ranked[0], ranked[-1]
     side_txt = {"CT": "CT side", "T": "T side"}.get(side, "Both sides")
-    summary = (f"Highest: {escape(top[1])} ({_fmt(top[0], unit)}). Lowest: {escape(bottom[1])} "
-               f"({_fmt(bottom[0], unit)}). MOD average: {_fmt(avg, unit)}.")
     hi = max(vals + [avg or 0])
     max_val = 1.0 if unit == "pct" else hi * 1.15
     svg = charts.hbar_chart(bars, avg, max_val, colour, lambda x: _fmt(x, unit), f"{title}, {side_txt}")
-    return (f'<div class="clubchart"><p class="clubside" style="color:{colour}">{side_txt}</p>'
-            f"<h3>{escape(title)}</h3>{svg}"
-            f'<p class="clubsum">{summary}</p>'
-            f"<p><b>What it means:</b> {escape(meaning)}</p><p><b>What it says:</b> {escape(says)}</p>"
+    return (f'<div class="clubchart"><p class="clubside" style="color:{colour}">{side_txt}</p>{svg}'
             f"<details><summary>The numbers</summary><div class=\"tablewrap\"><table><thead><tr><th>Player</th>"
             f"<th>Value</th><th>Count</th><th>Games</th></tr></thead><tbody>{''.join(table)}</tbody></table></div>"
             f"</details></div>")
@@ -421,13 +414,12 @@ def body(matches: list[Match], roster: list[dict]) -> str:
                      f'<ul>{txt}</ul></div>')
     intro = (
         "<h1>Clubhouse Stats</h1>"
-        "<p>The five of us side by side, one measure at a time. Each chart says what the measure means and "
-        "what a high or low number says about how a player plays. The dashed line on each chart is the MOD average "
-        "for the five of us.</p>"
+        "<p>The five of us side by side, one measure at a time. The dashed line is the MOD average.</p>"
+        '<details class="minifold"><summary>How to read it</summary>'
         f"<p>Kills, damage, opening duels and man up or down cover all {res['all_games']} team games. Trading "
         f"and the bomb need each player's exact position when a kill happens, which we have for "
         f"{res['saved_games']} of the {res['all_games']} games. A bar marked <i>guide only</i> rests on fewer "
-        f"than {SAMPLE_MIN} games. Stand-ins count as teammates but get no bar.</p>"
+        f"than {SAMPLE_MIN} games. Stand-ins count as teammates but get no bar.</p></details>"
     )
     style = ('<section><h2>How each of us plays</h2><p>Picked out automatically: the measures where each player is '
              'furthest from our average.</p><div class="clubcards">' + "".join(cards) + "</div></section>")
@@ -436,10 +428,18 @@ def body(matches: list[Match], roster: list[dict]) -> str:
         tid = f"club-{tab}"
         inputs.append(f'<input type="radio" name="clubtabs" id="{tid}" class="tabradio"{" checked" if i == 0 else ""}>')
         labels.append(f'<label for="{tid}" class="tablabel">{escape(label)}</label>')
-        blocks = [_chart_block(res, roster, key, side, title, unit, source, meaning, says)
-                  for t_, key, sides, title, unit, source, meaning, says in MEASURES if t_ == tab
-                  for side in sides]
-        panels.append(f'<div class="tabpanel p-{tab}"><div class="clubgrid">{"".join(blocks)}</div></div>')
+        blocks = []
+        for t_, key, sides, title, unit, source, meaning, says in MEASURES:
+            if t_ != tab:
+                continue
+            side_charts = "".join(_chart_block(res, roster, key, side, title, unit, source, meaning, says)
+                                  for side in sides)
+            if side_charts:
+                # The measure's name and its explanation once, with its CT and T charts side by side.
+                blocks.append(f'<div class="clubmeasure"><h3>{escape(title)}</h3>'
+                              f'<div class="clubgrid">{side_charts}</div>'
+                              f'<p><b>What it means:</b> {escape(meaning)} <b>What it says:</b> {escape(says)}</p></div>')
+        panels.append(f'<div class="tabpanel p-{tab}">{"".join(blocks)}</div>')
         css.append(f"#{tid}:checked ~ .tabpanels .p-{tab} {{ display: block; }}"
                    f" #{tid}:checked ~ .tablabels label[for={tid}] {{ color: #FFFFFF; border-color: var(--cyan); }}")
     tabs = (f"<section><h2>The charts</h2><style>{' '.join(css)}</style><div class=\"tabs\">" + "".join(inputs)

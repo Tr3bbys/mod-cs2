@@ -6,6 +6,14 @@ rough guide and explains how it's worked out.
 
 ## 22 Dec 2026
 
+### A tidier Clubhouse
+
+- **A one-line intro,** with how to read the charts a tap away.
+- **Each measure shows once:** its CT and T charts side by side, then what it means and what it says, instead of the same words under every chart.
+- **Bigger names and numbers on the charts,** easier to read on a phone.
+
+*Why:* Less repeated text, so you can compare the five of us faster.
+
 ### A shorter match page
 
 - **The story comes first:** after the result and the rounds, you get the match review, then the scoreboards and each player's review.
