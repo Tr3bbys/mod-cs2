@@ -27,7 +27,7 @@ body {
   font: 16px/1.55 "Inter", "Segoe UI Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   background:
     linear-gradient(180deg, rgba(5, 9, 13, .55), rgba(5, 9, 13, .9) 60%),
-    url("background.jpg") center top / cover no-repeat fixed,
+    url("background.jpg?v=f012c608") center top / cover no-repeat fixed,
     var(--bg);
 }
 
@@ -517,8 +517,8 @@ nav a[class^="pc-"]::after { background: rgb(var(--pc)); box-shadow: 0 0 8px rgb
 
 
 /* ---- Dust2 and Pro-HL theme ---- */
-@font-face { font-family: "Black Ops One"; src: url("fonts/blackopsone.woff2") format("woff2"); font-display: swap; }
-@font-face { font-family: "Oswald"; src: url("fonts/oswald.woff2") format("woff2"); font-weight: 200 700; font-display: swap; }
+@font-face { font-family: "Black Ops One"; src: url("fonts/blackopsone.woff2?v=cbfb766b") format("woff2"); font-display: swap; }
+@font-face { font-family: "Oswald"; src: url("fonts/oswald.woff2?v=5f493290") format("woff2"); font-weight: 200 700; font-display: swap; }
 h1, .brand, .overallnum, .tile .num, .tile b {
   font-family: "Black Ops One", "Inter", sans-serif; font-weight: 400; letter-spacing: .04em;
 }
@@ -529,7 +529,7 @@ h2::before { background: #9C4F2C; box-shadow: 0 0 0 2px #000; border-radius: 0; 
 main > section > h2:first-child::after { content: "\2605"; margin-left: auto; color: #D9B77E; font-size: 1.1rem; }
 nav a, .navdroplabel, .musicbtn { font-family: "Oswald", "Inter", sans-serif; font-weight: 500; font-size: .95rem; letter-spacing: .1em; }
 header { background: linear-gradient(#2B1F12, #170F07); padding-bottom: 1rem; }
-header::after { height: 46px; bottom: -40px; background: url("splatter.png") center top / 1600px 90px repeat-x;
+header::after { height: 46px; bottom: -40px; background: url("splatter.png?v=138986cf") center top / 1600px 90px repeat-x;
   box-shadow: none; pointer-events: none; }
 main > section, main > .prose > section {
   border: 2px solid #4A3820; border-radius: 22px;

@@ -5,6 +5,8 @@ Rebuilds docs/ from scratch, then runs the privacy check. Exits 1 (and prints
 the problems) if any SteamID, a real name (team.json "real_names") or an opponent name got through.
 """
 
+import hashlib
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -94,7 +96,16 @@ def build(root: Path, out: Path) -> list[str]:
                                    other_stand_ins=all_stand_in_names(everyone, sids)))
 
     (out / "assets" / "maps").mkdir(parents=True, exist_ok=True)
-    shutil.copy2(PKG / "style.css", out / "assets" / "style.css")
+    # Images the stylesheet uses get a version stamp from their contents, so browsers
+    # fetch a new picture when it changes instead of showing a saved copy.
+    css = (PKG / "style.css").read_text(encoding="utf-8")
+    def _stamp(m):
+        f = PKG / "assets" / m.group(2)
+        if not f.exists():
+            return m.group(0)
+        return f'url({m.group(1)}{m.group(2)}?v={hashlib.md5(f.read_bytes()).hexdigest()[:8]}{m.group(1)})'
+    css = re.sub(r'url\((["\']?)([\w./-]+\.(?:jpg|jpeg|png|webp|svg|woff2))\1\)', _stamp, css)
+    (out / "assets" / "style.css").write_text(css, encoding="utf-8")
     for f in (PKG / "assets").rglob("*"):
         if f.is_file():
             dest = out / "assets" / f.relative_to(PKG / "assets")

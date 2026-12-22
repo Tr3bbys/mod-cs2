@@ -3,6 +3,7 @@
 Nothing shows until media.json names a music file that exists in assets/, or a clip link."""
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 from html import escape
@@ -36,7 +37,7 @@ def music_html(base: str) -> str:
     if not f or not (PKG / "assets" / f).exists():
         return ""
     return (f'<button type="button" id="musicbtn" class="musicbtn" aria-pressed="true">Music: on</button>'
-            f'<audio id="music" src="{base}assets/{escape(f)}" loop preload="none"></audio>'
+            f'<audio id="music" src="{base}assets/{escape(f)}?v={hashlib.md5((PKG / "assets" / f).read_bytes()).hexdigest()[:8]}" loop preload="none"></audio>'
             """<script>
 (function () {
   var a = document.getElementById('music'), b = document.getElementById('musicbtn');
