@@ -6,6 +6,10 @@ rough guide and explains how it's worked out.
 
 ## 22 Dec 2026
 
+### Steam profiles
+
+- Every player page now has a Steam profile button next to the Leetify one, so you can find each other on Steam in one click.
+
 ### New home page intro
 - **The home page now opens with a CS2 round,** picked by the team. The bomb is planted, the killfeed fills with our names, each of us flashes up with our signature, then MOD WIN.
 - **It replaces the cartoon bomb.** It still plays once per visit, has Skip and Play again, and fades away 10 seconds after it ends.

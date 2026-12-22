@@ -1259,6 +1259,15 @@ def _solo_note(m: Match, ids) -> str:
     return matchlog.plain("; ".join(bits))
 
 
+# Steam profiles, by player (Treb, 22 Dec 2026).
+STEAM = {
+    "sandz": "https://steamcommunity.com/id/sandz/",
+    "sy": "https://steamcommunity.com/id/Spk1991/",
+    "rosso": "https://steamcommunity.com/profiles/76561197972387400/",
+    "dp": "https://steamcommunity.com/id/painedadj91/",
+    "treb": "https://steamcommunity.com/id/trebster/",
+}
+
 # Leetify profiles, by player.
 LEETIFY = {
     "sy": "https://leetify.com/app/profile/76561197961295544",
@@ -1348,7 +1357,8 @@ def render_player(player: dict, team_matches: list[Match], profile_md: str,
         f'<div class="hero player-{player["slug"]}">{_player_logo(player["slug"], "../", "herologo")}'
         f'<div><h1>{escape(player["name"])}{_flag_html(player["slug"], "../")}</h1><p>MOD player profile</p></div></div>'
         # The overview stays open; everything else starts closed, a tap away.
-        + octagon.section_html(player, matches, team_matches, roster, LEETIFY.get(player["slug"]))
+        + octagon.section_html(player, matches, team_matches, roster, LEETIFY.get(player["slug"]),
+                               STEAM.get(player["slug"]))
         # His own About section and posts, written by him and approved by Treb.
         + blog.profile_html(player, "../", blog_dir, _fold)
         + _player_card_html(player, matches, t, kd)
