@@ -6,6 +6,10 @@ rough guide and explains how it's worked out.
 
 ## 22 Dec 2026
 
+### Four more FACEIT games for dP^
+
+- dP^ uploaded four more FACEIT games: Dust2 13-1 and Cache 13-8 wins, Ancient 9-13 and Mirage 5-13 losses. Each has its own review on his page, and his FACEIT summary now covers all 11 games. They count on his page only, never in the team's numbers.
+
 ### Steam profiles
 
 - Every player page now has a Steam profile button next to the Leetify one, so you can find each other on Steam in one click.
