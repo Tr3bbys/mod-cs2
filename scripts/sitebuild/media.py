@@ -36,8 +36,14 @@ def music_html(base: str) -> str:
     f = music.get("file")
     if not f or not (PKG / "assets" / f).exists():
         return ""
+    def src(name):
+        return f'{base}assets/{escape(name)}?v={hashlib.md5((PKG / "assets" / name).read_bytes()).hexdigest()[:8]}'
+    # A theme can have its own track (Pro-HL does); it swaps in when that theme is picked.
+    alts = {t: src(v["file"]) for t, v in (music.get("themes") or {}).items()
+            if v.get("file") and (PKG / "assets" / v["file"]).exists()}
+    alt_attrs = "".join(f' data-t-{escape(t)}="{u}"' for t, u in alts.items())
     return (f'<button type="button" id="musicbtn" class="musicbtn" aria-pressed="true">Music: on</button>'
-            f'<audio id="music" src="{base}assets/{escape(f)}?v={hashlib.md5((PKG / "assets" / f).read_bytes()).hexdigest()[:8]}" loop preload="none"></audio>'
+            f'<audio id="music" data-main="{src(f)}"{alt_attrs} loop preload="none"></audio>'
             """<script>
 (function () {
   var a = document.getElementById('music'), b = document.getElementById('musicbtn');
@@ -45,10 +51,22 @@ def music_html(base: str) -> str:
   // On unless the visitor has turned it off. Browsers only allow sound after a tap or click,
   // so if the first try is blocked it starts on the first tap or key press anywhere.
   var want = localStorage.getItem('modMusic') !== 'off';
+  function track() {
+    var t = document.documentElement.getAttribute('data-theme') || '';
+    return a.getAttribute('data-t-' + t) ? t : '';
+  }
+  function key() { return 'modMusicAt' + (a.dataset.track ? '_' + a.dataset.track : ''); }
+  function load() {
+    var t = track();
+    if (a.dataset.track === t && a.getAttribute('src')) return false;
+    if (a.getAttribute('src')) localStorage.setItem(key(), a.currentTime);
+    a.dataset.track = t; a.src = t ? a.getAttribute('data-t-' + t) : a.dataset.main;
+    delete a.dataset.seeked; return true;
+  }
   function show() { b.textContent = want ? 'Music: on' : 'Music: off'; b.setAttribute('aria-pressed', want); }
   function start() {
     if (!want || !a.paused) return;
-    if (!a.dataset.seeked) { a.currentTime = parseFloat(localStorage.getItem('modMusicAt') || 0); a.dataset.seeked = 1; }
+    if (!a.dataset.seeked) { a.currentTime = parseFloat(localStorage.getItem(key()) || 0); a.dataset.seeked = 1; }
     a.play().catch(function () {});
   }
   b.addEventListener('click', function (e) {
@@ -58,13 +76,24 @@ def music_html(base: str) -> str:
     show();
   });
   ['pointerdown', 'keydown'].forEach(function (t) { document.addEventListener(t, start); });
-  window.addEventListener('pagehide', function () { localStorage.setItem('modMusicAt', a.currentTime); });
+  document.addEventListener('modtheme', function () { if (load()) { a.pause(); start(); } });
+  window.addEventListener('pagehide', function () { localStorage.setItem(key(), a.currentTime); });
   document.querySelectorAll('.potm video').forEach(function (v) {
     v.addEventListener('play', function () { a.pause(); });
   });
-  show(); start();
+  load(); show(); start();
 })();
 </script>""" % MUSIC_VOLUME)
+
+
+def credits() -> list[str]:
+    """Footer credit lines for each music file that's actually on the site."""
+    music = load().get("music") or {}
+    out = []
+    for item in [music, *(music.get("themes") or {}).values()]:
+        if item.get("file") and item.get("credit") and (PKG / "assets" / item["file"]).exists():
+            out.append(item["credit"])
+    return out
 
 
 def play_of_month_html(roster: list[dict], base: str = "") -> str:

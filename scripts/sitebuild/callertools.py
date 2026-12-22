@@ -244,7 +244,7 @@ def build_html(mp: str, roster: list[dict]) -> str:
         dots.append(f'<g class="bplace" data-place="{escape(name)}" data-x="{px}" data-y="{py}" tabindex="0">'
                     f'<circle cx="{px}" cy="{py}" r="18"/><title>{escape(label)}</title></g>')
     chips = "".join(f'<button type="button" class="bchip" data-slug="{p["slug"]}">'
-                    f'<img src="assets/player-{p["slug"]}-small.png" alt="">{escape(p["name"])}</button>' for p in roster)
+                    f'<img src="assets/shirts/{p["slug"]}-small.webp" alt="">{escape(p["name"])}</button>' for p in roster)
     return (f'<h3>Build your setup</h3><p class="small">Pick a side, tap a player, then tap a spot on the map. '
             f'Each player\'s record from that spot shows underneath.</p>'
             f'<div class="builder" data-map="{mp}"><div class="bside"><button type="button" class="on" data-side="CT">CT</button>'
@@ -255,8 +255,8 @@ def build_html(mp: str, roster: list[dict]) -> str:
 
 
 KEY = ('<ul class="rkey">'
-       '<li><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="15" fill="#0B0704" stroke="#4C9BFF" stroke-width="4"/></svg>One of us on CT</li>'
-       '<li><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="15" fill="#0B0704" stroke="#E0A23A" stroke-width="4"/></svg>One of us on T</li>'
+       '<li><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="15" fill="#AEB4BD" stroke="#4C9BFF" stroke-width="4"/></svg>One of us on CT</li>'
+       '<li><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="15" fill="#AEB4BD" stroke="#E0A23A" stroke-width="4"/></svg>One of us on T</li>'
        '<li><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="9" fill="#4C9BFF" fill-opacity=".55" stroke="#4C9BFF" stroke-width="4"/></svg>Opponent (blue CT, orange T)</li>'
        '<li><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="9" fill="#0B0704" stroke="#F3E7CF" stroke-width="4"/></svg>Stand-in on our side</li>'
        '<li><svg viewBox="0 0 40 40"><path d="M11 11l18 18m0-18l-18 18" stroke="#F3E7CF" stroke-width="5" stroke-linecap="round"/></svg>We killed an opponent</li>'
@@ -359,8 +359,8 @@ SCRIPT = r"""<script>
           var g = b.querySelector('.bplace[data-place="' + place + '"]'), x = +g.dataset.x, y = +g.dataset.y;
           byPlace[place].forEach(function (slug, i) {
             var cx = x + (i - (byPlace[place].length - 1) / 2) * 48;
-            marks.appendChild(el('circle', {cx: cx, cy: y, r: 21, fill: '#0B0704', stroke: side === 'CT' ? CTC : TC, 'stroke-width': 4}));
-            marks.appendChild(el('image', {href: 'assets/player-' + slug + '-small.png', x: cx - 17, y: y - 17, width: 34, height: 34}));
+            marks.appendChild(el('circle', {cx: cx, cy: y, r: 21, fill: '#AEB4BD', stroke: side === 'CT' ? CTC : TC, 'stroke-width': 4}));
+            marks.appendChild(el('image', {href: 'assets/shirts/' + slug + '-small.webp', x: cx - 17, y: y - 17, width: 34, height: 34}));
           });
         });
         Object.keys(MODNAMES).forEach(function (slug) {
@@ -485,8 +485,8 @@ SCRIPT = r"""<script>
           ring.r = 10; ring.fill = p.k === 'opp' ? col : '#0B0704'; ring['fill-opacity'] = p.k === 'opp' ? 0.55 : 1;
           layer.appendChild(el('circle', ring));
         } else {
-          ring.r = 16; ring['stroke-width'] = 4; ring.fill = '#0B0704'; layer.appendChild(el('circle', ring));
-          var im = el('image', {href: 'assets/player-' + p.k + '-small.png', x: xy[0] - 13, y: xy[1] - 13, width: 26, height: 26});
+          ring.r = 16; ring['stroke-width'] = 4; ring.fill = '#AEB4BD'; layer.appendChild(el('circle', ring));
+          var im = el('image', {href: 'assets/shirts/' + p.k + '-small.webp', x: xy[0] - 13, y: xy[1] - 13, width: 26, height: 26});
           var t = el('title', {}); t.textContent = MODNAMES[p.k]; im.appendChild(t); layer.appendChild(im);
           var nm = el('text', {x: xy[0], y: xy[1] - 22, 'text-anchor': 'middle', 'class': 'rname'}); nm.textContent = MODNAMES[p.k].replace('\u272a', '').trim(); names.push(nm);
         }

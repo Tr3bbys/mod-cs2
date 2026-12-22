@@ -1,15 +1,27 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>What&#x27;s new | MOD</title><meta name="description" content="MOD&#x27;s CS2 matches, broken down from the demos: results, player stats, reviews and the caller&#x27;s playbook."><meta property="og:site_name" content="MOD: Back for Glory"><meta property="og:title" content="What&#x27;s new | MOD"><meta property="og:description" content="MOD&#x27;s CS2 matches, broken down from the demos: results, player stats, reviews and the caller&#x27;s playbook."><meta property="og:image" content="https://tr3bbys.github.io/mod-cs2/assets/logo.png"><meta property="og:type" content="website"><meta name="twitter:card" content="summary"><meta name="theme-color" content="#2FD8F0"><link rel="icon" href="assets/logo-small.png"><link rel="stylesheet" href="assets/style.css?v=30753b76"></head><body class="bg-dust2_1"><header><a class="brand" href="index.html"><img src="assets/logo-small.png" alt="" class="logo">MOD</a><input type="checkbox" id="navtoggle" class="navtoggle"><label for="navtoggle" class="navbtn" aria-label="Menu">Menu</label><nav><a href="index.html">Home</a><a href="whatsnew.html">What's new</a><a href="caller.html">Caller</a><a href="clubhouse.html">Clubhouse</a><a href="practice.html">Practice</a><div class="navdrop"><button type="button" class="navdroplabel" aria-haspopup="true">Players</button><div class="navmenu"><a class="pc-sy" href="players/sy.html">Sy ✪</a><a class="pc-dp" href="players/dp.html">dP^</a><a class="pc-rosso" href="players/rosso.html">rosso</a><a class="pc-sandz" href="players/sandz.html">SandZ</a><a class="pc-treb" href="players/treb.html">Treb</a></div></div><a href="index.html#matches">Matches</a><a href="help.html">Help</a></nav><button type="button" id="musicbtn" class="musicbtn" aria-pressed="true">Music: on</button><audio id="music" src="assets/music.mp3?v=ede08d0b" loop preload="none"></audio><script>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>What&#x27;s new | MOD</title><meta name="description" content="MOD&#x27;s CS2 matches, broken down from the demos: results, player stats, reviews and the caller&#x27;s playbook."><meta property="og:site_name" content="MOD: Back for Glory"><meta property="og:title" content="What&#x27;s new | MOD"><meta property="og:description" content="MOD&#x27;s CS2 matches, broken down from the demos: results, player stats, reviews and the caller&#x27;s playbook."><meta property="og:image" content="https://tr3bbys.github.io/mod-cs2/assets/logo.png"><meta property="og:type" content="website"><meta name="twitter:card" content="summary"><meta name="theme-color" content="#2FD8F0"><link rel="icon" href="assets/logo-small.png"><script>try{var t=localStorage.getItem('modtheme');if(t&&t!=='dust2')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script><link rel="stylesheet" href="assets/style.css?v=33aa741f"></head><body class="bg-dust2_1"><header><a class="brand" href="index.html"><img src="assets/logo-small.png" alt="" class="logo">MOD</a><input type="checkbox" id="navtoggle" class="navtoggle"><label for="navtoggle" class="navbtn" aria-label="Menu">Menu</label><nav><a href="index.html">Home</a><a href="whatsnew.html">What's new</a><a href="caller.html">Caller</a><a href="clubhouse.html">Clubhouse</a><a href="practice.html">Practice</a><div class="navdrop"><button type="button" class="navdroplabel" aria-haspopup="true">Players</button><div class="navmenu"><a class="pc-sy" href="players/sy.html">Sy ✪</a><a class="pc-dp" href="players/dp.html">dP^</a><a class="pc-rosso" href="players/rosso.html">rosso</a><a class="pc-sandz" href="players/sandz.html">SandZ</a><a class="pc-treb" href="players/treb.html">Treb</a></div></div><a href="index.html#matches">Matches</a><a href="help.html">Help</a></nav><label class="themepick"><span>Theme</span><select id="themesel" aria-label="Site theme"><option value="dust2">Dust2</option><option value="mirage">Mirage</option><option value="inferno">Inferno</option><option value="nuke">Nuke</option><option value="ancient">Ancient</option><option value="anubis">Anubis</option><option value="cache">Cache</option><option value="prohl">Pro-HL</option></select></label><script>(function(){var s=document.getElementById('themesel');if(!s)return;s.value=document.documentElement.getAttribute('data-theme')||'dust2';s.addEventListener('change',function(){var v=s.value;if(v==='dust2')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',v);try{localStorage.setItem('modtheme',v);}catch(e){}document.dispatchEvent(new Event('modtheme'));});})();</script><button type="button" id="musicbtn" class="musicbtn" aria-pressed="true">Music: on</button><audio id="music" data-main="assets/music.mp3?v=ede08d0b" data-t-prohl="assets/music-prohl.mp3?v=f713ede7" loop preload="none"></audio><script>
 (function () {
   var a = document.getElementById('music'), b = document.getElementById('musicbtn');
   a.volume = 0.12;
   // On unless the visitor has turned it off. Browsers only allow sound after a tap or click,
   // so if the first try is blocked it starts on the first tap or key press anywhere.
   var want = localStorage.getItem('modMusic') !== 'off';
+  function track() {
+    var t = document.documentElement.getAttribute('data-theme') || '';
+    return a.getAttribute('data-t-' + t) ? t : '';
+  }
+  function key() { return 'modMusicAt' + (a.dataset.track ? '_' + a.dataset.track : ''); }
+  function load() {
+    var t = track();
+    if (a.dataset.track === t && a.getAttribute('src')) return false;
+    if (a.getAttribute('src')) localStorage.setItem(key(), a.currentTime);
+    a.dataset.track = t; a.src = t ? a.getAttribute('data-t-' + t) : a.dataset.main;
+    delete a.dataset.seeked; return true;
+  }
   function show() { b.textContent = want ? 'Music: on' : 'Music: off'; b.setAttribute('aria-pressed', want); }
   function start() {
     if (!want || !a.paused) return;
-    if (!a.dataset.seeked) { a.currentTime = parseFloat(localStorage.getItem('modMusicAt') || 0); a.dataset.seeked = 1; }
+    if (!a.dataset.seeked) { a.currentTime = parseFloat(localStorage.getItem(key()) || 0); a.dataset.seeked = 1; }
     a.play().catch(function () {});
   }
   b.addEventListener('click', function (e) {
@@ -19,17 +31,28 @@
     show();
   });
   ['pointerdown', 'keydown'].forEach(function (t) { document.addEventListener(t, start); });
-  window.addEventListener('pagehide', function () { localStorage.setItem('modMusicAt', a.currentTime); });
+  document.addEventListener('modtheme', function () { if (load()) { a.pause(); start(); } });
+  window.addEventListener('pagehide', function () { localStorage.setItem(key(), a.currentTime); });
   document.querySelectorAll('.potm video').forEach(function (v) {
     v.addEventListener('play', function () { a.pause(); });
   });
-  show(); start();
+  load(); show(); start();
 })();
 </script></header><main><section class="prose"><h1>What's new</h1>
 <p>Every change to the site, newest first. All stats are counted from our demos.
 The one estimate on the site, the Premier "plays like" figure, is shown as a
 rough guide and explains how it's worked out.</p>
 <h2>22 Dec 2026</h2>
+<h3>Pick your theme, plus shirts and flags</h3>
+<ul>
+<li><strong>Choose a theme from the menu at the top:</strong> Dust2, Mirage, Inferno, Nuke, Ancient, Anubis, Cache or Pro-HL. Each one changes the colours and the background picture. Your browser remembers your choice.</li>
+<li><strong>Pro-HL is dark and gritty,</strong> with PRO-HL.com painted across the background, two faded figures at the sides and its own music.</li>
+<li><strong>Our shirts replace the small player badges</strong> on the home page, the Caller boards, the playbook, the clubhouse and practice.</li>
+<li><strong>Flags on player profiles:</strong> England, and Wales for <span class="nm">dP^</span>.</li>
+<li><strong>Headings use one bold font,</strong> the same as the home page tiles, including MOD: BACK FOR GLORY.</li>
+<li><strong>Fixed:</strong> some player names were showing in capitals. They now keep their own spelling.</li>
+</ul>
+<p><em>Why:</em> So everyone can make the site their own, and it looks like one team kit throughout.</p>
 <h3>A shorter Caller page</h3>
 <ul>
 <li><strong>It opens on the map we played last,</strong> so the newest calls are the first thing you see.</li>
@@ -60,7 +83,7 @@ rough guide and explains how it's worked out.</p>
 <p><em>Why:</em> Less reading, more at a glance, and a fair comparison: an anchor is judged against other anchors.</p>
 <h3>Full reviews for our first 13 games</h3>
 <ul>
-<li><strong>Every player now has a full review in matches 1 to 13,</strong> the games from 8 Dec. Until now those games only had Treb's.</li>
+<li><strong>Every player now has a full review in matches 1 to 13,</strong> the games from 8 Dec. Until now those games only had <span class="nm">Treb</span>'s.</li>
 <li><strong>Each one uses the same layout as the newer reviews:</strong> numbers, report card, what went well, what to work on, a practice focus and the caller's view.</li>
 <li><strong>Where a game recorded positions, damage is read through the spot.</strong> An anchor holding a site sees less action, so a lower ADR there isn't the same as a quiet game.</li>
 </ul>
@@ -90,32 +113,32 @@ rough guide and explains how it's worked out.</p>
 <li><strong>Official CS2 map logos</strong> now show on the caller tabs, the latest match, the matches list and each match review.</li>
 <li><strong>New music:</strong> Cinematic Journey by Sutton, from Pixabay.</li>
 <li><strong>The new background and music now load straight away.</strong> Some browsers were still showing the old ones from a saved copy.</li>
-<li><strong>Every caller board now has all five of us.</strong> rosso was missing from the Ancient T board, and Mirage T had no board. rosso now plays Middle on Ancient T, and on Mirage T Sy, dP^ and Treb hit B through Apartments while rosso takes Mid and SandZ takes Palace.</li>
+<li><strong>Every caller board now has all five of us.</strong> <span class="nm">rosso</span> was missing from the Ancient T board, and Mirage T had no board. <span class="nm">rosso</span> now plays Middle on Ancient T, and on Mirage T <span class="nm">Sy</span>, <span class="nm">dP^</span> and <span class="nm">Treb</span> hit B through Apartments while <span class="nm">rosso</span> takes Mid and <span class="nm">SandZ</span> takes Palace.</li>
 </ul>
 <p><em>Why:</em> To make the site look and feel like CS2, and because it's 5v5, so every plan needs all five.</p>
 <h3>Placings now read 1st, 2nd, 3rd</h3>
 <ul>
 <li><strong>Server placing is now written as a finishing place.</strong> The best player in the server is "1st of 10", not "10/10".</li>
-<li><strong>Averages are an average finish,</strong> so lower is better: Sy's is 3.2, for example. The placing chart on each player page has 1st at the top.</li>
+<li><strong>Averages are an average finish,</strong> so lower is better: <span class="nm">Sy</span>'s is 3.2, for example. The placing chart on each player page has 1st at the top.</li>
 <li><strong>Reviews and profiles</strong> use the same wording.</li>
 </ul>
 <p><em>Why:</em> "10 out of 10" for first place was confusing.</p>
 <h3>Four games from Monday night: two wins, two losses</h3>
 <ul>
-<li><strong>New match reviews:</strong> Cache 13-5 win, Ancient 7-13 loss, Inferno 13-10 win and Mirage 10-13 loss. SandZ called all four, and all five of us played.</li>
-<li><strong>Sy was the best player in the server in three of the four,</strong> with a 2.01 rating on Cache.</li>
-<li><strong>Every profile and the team page now cover all 35 games.</strong> Our record is 19-16, and SandZ is 10-7 as caller.</li>
+<li><strong>New match reviews:</strong> Cache 13-5 win, Ancient 7-13 loss, Inferno 13-10 win and Mirage 10-13 loss. <span class="nm">SandZ</span> called all four, and all five of us played.</li>
+<li><strong><span class="nm">Sy</span> was the best player in the server in three of the four,</strong> with a 2.01 rating on Cache.</li>
+<li><strong>Every profile and the team page now cover all 35 games.</strong> Our record is 19-16, and <span class="nm">SandZ</span> is 10-7 as caller.</li>
 <li><strong>The caller page has new calls for Cache, Ancient, Inferno and Mirage,</strong> with updated boards.</li>
-<li><strong>Fixed:</strong> Treb's deaths to the bomb were miscounted on his profile. The right figure is 10 deaths in 9 games.</li>
+<li><strong>Fixed:</strong> <span class="nm">Treb</span>'s deaths to the bomb were miscounted on his profile. The right figure is 10 deaths in 9 games.</li>
 </ul>
 <p><em>Why:</em> four new demos, and the calls for those maps were written before these games.</p>
 <h2>21 Dec 2026</h2>
 <h3>Names written as we write them</h3>
 <ul>
-<li><strong>Treb is now written Treb</strong> everywhere on the site: reviews, profiles, the caller page and older notes.</li>
-<li><strong>Player names are no longer forced into capitals</strong> on player pages and in the Players menu, so you see Treb, dP^ and SandZ as they are spelt.</li>
+<li><strong><span class="nm">Treb</span> is now written <span class="nm">Treb</span></strong> everywhere on the site: reviews, profiles, the caller page and older notes.</li>
+<li><strong>Player names are no longer forced into capitals</strong> on player pages and in the Players menu, so you see <span class="nm">Treb</span>, <span class="nm">dP^</span> and <span class="nm">SandZ</span> as they are spelt.</li>
 </ul>
-<p><em>Why:</em> Treb asked for his name to be written that way.</p>
+<p><em>Why:</em> <span class="nm">Treb</span> asked for his name to be written that way.</p>
 <h3>Clubhouse readings on every profile, and a Players menu</h3>
 <ul>
 <li><strong>Each player page now has Clubhouse readings:</strong> the measures where he is furthest from the MOD average, with his number and ours, and a link to all the charts.</li>
@@ -138,21 +161,21 @@ rough guide and explains how it's worked out.</p>
 <ul>
 <li><strong>Match 31 is in</strong>, an 8-13 loss on Inferno against a team rated about 1,800 above us. Our record is now 17-14.</li>
 <li><strong>We led 8-7</strong> after winning the first three CT rounds, then lost the last six. Every bomb they planted on our CT half was at A, and we won 2 of those 7 rounds.</li>
-<li><strong>dP^ was the best player in the server</strong> again, with 25 kills, all 5 of his opening duels won and two four-kill rounds.</li>
-<li><strong>SandZ called it.</strong> His calling record is now 8-5 across 13 games, with 56% of rounds won.</li>
-<li><strong>New Inferno calls</strong> on the Caller page: two players at A on CT, with SandZ moving there from Apartments, and a player at Top of Mid every round.</li>
+<li><strong><span class="nm">dP^</span> was the best player in the server</strong> again, with 25 kills, all 5 of his opening duels won and two four-kill rounds.</li>
+<li><strong><span class="nm">SandZ</span> called it.</strong> His calling record is now 8-5 across 13 games, with 56% of rounds won.</li>
+<li><strong>New Inferno calls</strong> on the Caller page: two players at A on CT, with <span class="nm">SandZ</span> moving there from Apartments, and a player at Top of Mid every round.</li>
 <li><strong>Profiles and team numbers now cover all 31 games.</strong></li>
 </ul>
 <p><em>Why:</em> the calls should change as soon as a map shows us something new.</p>
 <h3>Two more wins: Cache 16-14 and Ancient 13-2</h3>
 <ul>
 <li><strong>Two games from 20 December are in</strong>, matches 29 and 30. Our record is now 17-13, and we've won six of the last seven.</li>
-<li><strong>Cache 16-14</strong> went to overtime. We led 11-3, lost 11 of the next 12 and were 12-14 down, then won the last four. dP^ was the best player in the server with 33 kills.</li>
-<li><strong>Ancient 13-2</strong> was our best T half yet, 10-2. We won every round where we got the first kill, and Treb won a 1v3 in the pistol round.</li>
-<li><strong>Both were Part MOD games</strong>, four of us with a stand-in, and dP^ played on his second account. The other team was rated higher in both.</li>
-<li><strong>SandZ called both.</strong> His calling record is now 8-4 across 12 games, with 58% of rounds won.</li>
+<li><strong>Cache 16-14</strong> went to overtime. We led 11-3, lost 11 of the next 12 and were 12-14 down, then won the last four. <span class="nm">dP^</span> was the best player in the server with 33 kills.</li>
+<li><strong>Ancient 13-2</strong> was our best T half yet, 10-2. We won every round where we got the first kill, and <span class="nm">Treb</span> won a 1v3 in the pistol round.</li>
+<li><strong>Both were Part MOD games</strong>, four of us with a stand-in, and <span class="nm">dP^</span> played on his second account. The other team was rated higher in both.</li>
+<li><strong><span class="nm">SandZ</span> called both.</strong> His calling record is now 8-4 across 12 games, with 58% of rounds won.</li>
 <li><strong>Each game has a full review</strong> with every player's numbers, report card, clip moment and caller's view.</li>
-<li><strong>New calls for Cache and Ancient</strong> on the Caller page, and dP^ moves to Side Hall on the Ancient T board.</li>
+<li><strong>New calls for Cache and Ancient</strong> on the Caller page, and <span class="nm">dP^</span> moves to Side Hall on the Ancient T board.</li>
 <li><strong>Profiles and team numbers now cover all 30 games.</strong></li>
 </ul>
 <p><em>Why:</em> every game we play goes into the numbers, so the reviews and calls stay current.</p>
@@ -166,14 +189,14 @@ rough guide and explains how it's worked out.</p>
 <li><strong>Home page form cards are in order</strong>, highest score first.</li>
 </ul>
 <p><em>Why:</em> the caller's notes are only useful if the numbers behind them are current.</p>
-<h3>Five new games, and one more FACEIT game for dP^</h3>
+<h3>Five new games, and one more FACEIT game for <span class="nm">dP^</span></h3>
 <ul>
 <li><strong>Five games from 18 December are in</strong>, matches 24 to 28: Inferno 13-3, Inferno 9-1, Cache 9-4, Ancient 13-8 and Cache 7-13. That's 4 wins from 5, and our record is now 15-13.</li>
-<li><strong>All five were Part MOD games</strong>, four of us with a stand-in, and dP^ played on his second account.</li>
-<li><strong>SandZ called all five.</strong> His calling record is now 6-4 across his ten games, with 56% of rounds won, and the caller record on the site includes today's games.</li>
+<li><strong>All five were Part MOD games</strong>, four of us with a stand-in, and <span class="nm">dP^</span> played on his second account.</li>
+<li><strong><span class="nm">SandZ</span> called all five.</strong> His calling record is now 6-4 across his ten games, with 56% of rounds won, and the caller record on the site includes today's games.</li>
 <li><strong>Two games ended early</strong> because the other team surrendered: Inferno at 9-1 and Cache at 9-4.</li>
 <li><strong>Each game has a full review</strong> with every player's numbers, report card, clip moment and caller's view.</li>
-<li><strong>dP^ uploaded another FACEIT game:</strong> Nuke, a 13-3 win where he was 2nd of 10. His FACEIT record is now 4-3.</li>
+<li><strong><span class="nm">dP^</span> uploaded another FACEIT game:</strong> Nuke, a 13-3 win where he was 2nd of 10. His FACEIT record is now 4-3.</li>
 <li><strong>Profiles and team numbers now cover all 28 games.</strong></li>
 </ul>
 <p>Two fixes:</p>
@@ -188,7 +211,7 @@ rough guide and explains how it's worked out.</p>
 </ul>
 <h3>dP's FACEIT games are on his page</h3>
 <ul>
-<li><strong>dP^ uploaded his six FACEIT Season 10 games</strong>, played 12 to 17 December. They're now on his player page, tagged FACEIT in pink.</li>
+<li><strong><span class="nm">dP^</span> uploaded his six FACEIT Season 10 games</strong>, played 12 to 17 December. They're now on his player page, tagged FACEIT in pink.</li>
 <li><strong>They never touch team numbers.</strong> The home page record, team stats, Caller and Practice pages are exactly as before. FACEIT has its own rating, so the Premier mission isn't affected either.</li>
 <li><strong>On his page they count everywhere:</strong> totals, report card, top stats, form, charts, clip moments and his match list. His By match type table has a FACEIT column, and on the charts each FACEIT game is a pink dot marked F.</li>
 <li><strong>Notes for every FACEIT game</strong> in his match list, made straight from the game's numbers: rating, multi-kills, clutches, opening duels, flashes and ADR on each side.</li>
@@ -203,11 +226,11 @@ rough guide and explains how it's worked out.</p>
 <li>A few older games have no saved copy of the demo, so their moments show the round but not the time.</li>
 <li>The Help page explains how to find them.</li>
 </ul>
-<h3>Treb's reviews match everyone else's</h3>
+<h3><span class="nm">Treb</span>'s reviews match everyone else's</h3>
 <ul>
-<li><strong>Matches 1 to 21:</strong> Treb's review in each game now uses the same layout as the other players: numbers, report card, what went well, what to work on and a practice focus. Before, his tab held a long review of its own in a different style.</li>
+<li><strong>Matches 1 to 21:</strong> <span class="nm">Treb</span>'s review in each game now uses the same layout as the other players: numbers, report card, what went well, what to work on and a practice focus. Before, his tab held a long review of its own in a different style.</li>
 <li>Those match pages now open with the shared match overview, then a tab for each player, the same as matches 22 and 23.</li>
-<li>Matches 1 to 13 still only have Treb's review. Reviews for the other four players in those games are still to come.</li>
+<li>Matches 1 to 13 still only have <span class="nm">Treb</span>'s review. Reviews for the other four players in those games are still to come.</li>
 <li><strong>Bigger dots</strong> on the charts, so the match type colours are easier to see.</li>
 </ul>
 <h3>Last 10 games guide and match types</h3>
@@ -314,7 +337,7 @@ rough guide and explains how it's worked out.</p>
 <ul>
 <li><strong>Every player now has a full review</strong> for the last ten games, in the same layout: numbers, report card, what went well, what to work on, a practice focus and a caller's view. Click your badge on a match page to read yours.</li>
 <li>That covers the three games from 16 Dec, which had short reviews before, plus the five games from 15 Dec (Dust2 13-3, Anubis 13-6, both Caches and Inferno 9-13).</li>
-<li>The older games still have Treb's review and everyone's breakdown box. Full reviews for those are next.</li>
+<li>The older games still have <span class="nm">Treb</span>'s review and everyone's breakdown box. Full reviews for those are next.</li>
 </ul>
 <h3>Death maps</h3>
 <ul>
@@ -325,13 +348,13 @@ rough guide and explains how it's worked out.</p>
 <h3>Caller page: Dust2, Inferno and Mirage</h3>
 <ul>
 <li><strong>The Caller page now covers Dust2, Inferno and Mirage</strong> as well as Nuke and Cache.</li>
-<li><strong>Inferno is the big one.</strong> In the 3 Inferno games with positions, they planted at A in 15 of 20 rounds, and Sy, our best player, was usually at B. The AI caller's suggestion is to set up for A with Sy there.</li>
+<li><strong>Inferno is the big one.</strong> In the 3 Inferno games with positions, they planted at A in 15 of 20 rounds, and <span class="nm">Sy</span>, our best player, was usually at B. The AI caller's suggestion is to set up for A with <span class="nm">Sy</span> there.</li>
 <li><strong>Mirage</strong> has only two games, both lost, so the calls are marked as the least certain.</li>
 </ul>
 <h3>Two new games: Inferno and Mirage</h3>
 <ul>
 <li>
-<p><strong>Inferno 5-13 and Mirage 10-13</strong> are on the site, both called by SandZ.
+<p><strong>Inferno 5-13 and Mirage 10-13</strong> are on the site, both called by <span class="nm">SandZ</span>.
   Each has a full review for all five of us, with a tab each, plus caller's
   view lines in the breakdown boxes.</p>
 </li>
@@ -340,12 +363,12 @@ rough guide and explains how it's worked out.</p>
 </li>
 <li>
 <p><strong>Inferno:</strong> they planted at A in 8 of the 10 rounds they got the bomb down
-  on our CT half, and we won 1 of 10 retakes. Sy, the best player in the
+  on our CT half, and we won 1 of 10 retakes. <span class="nm">Sy</span>, the best player in the
   server, started at B in 10 of 12 of those rounds.</p>
 </li>
 <li>
 <p><strong>Mirage:</strong> we led 5-3 and 10-9 and lost the last four rounds of both
-  halves. Sy and dP^ had 24 kills each.</p>
+  halves. <span class="nm">Sy</span> and <span class="nm">dP^</span> had 24 kills each.</p>
 </li>
 </ul>
 <h2>16 Dec 2026</h2>
@@ -369,7 +392,7 @@ rough guide and explains how it's worked out.</p>
 <p><strong>A review tab for every player</strong> on each match page. Click your badge to
   read your review. The last three games (Dust2 13-2 and both Nukes) now have
   a full review for each of us, written from a caller's point of view.
-  Older games have Treb's review, and everyone's breakdown box above it.</p>
+  Older games have <span class="nm">Treb</span>'s review, and everyone's breakdown box above it.</p>
 </li>
 <li>
 <p><strong>Caller's view lines</strong> in the breakdown boxes for those three games, plus
@@ -423,7 +446,7 @@ rough guide and explains how it's worked out.</p>
   every game we have.</p>
 </li>
 <li>
-<p><strong>Treb's own review</strong> of each game is still there, folded away at the
+<p><strong><span class="nm">Treb</span>'s own review</strong> of each game is still there, folded away at the
   bottom of the page.</p>
 </li>
 </ul>
@@ -448,8 +471,8 @@ rough guide and explains how it's worked out.</p>
 <li>
 <p><em>Why:</em> the server placing only looks at kills and survival, so it favours
   fraggers. The overall score also counts utility, trading and discipline,
-  the work support players do. Across all 21 games: Sy 7.0, dP^ 6.4, Treb
-  6.2, rosso 5.8, SandZ 4.7. Treb is 4.3 on server placing but third on the
+  the work support players do. Across all 21 games: <span class="nm">Sy</span> 7.0, <span class="nm">dP^</span> 6.4, <span class="nm">Treb</span>
+  6.2, <span class="nm">rosso</span> 5.8, <span class="nm">SandZ</span> 4.7. <span class="nm">Treb</span> is 4.3 on server placing but third on the
   overall score, which is the anchor's work showing up.</p>
 </li>
 <li>
@@ -469,7 +492,7 @@ rough guide and explains how it's worked out.</p>
 </li>
 <li>
 <p><strong>Every player has his own badge.</strong> It heads his player page, glowing in
-  his colour (Sy yellow, dP^ purple, rosso green, SandZ orange, Treb blue),
+  his colour (<span class="nm">Sy</span> yellow, <span class="nm">dP^</span> purple, <span class="nm">rosso</span> green, <span class="nm">SandZ</span> orange, <span class="nm">Treb</span> blue),
   and sits next to his name in the home page player list.</p>
 </li>
 <li>
@@ -510,16 +533,16 @@ rough guide and explains how it's worked out.</p>
 <li>
 <p><strong>New number: what it costs when each player dies early.</strong> On full buys,
   when this player dies in the first 30 seconds, how often do we still win?
-  Treb 30%, rosso 36%, Sy 37%, SandZ 43%, dP^ 48%. When they survive the
+  <span class="nm">Treb</span> 30%, <span class="nm">rosso</span> 36%, <span class="nm">Sy</span> 37%, <span class="nm">SandZ</span> 43%, <span class="nm">dP^</span> 48%. When they survive the
   first 30 seconds, we win 59 to 64%. Losing the anchor or the caller early
-  hurts most. dP^'s aggression costs least, so it's buying us information.</p>
+  hurts most. <span class="nm">dP^</span>'s aggression costs least, so it's buying us information.</p>
 </li>
 <li>
 <p><strong>Team page has a role sheet, map pool advice and practice priorities</strong>, in
   the order a coach would work on them.</p>
 </li>
 <li>
-<p><strong>Nuke call:</strong> test dP^ as the one player Outside, with Sy kept back for the
+<p><strong>Nuke call:</strong> test <span class="nm">dP^</span> as the one player Outside, with <span class="nm">Sy</span> kept back for the
   retake.</p>
 </li>
 <li>
@@ -545,9 +568,9 @@ rough guide and explains how it's worked out.</p>
 <li>
 <p><strong>Where each player plays</strong> has been rewritten from the 17 games. The
   anchor and AWP spots are confirmed. On Nuke CT the new data changes one
-  suggestion. When Sy and dP^ both started Outside we won only 2 of those 8
+  suggestion. When <span class="nm">Sy</span> and <span class="nm">dP^</span> both started Outside we won only 2 of those 8
   rounds, but with just one of them there we won 12 of 19. So the advice is
-  now one player Outside, not two, rather than moving Sy to A. The data
+  now one player Outside, not two, rather than moving <span class="nm">Sy</span> to A. The data
   doesn't clearly say which of them it should be.</p>
 </li>
 <li>
@@ -620,15 +643,15 @@ we re-downloaded the demos (see above).</p>
 <p><strong>Roles now come from the demos.</strong> Each player's notes say how he plays and,
   from the last three games, where he plays, with a suggestion on whether
   he's in the right spot. Positions are read 20 seconds after the buy time
-  ends. For example, on Nuke CT Sy and dP^ both play Outside. The data
-  suggests dP^ keeps it and Sy moves to a crossfire on A.</p>
+  ends. For example, on Nuke CT <span class="nm">Sy</span> and <span class="nm">dP^</span> both play Outside. The data
+  suggests <span class="nm">dP^</span> keeps it and <span class="nm">Sy</span> moves to a crossfire on A.</p>
 </li>
 <li>
 <p><strong>The team plan page has gone.</strong> It was never trialled.</p>
 </li>
 <li>
-<p><strong>Callers recorded:</strong> rosso for the games he played in the first 18, SandZ
-  for the last three, and no set caller for the three games without rosso.</p>
+<p><strong>Callers recorded:</strong> <span class="nm">rosso</span> for the games he played in the first 18, <span class="nm">SandZ</span>
+  for the last three, and no set caller for the three games without <span class="nm">rosso</span>.</p>
 </li>
 <li>
 <p><strong>Premier ratings</strong> on player pages now come straight from the latest demo.
@@ -730,7 +753,7 @@ we re-downloaded the demos (see above).</p>
 </ul>
 <p><strong>Caller record</strong></p>
 <ul>
-<li>Results grouped by who called. rosso called most games and SandZ called the
+<li>Results grouped by who called. <span class="nm">rosso</span> called most games and <span class="nm">SandZ</span> called the
   last three. A game only counts once we know who called it.</li>
 </ul>
 <p><strong>Positions</strong></p>
@@ -756,4 +779,4 @@ we re-downloaded the demos (see above).</p>
 </ul>
 <h2>Before this</h2>
 <p>Match reviews with a round-by-round view, player pages, the team plan, and a
-man of the match on every game (the best combined rank for ADR and KAST).</p></section></main><footer>Numbers come from the match demos. Opponents are shown as Opponent 1 to 5.<br>Coach's notes, reviews and caller's views are written by AI and can get things wrong.<br>Music: Cinematic Journey by Sutton, from Pixabay</footer></body></html>
+man of the match on every game (the best combined rank for ADR and KAST).</p></section></main><footer>Numbers come from the match demos. Opponents are shown as Opponent 1 to 5.<br>Coach's notes, reviews and caller's views are written by AI and can get things wrong.<br>Music: Cinematic Journey by Sutton, from Pixabay<br>Pro-HL theme music by lNplusMusic, from Pixabay</footer></body></html>

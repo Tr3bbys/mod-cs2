@@ -6,6 +6,17 @@ rough guide and explains how it's worked out.
 
 ## 22 Dec 2026
 
+### Pick your theme, plus shirts and flags
+
+- **Choose a theme from the menu at the top:** Dust2, Mirage, Inferno, Nuke, Ancient, Anubis, Cache or Pro-HL. Each one changes the colours and the background picture. Your browser remembers your choice.
+- **Pro-HL is dark and gritty,** with PRO-HL.com painted across the background, two faded figures at the sides and its own music.
+- **Our shirts replace the small player badges** on the home page, the Caller boards, the playbook, the clubhouse and practice.
+- **Flags on player profiles:** England, and Wales for dP^.
+- **Headings use one bold font,** the same as the home page tiles, including MOD: BACK FOR GLORY.
+- **Fixed:** some player names were showing in capitals. They now keep their own spelling.
+
+*Why:* So everyone can make the site their own, and it looks like one team kit throughout.
+
 ### A shorter Caller page
 
 - **It opens on the map we played last,** so the newest calls are the first thing you see.

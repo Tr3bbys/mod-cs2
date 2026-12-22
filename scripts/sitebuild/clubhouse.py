@@ -29,6 +29,9 @@ ASSETS = __import__("pathlib").Path(__file__).resolve().parent / "assets"
 
 
 def logo_src(slug: str, base: str) -> str | None:
+    """His small badge: his team shirt, or his logo if there's no shirt."""
+    if (ASSETS / "shirts" / f"{slug}-small.webp").exists():
+        return f"{base}assets/shirts/{slug}-small.webp"
     name = f"player-{slug}-small.png"
     return f"{base}assets/{name}" if (ASSETS / name).exists() else None
 

@@ -66,8 +66,8 @@ def _board(mp: str, side: str, spots: dict, roster: dict, base: str) -> str:
             ty = cy + 48 if i % 2 == 0 else cy - 32
             name = roster.get(slug, slug)
             marks.append(
-                f'<g data-slug="{slug}"><circle cx="{cx:.0f}" cy="{cy:.0f}" r="24" fill="#070B0F" stroke="{colour}" stroke-width="5"/>'
-                f'<image href="{base}assets/player-{slug}-small.png" x="{cx - 19:.0f}" y="{cy - 19:.0f}" width="38" height="38"/>'
+                f'<g data-slug="{slug}"><circle cx="{cx:.0f}" cy="{cy:.0f}" r="24" fill="#AEB4BD" stroke="{colour}" stroke-width="5"/>'
+                f'<image href="{base}assets/shirts/{slug}-small.webp" x="{cx - 19:.0f}" y="{cy - 19:.0f}" width="38" height="38"/>'
                 f'<text x="{cx:.0f}" y="{ty:.0f}" text-anchor="middle" class="pbname">{escape(name)}</text></g>')
         low = cal.get("lower_below_z")
         where = place_label(place) + (" (lower level)" if low is not None and places[place][2] < low else "")

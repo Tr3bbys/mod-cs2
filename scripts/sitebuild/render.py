@@ -8,7 +8,7 @@ from pathlib import Path
 
 import markdown as md_lib
 
-from . import octagon, callertools, clips, clubhouse, deathmaps, playbook, charts, insights, matchlog, media, reportcard
+from . import octagon, themes, callertools, clips, clubhouse, deathmaps, playbook, charts, insights, matchlog, media, reportcard
 from .data import (Match, match_label, match_type, motm, player_games, player_rows, player_totals,
                    roster_sid_names, team_record)
 from .privacy import (all_opponent_names, all_stand_in_names, display_name, opponent_map,
@@ -64,11 +64,23 @@ ASSETS_DIR = Path(__file__).parent / "assets"
 
 
 def _player_logo(slug: str, base: str, cls: str, small: bool = False) -> str:
-    """The player's own badge, if one has been added to sitebuild/assets."""
+    """The player's own badge, if one has been added to sitebuild/assets. Small badges are his team
+    shirt (assets/shirts), the large one on his page is his logo."""
+    if small and (ASSETS_DIR / "shirts" / f"{slug}-small.webp").exists():
+        return f'<img src="{base}assets/shirts/{slug}-small.webp" alt="" class="{cls} shirtbadge pc-{slug}">'
     name = f"player-{slug}{'-small' if small else ''}.png"
     if not (ASSETS_DIR / name).exists():
         return ""
     return f'<img src="{base}assets/{name}" alt="" class="{cls} pglow pc-{slug}">'
+
+
+# Nationality, by player. Everyone else is English.
+NATIONS = {"dp": ("wales", "Wales")}
+
+
+def _flag_html(slug: str, base: str) -> str:
+    code, label = NATIONS.get(slug, ("england", "England"))
+    return f'<img class="flag" src="{base}assets/flags/{code}.svg" alt="{label}" title="{label}">'
 
 
 def _name_cell(name: str, slug: str | None, base: str) -> str:
@@ -103,9 +115,26 @@ MAP_BG = {"de_ancient": "ancient", "de_anubis": "anubis", "de_cache": "cache", "
           "de_inferno": "inferno", "de_mirage": "mirage", "de_nuke": "nuke"}
 
 
+_SKIP_BLOCKS = re.compile(r"(<script\b.*?</script>|<style\b.*?</style>|<svg\b.*?</svg>|<title\b.*?</title>"
+                          r"|<select\b.*?</select>|<textarea\b.*?</textarea>|<[^>]+>)", re.S | re.I)
+
+
+def _keep_name_case(html_: str, roster: list[dict]) -> str:
+    """Headings and labels are set in capitals, but our names keep their own spelling (Treb, not
+    TREB; SandZ, not SANDZ). Wrap each name in page text in a span that keeps its case. Tags,
+    scripts, styles, SVG drawings and the page title are left alone."""
+    names = sorted({p["name"].replace("\u272a", "").strip() for p in roster}, key=len, reverse=True)
+    if not names:
+        return html_
+    rx = re.compile(r"(?<![\w^])(" + "|".join(re.escape(n) for n in names) + r")(?![\w^])")
+    parts = _SKIP_BLOCKS.split(html_)
+    return "".join(part if i % 2 else rx.sub(r'<span class="nm">\1</span>', part) for i, part in enumerate(parts))
+
+
 def _shell(title: str, body: str, roster: list[dict], base: str, desc: str | None = None,
            bg: str | None = None) -> str:
     bg = bg or PAGE_BG.get(title)
+    body = _keep_name_case(body, roster)
     links = [f'<a href="{base}index.html">Home</a>', f'<a href="{base}whatsnew.html">What\'s new</a>',
              f'<a href="{base}caller.html">Caller</a>', f'<a href="{base}clubhouse.html">Clubhouse</a>',
              f'<a href="{base}practice.html">Practice</a>']
@@ -126,17 +155,17 @@ def _shell(title: str, body: str, roster: list[dict], base: str, desc: str | Non
         f'<meta property="og:image" content="{SITE_URL}assets/logo.png">'
         '<meta property="og:type" content="website"><meta name="twitter:card" content="summary">'
         '<meta name="theme-color" content="#2FD8F0">'
-        f'<link rel="icon" href="{base}assets/logo-small.png">'
+        f'<link rel="icon" href="{base}assets/logo-small.png">' + themes.HEAD_SCRIPT +
         f'<link rel="stylesheet" href="{base}assets/style.css?v={CSS_VERSION}"></head>'
         + (f'<body class="bg-{bg}">' if bg else "<body>") +
         f'<header><a class="brand" href="{base}index.html"><img src="{base}assets/logo-small.png" alt="" class="logo">MOD</a>'
         '<input type="checkbox" id="navtoggle" class="navtoggle">'
         '<label for="navtoggle" class="navbtn" aria-label="Menu">Menu</label>'
-        f'<nav>{"".join(links)}</nav>{media.music_html(base)}</header>'
+        f'<nav>{"".join(links)}</nav>{themes.picker_html()}{media.music_html(base)}</header>'
         f"<main>{body}</main>"
         "<footer>Numbers come from the match demos. Opponents are shown as Opponent 1 to 5.<br>"
         "Coach's notes, reviews and caller's views are written by AI and can get things wrong."
-        + (f"<br>{escape(media.load().get('music', {}).get('credit', ''))}" if media.music_html(base) else "")
+        + "".join(f"<br>{escape(c)}" for c in media.credits())
         + "</footer>"
         "</body></html>\n"
     )
@@ -1276,7 +1305,7 @@ def render_player(player: dict, team_matches: list[Match], profile_md: str,
             f'<span class="grade {_cls(ov)}">{ov:.1f}</span>' if ov is not None else "n/a"])
     body = (
         f'<div class="hero player-{player["slug"]}">{_player_logo(player["slug"], "../", "herologo")}'
-        f'<div><h1>{escape(player["name"])}</h1><p>MOD player profile</p></div></div>'
+        f'<div><h1>{escape(player["name"])}{_flag_html(player["slug"], "../")}</h1><p>MOD player profile</p></div></div>'
         # The overview stays open; everything else starts closed, a tap away.
         + octagon.section_html(player, matches, team_matches, roster, LEETIFY.get(player["slug"]))
         + _player_card_html(player, matches, t, kd)
