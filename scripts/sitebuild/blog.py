@@ -107,6 +107,34 @@ def profile_html(player: dict, base: str, blog_dir: Path = BLOG_DIR,
     return "".join(out)
 
 
+def all_posts(roster: list[dict], blog_dir: Path = BLOG_DIR) -> list[tuple[dict, Post]]:
+    """Every player's posts together, newest first (two on the same day: the later one first)."""
+    found = [(pl, p) for pl in roster for p in load_posts(pl["slug"], blog_dir)]
+    return sorted(found, key=lambda t: (t[1].date, int(t[1].folder.rsplit("-", 1)[1])), reverse=True)
+
+
+def index_body(roster: list[dict], base: str, blog_dir: Path = BLOG_DIR) -> str:
+    """The Blog page: every post as a card with who wrote it, newest first."""
+    from . import pagehead
+    head = pagehead.page_head("Blog", "write", (
+        "<p>Every post from the five of us in one place, newest first. Each post also sits on the "
+        "writer's own player page.</p>"), base)
+    posts = all_posts(roster, blog_dir)
+    if not posts:
+        return (head + '<section class="blog"><p>No posts yet. Be the first: '
+                f'<a class="btn" href="{base}write.html">Write a post</a></p></section>')
+    items = []
+    for pl, p in posts:
+        slug = pl["slug"]
+        thumb = (f'<img src="{base}assets/blog/{slug}/{p.folder}/{p.photos[0]}" alt="" loading="lazy">'
+                 if p.photos else "")
+        items.append(f'<li><a class="postcard" href="{base}players/{slug}/posts/{p.folder}.html">{thumb}<span>'
+                     f'<b>{escape(p.title)}</b><span class="small">By {escape(pl["name"])}, {nice_date(p.date)}'
+                     f'</span><span class="postsum">{escape(_summary(p.text))}</span></span></a></li>')
+    return (head + f'<section class="blog"><ul class="postlist">{"".join(items)}</ul>'
+            f'<p class="blogwrite"><a class="btn" href="{base}write.html">Write a post</a></p></section>')
+
+
 def post_id(slug: str, post: Post) -> str:
     """The name to quote when asking Treb to change or remove a post."""
     return f"{slug}-{post.folder}"

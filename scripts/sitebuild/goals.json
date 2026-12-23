@@ -1,7 +1,7 @@
 {
   "_how": "The team's Premier goal, shown on the home page. Ratings are each player's main account.",
-  "statement": "Get MOD's average Premier rating above 25,000, with every player above 20,000.",
-  "team_average": 25000,
+  "statement": "Get every MOD player's Premier rating above 20,000, and the team average with it.",
+  "team_average": 20000,
   "each_player": 20000,
-  "set": "18 Dec 2026"
+  "set": "18 Dec 2026, team target changed to 20,000 on 23 Dec 2026"
 }

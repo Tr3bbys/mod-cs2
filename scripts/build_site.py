@@ -79,6 +79,7 @@ def build(root: Path, out: Path) -> list[str]:
         matches, roster, team_md, caller.read_text(encoding="utf-8") if caller.exists() else ""))
     _write(out / "help.html", render.render_help(roster, matches))
     _write(out / "write.html", render.render_write(roster))
+    _write(out / "blog.html", render.render_blog(roster, blog.BLOG_DIR))
     for p in roster:
         profile_md = (root / p["profile_path"]).read_text(encoding="utf-8")
         _write(out / "players" / f'{p["slug"]}.html',

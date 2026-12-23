@@ -157,6 +157,7 @@ def _shell(title: str, body: str, roster: list[dict], base: str, desc: str | Non
     links = [f'<a href="{base}index.html">{ic("home")}Home</a>',
              f'<a href="{base}whatsnew.html">{ic("new")}What\'s new</a>',
              f'<a href="{base}clubhouse.html">{ic("clubhouse")}Clubhouse</a>',
+             f'<a href="{base}blog.html">{ic("write")}Blog</a>',
              '<div class="navdrop navplayers"><button type="button" class="navdroplabel" aria-haspopup="true">'
              f'{ic("players")}Players</button><div class="navmenu">{players}</div></div>',
              '<div class="navdrop navteam"><button type="button" class="navdroplabel" aria-haspopup="true">'
@@ -1540,14 +1541,19 @@ def _player_breakdowns_html(match: Match, roster: list[dict], views: dict | None
     """views: the caller's view lines for this game from match_notes.json, keyed by player
     slug, plus "team" for the whole side. Games reviewed before 2026-12-16 have none."""
     views = views or {}
-    boxes = [_player_breakdown_box(match, p, views.get(p["slug"])) for p in roster]
+    def score(p: dict) -> float:
+        ov = reportcard.overall(reportcard.match_card(match, p.get("steamids", [p["steamid"]])))
+        return -1 if ov is None else ov
+    # Best overall score first, the same score as the grade on each box; ties keep roster order.
+    ordered = sorted(roster, key=lambda p: -score(p))
+    boxes = [_player_breakdown_box(match, p, views.get(p["slug"])) for p in ordered]
     boxes = [b for b in boxes if b]
     if not boxes:
         return ""
     team = (f'<p class="callers teamview"><b>Caller\'s view:</b> {escape(views["team"])}</p>'
             if views.get("team") else "")
     return ("<section><h2>Player breakdowns</h2><p>Each player's game, straight from the demo. "
-            "The grade is his overall report card score for this game.</p>"
+            "The grade is his overall report card score for this game, best first.</p>"
             + (_ai_note() if views else "") + team
             + '<div class="areagrid pgrid">' + "".join(boxes) + "</div></section>")
 
@@ -2028,6 +2034,12 @@ def render_post(player: dict, post: "blog.Post", roster: list[dict]) -> str:
     return _shell(f"{post.title} by {player['name']}", blog.post_body(player, post, "../../../"), roster, "../../../",
                   f"{post.title}: a post by {player['name']} of MOD.",
                   bg=PLAYER_BG.get(player.get("slug", "")))
+
+
+def render_blog(roster: list[dict], blog_dir: Path = blog.BLOG_DIR) -> str:
+    """The Blog page: every player's posts in one list, newest first."""
+    return _shell("Blog", blog.index_body(roster, "", blog_dir), roster, "",
+                  "Posts from the MOD players, newest first.")
 
 
 def render_write(roster: list[dict]) -> str:

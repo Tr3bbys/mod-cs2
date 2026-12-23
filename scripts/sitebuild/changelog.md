@@ -6,6 +6,18 @@ rough guide and explains how it's worked out.
 
 ## 23 Dec 2026
 
+### A Blog page
+
+- A new Blog page in the top menu brings every player's posts together, newest first, with who wrote each one. Each post still sits on the writer's own player page as well.
+
+### One target: 20,000
+
+- The team target on the home page is now a 20,000 average, the same as each player's target, so the two no longer disagree. It was 25,000.
+
+### Player breakdowns in score order
+
+- On each match page the player breakdowns now run from the best overall score to the lowest, the same score as the grade on each box.
+
 ### Blog posts go to the admin
 
 - The blog's send button now says "Send to admin", and the help text and code messages say "ask the admin" in place of a name. Nothing else about writing or sending a post has changed.
