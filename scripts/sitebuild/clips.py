@@ -27,6 +27,7 @@ WEAPONS = {
     "scar20": "SCAR-20", "hegrenade": "HE grenade", "inferno": "molotov", "taser": "Zeus",
 }
 SNIPERS = {"awp", "ssg08"}
+IMPACT = {"flashbang": "flashbang", "smokegrenade": "smoke grenade", "decoy": "decoy"}  # no damage but the hit
 
 
 def weapon_name(w: str) -> str:
@@ -124,6 +125,8 @@ def moments(match: Match, steamids) -> list[dict]:
                     score += 5; bits.append("a knife kill")
                 if w == "taser":
                     score += 4; bits.append("a Zeus kill")
+                if w in IMPACT:  # the grenade itself hit him: rare, and always worth a clip
+                    score += 5; bits.append(f"a kill with a {IMPACT[w]} hit")
                 if w in SNIPERS and float(e["distance"] or 0) >= 60 and bool(e["headshot"]):
                     score += 1
             first = ticks[0]

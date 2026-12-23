@@ -6,6 +6,10 @@ rough guide and explains how it's worked out.
 
 ## 23 Dec 2026
 
+### Three wins on 22 December
+
+- Three new games, all wins: Mirage 13-4, Dust2 16-13 after overtime, and Mirage 13-9 against a team rated over 700 higher, all called by SandZ. Each has a full team review, and every player page and the team numbers now cover all 38 games. SandZ's kill through a smoke on Dust2 (round 3, a wallbang with the PP-Bizon) is in his clip moments, and so is his 1v2 clutch on Mirage 13-9, finished by hitting the last player with a flashbang. Clip moments now flag any kill with a flashbang, smoke or decoy hit.
+
 ### Who we play against
 
 - The "Team average by match" chart on the home page now has a second line for the other team's average Premier going into each game, and a small square under each match: filled for a win, outline for a loss.
