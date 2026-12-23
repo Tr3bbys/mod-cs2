@@ -141,7 +141,7 @@ def write_body(roster: list[dict], base: str) -> str:
         f'data-name="{escape(p["name"])}"><img src="{base}assets/shirts/{escape(p["slug"])}-small.webp" alt="">'
         f'<span>{escape(p["name"])}</span></button>' for p in roster)
     head = pagehead.page_head("Write a post", "write", "<p>Write a post or your About section for your page. "
-                              "It goes to Treb, and it's live once he approves it.</p>", base)
+                              "It goes to the admin, and it's live once they approve it.</p>", base)
     return head + f"""
 <section class="writecard" id="gate"><h2>Team code</h2>
 <p>Enter the team code to start. You only need to do this once on this device.</p>
@@ -161,7 +161,7 @@ def write_body(roster: list[dict], base: str) -> str:
 <section class="writecard bstep" hidden><h2>Check and send</h2>
 <button type="button" class="btn ghost" id="bprevbtn">Preview</button>
 <div class="writepreview" id="bpreview" hidden></div>
-<button type="button" class="btn big" id="bsend">Send to Treb</button>
+<button type="button" class="btn big" id="bsend">Send to admin</button>
 <p class="writemsg" id="bsendmsg" role="status"></p>
 <button type="button" class="btn ghost" id="bnew" hidden>Start a new post</button></section>
 <script>
@@ -195,7 +195,7 @@ def write_body(roster: list[dict], base: str) -> str:
     $("bgatemsg").textContent = "Checking...";
     if (await scramble(v) === HASH) {{ store.set("modblogok", HASH); $("bgatemsg").textContent = ""; open();
       if (window.modLockKey) modLockKey(v).catch(function () {{}}); }}
-    else $("bgatemsg").textContent = "That code isn't right. Ask Treb for it.";
+    else $("bgatemsg").textContent = "That code isn't right. Ask the admin for it.";
   }}
   $("bgo").addEventListener("click", tryCode);
   $("bcode").addEventListener("keydown", function (e) {{ if (e.key === "Enter") tryCode(); }});
@@ -255,7 +255,7 @@ def write_body(roster: list[dict], base: str) -> str:
   if (!canShare) $("bsend").textContent = "Copy post";
   // The draft stays until they start a new post: some apps drop the words when photos go with them.
   function done(extra) {{
-    $("bsendmsg").textContent = "Sent. Waiting for Treb's approval." + (extra ? " " + extra : "");
+    $("bsendmsg").textContent = "Sent. Waiting for the admin's approval." + (extra ? " " + extra : "");
     $("bnew").hidden = false;
   }}
   $("bnew").addEventListener("click", function () {{
@@ -268,7 +268,7 @@ def write_body(roster: list[dict], base: str) -> str:
     try {{ await navigator.clipboard.writeText(t); }}
     catch (e) {{ var a = document.createElement("textarea"); a.value = t; document.body.appendChild(a); a.select();
       var ok = document.execCommand("copy"); a.remove(); if (!ok) {{ $("bsendmsg").textContent = "Couldn't copy. Select your words and copy them yourself."; return; }} }}
-    $("bsendmsg").textContent = "Copied. Paste it into your chat with Treb" + (photos.length ? " and attach your photos." : ".")
+    $("bsendmsg").textContent = "Copied. Paste it into your chat with the admin" + (photos.length ? " and attach your photos." : ".")
       + " It's live once he approves it.";
     $("bnew").hidden = false;
   }}

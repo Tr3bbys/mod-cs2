@@ -45,7 +45,7 @@
   });
   load(); show(); start();
 })();
-</script></header><main><div class="phead"><i class="ni phic" style="-webkit-mask-image:url(assets/icons/write.png);mask-image:url(assets/icons/write.png)" aria-hidden="true"></i><div class="phtxt"><h1>Write a post</h1><p>Write a post or your About section for your page. It goes to <span class="nm">Treb</span>, and it's live once he approves it.</p></div></div>
+</script></header><main><div class="phead"><i class="ni phic" style="-webkit-mask-image:url(assets/icons/write.png);mask-image:url(assets/icons/write.png)" aria-hidden="true"></i><div class="phtxt"><h1>Write a post</h1><p>Write a post or your About section for your page. It goes to the admin, and it's live once they approve it.</p></div></div>
 <section class="writecard" id="gate"><h2>Team code</h2>
 <p>Enter the team code to start. You only need to do this once on this device.</p>
 <input id="bcode" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Team code">
@@ -64,7 +64,7 @@
 <section class="writecard bstep" hidden><h2>Check and send</h2>
 <button type="button" class="btn ghost" id="bprevbtn">Preview</button>
 <div class="writepreview" id="bpreview" hidden></div>
-<button type="button" class="btn big" id="bsend">Send to <span class="nm">Treb</span></button>
+<button type="button" class="btn big" id="bsend">Send to admin</button>
 <p class="writemsg" id="bsendmsg" role="status"></p>
 <button type="button" class="btn ghost" id="bnew" hidden>Start a new post</button></section>
 <script>
@@ -98,7 +98,7 @@
     $("bgatemsg").textContent = "Checking...";
     if (await scramble(v) === HASH) { store.set("modblogok", HASH); $("bgatemsg").textContent = ""; open();
       if (window.modLockKey) modLockKey(v).catch(function () {}); }
-    else $("bgatemsg").textContent = "That code isn't right. Ask Treb for it.";
+    else $("bgatemsg").textContent = "That code isn't right. Ask the admin for it.";
   }
   $("bgo").addEventListener("click", tryCode);
   $("bcode").addEventListener("keydown", function (e) { if (e.key === "Enter") tryCode(); });
@@ -158,7 +158,7 @@
   if (!canShare) $("bsend").textContent = "Copy post";
   // The draft stays until they start a new post: some apps drop the words when photos go with them.
   function done(extra) {
-    $("bsendmsg").textContent = "Sent. Waiting for Treb's approval." + (extra ? " " + extra : "");
+    $("bsendmsg").textContent = "Sent. Waiting for the admin's approval." + (extra ? " " + extra : "");
     $("bnew").hidden = false;
   }
   $("bnew").addEventListener("click", function () {
@@ -171,7 +171,7 @@
     try { await navigator.clipboard.writeText(t); }
     catch (e) { var a = document.createElement("textarea"); a.value = t; document.body.appendChild(a); a.select();
       var ok = document.execCommand("copy"); a.remove(); if (!ok) { $("bsendmsg").textContent = "Couldn't copy. Select your words and copy them yourself."; return; } }
-    $("bsendmsg").textContent = "Copied. Paste it into your chat with Treb" + (photos.length ? " and attach your photos." : ".")
+    $("bsendmsg").textContent = "Copied. Paste it into your chat with the admin" + (photos.length ? " and attach your photos." : ".")
       + " It's live once he approves it.";
     $("bnew").hidden = false;
   }

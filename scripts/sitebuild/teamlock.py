@@ -86,7 +86,7 @@ UNLOCK_JS = """<script>
     msg.textContent='Checking...';
     try{var k=await modLockKey(v);await open(k);msg.textContent='';
       try{localStorage.setItem('modblogok','""" + blog.TEAM_CODE_HASH + """')}catch(e){}}
-    catch(e){try{localStorage.removeItem('modteamkey')}catch(x){}msg.textContent='That code isn\\'t right. Ask Treb for it.'}
+    catch(e){try{localStorage.removeItem('modteamkey')}catch(x){}msg.textContent='That code isn\\'t right. Ask the admin for it.'}
   }
   document.getElementById('lgo').addEventListener('click',go);
   input.addEventListener('keydown',function(e){if(e.key==='Enter')go()});

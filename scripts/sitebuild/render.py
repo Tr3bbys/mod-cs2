@@ -2000,10 +2000,10 @@ def render_help(roster: list[dict], matches: list[Match] | None = None) -> str:
                           "demos, and can get things wrong. The numbers are counted straight from the demos."),
         ("Opponents", "Shown as Opponent 1 to 5. Their names stay off the site."),
         ("Team menu", "Caller, Practice and Write a post are in the Team menu. Caller and Practice are for the team "
-                      "only: enter the team code once on each device to open them. Ask Treb for the code."),
+                      "only: enter the team code once on each device to open them. Ask the admin for the code."),
         ("Player blogs", "Each player can write an About section and posts on their own page. Tap Write a post, "
-                         "enter the team code, write it and send it to Treb. It goes live once he approves it. "
-                         "To change or remove a post, send Treb its Post ID, shown at the bottom of the post."),
+                         "enter the team code, write it and send it to the admin. It goes live once they approve it. "
+                         "To change or remove a post, send the admin its Post ID, shown at the bottom of the post."),
         ("Themes", "Pick one from the Theme menu at the top: Dust2, a map, or Pro-HL. It changes the colours and "
                    "background, and your browser remembers it."),
         ("Music", "On by default, quietly, from your first tap or click. The Music button turns it off, and the "
