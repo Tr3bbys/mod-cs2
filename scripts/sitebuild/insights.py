@@ -505,6 +505,25 @@ def lobby_strength(match: Match) -> dict | None:
             "rated": len(mine) + len(theirs)}
 
 
+
+# Ranges of the other team's average Premier, for win rate against stronger and weaker teams.
+OPP_BANDS = ((None, 14000, "Under 14,000"), (14000, 15000, "14,000s"),
+             (15000, 16000, "15,000s"), (16000, None, "16,000 and up"))
+
+
+def opponent_bands(matches: list[Match]) -> list[dict]:
+    """Games and wins by the other team's average Premier going in. Games where too few
+    players were rated (lobby_strength is None) are left out."""
+    out = [{"lo": lo, "hi": hi, "label": label, "games": 0, "won": 0} for lo, hi, label in OPP_BANDS]
+    for m in matches:
+        opp = (lobby_strength(m) or {}).get("opp")
+        if not opp:
+            continue
+        b = next(b for b in out if (b["lo"] or 0) <= opp < (b["hi"] or 10 ** 9))
+        b["games"] += 1
+        b["won"] += m.summary["score"]["result"] == "win"
+    return out
+
 # Fewer games than this and a number is a guide only. Measured on our own demos: over 20 games a
 # player's average ADR can still be out by about 6 and his Rating 1.0 by about 0.16 through luck alone.
 SAMPLE_MIN = 20

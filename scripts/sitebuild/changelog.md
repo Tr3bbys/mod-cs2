@@ -4,6 +4,13 @@ Every change to the site, newest first. All stats are counted from our demos.
 The one estimate on the site, the Premier "plays like" figure, is shown as a
 rough guide and explains how it's worked out.
 
+## 23 Dec 2026
+
+### Who we play against
+
+- The "Team average by match" chart on the home page now has a second line for the other team's average Premier going into each game, and a small square under each match: filled for a win, outline for a loss.
+- Under it, a new chart shows our win rate against teams in each rating range. *Why:* it shows how we do against stronger teams, not just how our own rating moves. So far we've won 4 of 14 against teams averaging 16,000 and up, and 12 of 17 against teams below that. Each range has fewer than 20 games, so it's a guide for now.
+
 ## 22 Dec 2026
 
 ### Four more FACEIT games for dP^

@@ -637,6 +637,10 @@ svg.octagon { width: 100%; max-width: 540px; display: block; margin: 0 auto; ove
 .ok { display: inline-block; width: 18px; height: 10px; margin: 0 .35rem 0 .9rem; vertical-align: middle; border-radius: 2px; }
 .ok.me { background: rgba(208, 138, 42, .45); border: 2px solid #D08A2A; }
 .ok.goal { border: 2px dashed #38A6C4; background: rgba(56, 166, 196, .08); }
+.ok.mod { width: 12px; height: 12px; border-radius: 50%; background: #5CC2B5; }
+.ok.opp { width: 12px; height: 12px; border-radius: 50%; border: 2px solid #E57373; }
+.ok.wlwin { width: 9px; height: 9px; background: #5CC2B5; }
+.ok.wlloss { width: 9px; height: 9px; border: 1.5px solid #C7B391; }
 ul.attrlist { list-style: none; margin: 0; padding: 0; }
 ul.attrlist li { display: grid; grid-template-columns: 1fr 3.2rem 3.2rem; align-items: center; padding: .38rem .6rem; border-bottom: 1px solid var(--edge-soft); }
 ul.attrlist li:not(.ahead):hover { background: var(--inset); }
@@ -1104,3 +1108,6 @@ html[data-theme="prohl"].boomon body { background-position: 0 0, left -4vw top 4
 .phtxt .phlab { margin-top: .9rem; font-family: "Oswald", sans-serif; font-weight: 600; text-transform: uppercase;
   letter-spacing: .06em; color: rgb(var(--acc-rgb)); }
 @media (max-width: 600px) { .phead .phic { width: 56px; height: 56px; } }
+
+/* Win rate by the other team's rating (home page): keep the bars a sensible size on desktop. */
+.oppbands { max-width: 560px; }

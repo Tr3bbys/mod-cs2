@@ -14,6 +14,7 @@ CT_BLUE = "#4C9BFF"
 GRID = "#3A2A18"
 SOLO_PURPLE = "#B39DDB"
 FACEIT_PINK = "#F06292"
+OPP_RED = "#E57373"  # the other team, on the team Premier chart
 # Match type colours: all five of us, two to four of us, one of us on his own.
 TYPE_COLOURS = {"MOD": ACCENT, "Part MOD": T_GOLD, "Solo": SOLO_PURPLE, "FACEIT": FACEIT_PINK}
 
@@ -95,6 +96,62 @@ def trend_chart(points: list[tuple[str, float]], label: str, y_max: float | None
     return "".join(parts)
 
 
+
+def rating_vs_chart(points: list[tuple[str, float, float | None, bool]], goal: float,
+                    y_min: float, y_max: float) -> str:
+    """Team Premier chart: MOD's average (filled dots) and the other team's average going in
+    (hollow dots), one point per match, both on one rating scale. A small square under each
+    match shows the result: filled for a win, outline for a loss. Both lines are named at the end."""
+    w, h, left, right, top, bottom = 640, 250, 52, 74, 14, 48
+    pw, ph = w - left - right, h - top - bottom
+    n = len(points)
+
+    def x(i):
+        return left + (pw * i / (n - 1) if n > 1 else pw / 2)
+
+    def y(v):
+        return top + ph - ph * (v - y_min) / (y_max - y_min)
+
+    o = [f'<svg class="chart" viewBox="0 0 {w} {h}" role="img" '
+         'aria-label="MOD average Premier and the other team\'s average by match, oldest to newest">']
+    step = 5000
+    v = (int(y_min) // step) * step
+    while v <= y_max:
+        if v >= y_min:
+            o.append(f'<line x1="{left}" x2="{w - right}" y1="{y(v):.1f}" y2="{y(v):.1f}" stroke="{GRID}" stroke-width="1"/>'
+                     f'<text x="{left - 6}" y="{y(v) + 4:.1f}" text-anchor="end" class="axis">{v:,.0f}</text>')
+        v += step
+    o.append(f'<line x1="{left}" x2="{w - right}" y1="{y(goal):.1f}" y2="{y(goal):.1f}" stroke="{T_GOLD}" '
+             f'stroke-width="2" stroke-dasharray="7 5"/><text x="{left + 6}" y="{y(goal) - 6:.1f}" '
+             f'class="axis" fill="{T_GOLD}">Goal {goal:,.0f}</text>')
+    for idx, col in ((2, OPP_RED), (1, ACCENT)):
+        seg = [(x(i), y(p[idx])) for i, p in enumerate(points) if p[idx]]
+        if len(seg) > 1:
+            o.append(f'<polyline points="{" ".join(f"{a:.1f},{b:.1f}" for a, b in seg)}" fill="none" '
+                     f'stroke="{col}" stroke-width="2" stroke-linejoin="round"/>')
+    for i, (name, mod, opp, won) in enumerate(points):
+        res = "won" if won else "lost"
+        tick = name.split(":")[0].replace("Match ", "")
+        o.append(f'<text x="{x(i):.1f}" y="{h - 10}" text-anchor="middle" class="axis">{escape(tick)}</text>'
+                 f'<rect class="wl {"win" if won else "loss"}" x="{x(i) - 4:.1f}" y="{h - 34}" width="8" height="8" '
+                 f'rx="1.5" fill="{ACCENT if won else "none"}" stroke="{ACCENT if won else MUTED}" stroke-width="1.5"/>')
+        tip = f"{name}, {res}. MOD {mod:,.0f}" + (f", other team {opp:,.0f}" if opp else ", other team not rated")
+        o.append(f'<g class="pt"><title>{escape(tip)}</title>')
+        if opp:
+            o.append(f'<circle cx="{x(i):.1f}" cy="{y(opp):.1f}" r="5" fill="{BG}" stroke="{OPP_RED}" stroke-width="2"/>')
+        o.append(f'<circle cx="{x(i):.1f}" cy="{y(mod):.1f}" r="6" fill="{ACCENT}" stroke="{BG}" stroke-width="2"/>'
+                 f'<rect x="{x(i) - 8:.1f}" y="{top}" width="16" height="{ph + 30}" fill="transparent"/></g>')
+    last = points[-1]
+    ly_mod, ly_opp = y(last[1]), y(last[2]) if last[2] else None
+    if ly_opp is not None and abs(ly_opp - ly_mod) < 14:  # keep the two end names apart
+        up = ly_opp < ly_mod
+        ly_opp, ly_mod = (ly_opp - 8, ly_mod + 8) if up else (ly_opp + 8, ly_mod - 8)
+    o.append(f'<text x="{x(n - 1) + 10:.1f}" y="{ly_mod + 4:.1f}" class="axis" fill="{ACCENT}">MOD</text>')
+    if ly_opp is not None:
+        o.append(f'<text x="{x(n - 1) + 10:.1f}" y="{ly_opp + 4:.1f}" class="axis" fill="{OPP_RED}">Opponents</text>')
+    o.append("</svg>")
+    return "".join(o)
+
 def round_strip(rounds: list[dict]) -> str:
     """One cell per round: gold for T, blue for CT; filled if won, outline if lost."""
     cells = []
@@ -109,7 +166,7 @@ def round_strip(rounds: list[dict]) -> str:
 
 
 def hbar_chart(bars: list[tuple], avg: float | None, max_val: float,
-               color: str, fmt, label: str) -> str:
+               color: str, fmt, label: str, value_labels: list[str] | None = None) -> str:
     """One horizontal bar per player (name, value, tooltip, guide only), value at the bar end, and a
     dashed line for the team average. Bars start at zero; the value label sits in text ink."""
     w, row, left, right, top = 480, 30, 96, 110, 24
@@ -142,7 +199,7 @@ def hbar_chart(bars: list[tuple], avg: float | None, max_val: float,
                      f'<rect x="{left}" y="{cy - row / 2:.1f}" width="{pw}" height="{row}" fill="transparent"/></g>')
         halo = f'style="paint-order:stroke;stroke:{SURFACE};stroke-width:4px"'
         labels.append(f'<text x="{left + bw + 6:.1f}" y="{cy + 4:.1f}" class="axis" fill="{TEXT}" {halo}>'
-                      f'{escape(fmt(v))}{" (guide only)" if guide else ""}</text>')
+                      f'{escape(value_labels[i] if value_labels else fmt(v))}{" (guide only)" if guide else ""}</text>')
     if avg is not None:
         ax = x(avg)
         parts.append(f'<line x1="{ax:.1f}" x2="{ax:.1f}" y1="{top - 10}" y2="{h - 4}" stroke="{TEXT}" '

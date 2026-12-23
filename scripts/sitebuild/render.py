@@ -915,7 +915,10 @@ def _mission_html(matches: list[Match], roster: list[dict]) -> str:
         vals = [insights.latest_premier(matches[: i + 1], [p["steamid"]])[0] for p in roster]
         if all(vals):
             avg = sum(vals) / len(vals)
-            history.append((f"Match {i + 1}: {map_label(matches[i].map)}", round(avg)))
+            sc = matches[i].summary["score"]
+            opp = (insights.lobby_strength(matches[i]) or {}).get("opp")
+            history.append((f"Match {i + 1}: {map_label(matches[i].map)} {sc['my_team']}-{sc['opponents']}",
+                            round(avg), opp, sc["result"] == "win"))
             first = first or (i + 1, vals, avg)
     if not history:
         return ""
@@ -943,10 +946,32 @@ def _mission_html(matches: list[Match], roster: list[dict]) -> str:
             f"Team average {move} since match {n0}.</p></div>"
             f'<h3>Each player: goal {each_goal:,}</h3>{"".join(rows)}'
             '<details class="minifold"><summary>Team average by match</summary>'
-            + charts.trend_chart(history, "Team average Premier", y_max=team_goal * 1.1, goal=team_goal)
-            + '<p class="legend chartnote">Each point is the average of everyone\'s latest Premier rating after '
-            f"that game, main accounts only. The first {n0 - 1} games didn't record ratings. "
-            f"Goal set {escape(g.get('set', ''))}.</p></details></section>")
+            + charts.rating_vs_chart(history, team_goal, y_min=10000, y_max=team_goal * 1.1)
+            + '<p class="okey"><i class="ok mod"></i>MOD <i class="ok opp"></i>Opponents '
+            '<i class="ok wlwin"></i>Won <i class="ok wlloss"></i>Lost</p>'
+            + '<p class="legend chartnote">MOD is the average of everyone\'s latest Premier rating after '
+            "each game, main accounts only. Opponents is the other team's average going into the game, "
+            "from the players who had a rating. The first "
+            f"{n0 - 1} games didn't record ratings. Goal set {escape(g.get('set', ''))}.</p>"
+            + _opp_bands_html(matches) + "</details></section>")
+
+def _opp_bands_html(matches: list[Match]) -> str:
+    """Win rate against teams of each rating range, with the games behind each bar."""
+    bands = [b for b in insights.opponent_bands(matches) if b["games"]]
+    if not bands:
+        return ""
+    games, won = sum(b["games"] for b in bands), sum(b["won"] for b in bands)
+    bars = [(b["label"], 100 * b["won"] / b["games"],
+             f'{b["label"]}: won {b["won"]} of {b["games"]}', False) for b in bands]
+    return ("<h3>Win rate by the other team's rating</h3>"
+            + '<div class="oppbands">' + charts.hbar_chart(bars, 100 * won / games, 100, charts.ACCENT, lambda v: f"{v:.0f}%",
+                                "Win rate by the other team's average Premier",
+                                value_labels=[f'{100 * b["won"] / b["games"]:.0f}% ({b["won"]} of {b["games"]})'
+                                              for b in bands]) + "</div>"
+            + f'<p class="legend chartnote">Our {games} games where we know the other team\'s rating. '
+            f"The dashed line is our overall win rate: {won} of {games}. Each range has fewer than "
+            f"{insights.SAMPLE_MIN} games, so treat it as a guide.</p>")
+
 
 HOME_MATCHES = 10  # matches shown open on the home page; the rest sit one tap away
 
