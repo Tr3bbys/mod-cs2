@@ -6,6 +6,10 @@ rough guide and explains how it's worked out.
 
 ## 23 Dec 2026
 
+### New calls for Mirage and Dust2
+
+- The Caller page has new calls for Mirage, now after 5 games, and Dust2, now after 4, so both cover our latest wins. The Caller page is still for the team only: open it with the team code.
+
 ### A Blog page
 
 - A new Blog page in the top menu brings every player's posts together, newest first, with who wrote each one. Each post still sits on the writer's own player page as well.
