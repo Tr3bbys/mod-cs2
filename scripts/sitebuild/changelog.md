@@ -6,6 +6,12 @@ rough guide and explains how it's worked out.
 
 ## 23 Dec 2026
 
+### Three more games on 23 December
+
+- Three new games, all called by SandZ and all against higher-rated teams: Mirage 10-13, Dust2 13-7 and Ancient 16-14 after overtime, against a team rated 1,366 higher. Each has a full team review, and every player page and the team numbers now cover all 41 games. Dust2 is now five wins from five.
+- Sy went above 20,000 Premier for the first time, after Ancient. With dP^, that's two of us above the 20,000 target.
+- Form on the player pages now compares each player's last 20 games with the 20 before, for everyone with 40 games or more: Sy, dP^, SandZ and Treb. Sy is up. dP^, SandZ and Treb are steady. rosso's comes once he reaches 40 games.
+
 ### New calls for Mirage and Dust2
 
 - The Caller page has new calls for Mirage, now after 5 games, and Dust2, now after 4, so both cover our latest wins. The Caller page is still for the team only: open it with the team code.
