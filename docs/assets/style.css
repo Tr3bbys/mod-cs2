@@ -1202,10 +1202,13 @@ html[data-theme="retro"] body.v2 {
 }
 /* Scanlines, like an arcade screen. Behind the page only, so text stays sharp. */
 html[data-theme="retro"] body::after {
-  display: block; animation: none;
-  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, .25) 0 1px, transparent 1px 4px),
+  display: block; animation: refresh 7s linear infinite;
+  background: linear-gradient(180deg, transparent, rgba(255, 255, 255, .06) 50%, transparent) 0 -30vh / 100% 30vh no-repeat,
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, .25) 0 1px, transparent 1px 4px),
     radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, .5));
 }
+/* The refresh bar of an old screen rolls slowly down the scanlines. */
+@keyframes refresh { from { background-position: 0 -30vh, 0 0, 0 0; } to { background-position: 0 130vh, 0 0, 0 0; } }
 /* Pixel type for the big headings only; stats and body text stay in the normal font. */
 html[data-theme="retro"] h1, html[data-theme="retro"] .brand {
   font-family: "Pixel", "Oswald", monospace; font-weight: 400; letter-spacing: 0; line-height: 1.35;
@@ -1227,4 +1230,37 @@ html[data-theme="retro"] header::after { height: 3px; bottom: -3px;
 }
 @media (max-width: 600px) {
   html[data-theme="nightops"] body, html[data-theme="retro"] body { background-attachment: scroll; }
+}
+
+/* Map themes work like Dust2: one picture of the map covering the screen and staying put as you
+   scroll, instead of tiling down the page. The tint makes the picture the third layer, so it needs
+   its own cover, no-repeat and fixed settings (Treb, 24 Dec 2026). */
+html[data-theme="mirage"] body, html[data-theme="inferno"] body, html[data-theme="nuke"] body, html[data-theme="ancient"] body, html[data-theme="anubis"] body, html[data-theme="cache"] body {
+  background-size: auto, auto, cover; background-repeat: no-repeat;
+  background-position: 0 0, 0 0, center top; background-attachment: fixed;
+}
+@media (max-width: 600px) {
+  html[data-theme="mirage"] body, html[data-theme="inferno"] body, html[data-theme="nuke"] body,
+  html[data-theme="ancient"] body, html[data-theme="anubis"] body, html[data-theme="cache"] body { background-attachment: scroll; }
+}
+
+/* Live backgrounds in every theme (Treb, 24 Dec 2026). Fine dust drifts slowly up and across the
+   map themes, Dust2 and Night Ops, and embers rise on Inferno. Retro has its rolling refresh bar,
+   Pro-HL its grain and figures. Moved with transform only, so it stays smooth. */
+html:not([data-theme="prohl"]):not([data-theme="retro"]) body::after {
+  display: block; inset: 0 -400px -400px 0; opacity: .85; mix-blend-mode: screen;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='b'%3E%3CfeGaussianBlur stdDeviation='.8'/%3E%3C/filter%3E%3Cg filter='url(%23b)' fill='%23F6E7C8'%3E%3Ccircle cx='30' cy='40' r='2.4' fill-opacity='.55'/%3E%3Ccircle cx='120' cy='300' r='1.8' fill-opacity='.4'/%3E%3Ccircle cx='210' cy='90' r='3.2' fill-opacity='.35'/%3E%3Ccircle cx='330' cy='200' r='2' fill-opacity='.5'/%3E%3Ccircle cx='60' cy='220' r='3.6' fill-opacity='.25'/%3E%3Ccircle cx='280' cy='350' r='2.6' fill-opacity='.45'/%3E%3Ccircle cx='170' cy='180' r='1.6' fill-opacity='.6'/%3E%3Ccircle cx='370' cy='30' r='2.8' fill-opacity='.3'/%3E%3Ccircle cx='250' cy='260' r='2' fill-opacity='.4'/%3E%3Ccircle cx='90' cy='370' r='2.4' fill-opacity='.35'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 400px 400px repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='b'%3E%3CfeGaussianBlur stdDeviation='.8'/%3E%3C/filter%3E%3Cg filter='url(%23b)' fill='%23FFFFFF'%3E%3Ccircle cx='30' cy='40' r='2.4' fill-opacity='.55'/%3E%3Ccircle cx='120' cy='300' r='1.8' fill-opacity='.4'/%3E%3Ccircle cx='210' cy='90' r='3.2' fill-opacity='.35'/%3E%3Ccircle cx='330' cy='200' r='2' fill-opacity='.5'/%3E%3Ccircle cx='60' cy='220' r='3.6' fill-opacity='.25'/%3E%3Ccircle cx='280' cy='350' r='2.6' fill-opacity='.45'/%3E%3Ccircle cx='170' cy='180' r='1.6' fill-opacity='.6'/%3E%3Ccircle cx='370' cy='30' r='2.8' fill-opacity='.3'/%3E%3Ccircle cx='250' cy='260' r='2' fill-opacity='.4'/%3E%3Ccircle cx='90' cy='370' r='2.4' fill-opacity='.35'/%3E%3C/g%3E%3C/svg%3E") 130px 60px / 200px 200px repeat;
+  animation: motes 70s linear infinite;
+}
+@keyframes motes { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-400px, -400px, 0); } }
+html[data-theme="nightops"] body::after { opacity: .5; }
+html[data-theme="inferno"] body::after {
+  opacity: 1;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='b'%3E%3CfeGaussianBlur stdDeviation='.8'/%3E%3C/filter%3E%3Cg filter='url(%23b)' fill='%23FFB347'%3E%3Ccircle cx='30' cy='40' r='2.4' fill-opacity='.55'/%3E%3Ccircle cx='120' cy='300' r='1.8' fill-opacity='.4'/%3E%3Ccircle cx='210' cy='90' r='3.2' fill-opacity='.35'/%3E%3Ccircle cx='330' cy='200' r='2' fill-opacity='.5'/%3E%3Ccircle cx='60' cy='220' r='3.6' fill-opacity='.25'/%3E%3Ccircle cx='280' cy='350' r='2.6' fill-opacity='.45'/%3E%3Ccircle cx='170' cy='180' r='1.6' fill-opacity='.6'/%3E%3Ccircle cx='370' cy='30' r='2.8' fill-opacity='.3'/%3E%3Ccircle cx='250' cy='260' r='2' fill-opacity='.4'/%3E%3Ccircle cx='90' cy='370' r='2.4' fill-opacity='.35'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 400px 400px repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='b'%3E%3CfeGaussianBlur stdDeviation='.8'/%3E%3C/filter%3E%3Cg filter='url(%23b)' fill='%23FF6A2B'%3E%3Ccircle cx='30' cy='40' r='2.4' fill-opacity='.55'/%3E%3Ccircle cx='120' cy='300' r='1.8' fill-opacity='.4'/%3E%3Ccircle cx='210' cy='90' r='3.2' fill-opacity='.35'/%3E%3Ccircle cx='330' cy='200' r='2' fill-opacity='.5'/%3E%3Ccircle cx='60' cy='220' r='3.6' fill-opacity='.25'/%3E%3Ccircle cx='280' cy='350' r='2.6' fill-opacity='.45'/%3E%3Ccircle cx='170' cy='180' r='1.6' fill-opacity='.6'/%3E%3Ccircle cx='370' cy='30' r='2.8' fill-opacity='.3'/%3E%3Ccircle cx='250' cy='260' r='2' fill-opacity='.4'/%3E%3Ccircle cx='90' cy='370' r='2.4' fill-opacity='.35'/%3E%3C/g%3E%3C/svg%3E") 130px 60px / 200px 200px repeat;
+  animation: embers 26s linear infinite;
+}
+@keyframes embers { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, -400px, 0); } }
+@media (prefers-reduced-motion: reduce) {
+  body::after, html[data-theme="inferno"] body::after, html[data-theme="retro"] body::after,
+  html:not([data-theme="prohl"]):not([data-theme="retro"]) body::after { animation: none; }
 }

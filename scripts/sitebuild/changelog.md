@@ -6,6 +6,16 @@ rough guide and explains how it's worked out.
 
 ## 24 Dec 2026
 
+### Opening duels by role
+
+- Each player page now has "Opening duels by role" under "Firepower by role". An entry takes the first fight on purpose and an anchor on a quiet site may never get one, so your first fights are now scored only against players doing the same job on the same side.
+- Each role shows how often you were in the first fight and how often you won it, beside a typical player in that role. The report card score stays as it was, next to the new one.
+
+### Live backgrounds and map pictures
+
+- Every theme now has a gentle living background: dust drifting through the map themes, Dust2 and Night Ops, embers rising on Inferno, and a rolling screen bar on Retro.
+- On the map themes the picture now covers the screen and stays put as you scroll, like Dust2, instead of repeating down the page.
+
 ### Two new themes: Night Ops and Retro
 
 - Night Ops: near-black and charcoal with crisp white text and electric teal for buttons, scores and key numbers. Behind the page sit a radar, map contour lines and a faint tactical grid, with a slow radar sweep.

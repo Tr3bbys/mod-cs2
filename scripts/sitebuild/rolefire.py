@@ -1,12 +1,15 @@
-"""Firepower by role (Treb, 24 Dec 2026).
+"""Firepower and Opening duels by role (Treb, 24 Dec 2026).
 
-The report card scores Firepower against all ten players in the server, whatever job they had.
-Here each side of each game is scored only against players who are not us and who played the
-same role on the same side (from roles.py), so an anchor is judged against other anchors.
+The report card scores these against all ten players in the server, whatever job they had. Here
+each side of each game is scored only against players who are not us and who played the same role
+on the same side (from roles.py), so an anchor is judged against other anchors and an entry, who
+takes the first fight on purpose, against other entries.
 
-Per side the inputs are damage a round (capped at the health the victim had, so no overkill) and
-kills a round, from the saved game data. Each is placed among the same-role pool (0 to 1) and the
-two are averaged onto the 1 to 10 scale, so 5.5 is a typical player in that role."""
+Per side, from the saved game data:
+  Firepower      damage a round (capped at the health the victim had, so no overkill) and kills a round
+  Opening duels  first-kill wins minus losses a round, the same measure as the report card
+Each input is placed among the same-role pool (0 to 1); they are averaged onto the 1 to 10 scale,
+so 5.5 is a typical player in that role."""
 from __future__ import annotations
 
 import bisect
@@ -65,8 +68,20 @@ def side_stats(m: Match) -> dict | None:
     k = enemy(pd.read_parquet(d / "event_player_death.parquet"))
     dmg = h.groupby(["attacker_steamid", "side"])["dmg"].sum().to_dict()
     kills = k.groupby(["attacker_steamid", "side"]).size().to_dict()
-    out = {(sid, side): {"rounds": n, "adr": dmg.get((sid, side), 0) / n, "kpr": kills.get((sid, side), 0) / n}
-           for (sid, side), n in rounds.items() if n >= MIN_SIDE_ROUNDS}
+    # Opening duels: the first kill of each round. The killer wins it, the player killed loses it.
+    k["round"] = k["tick"].map(rnd)
+    first = k.sort_values("tick").groupby("round").head(1).copy()
+    first["user_steamid"] = first["user_steamid"].astype(str)
+    first["user_side"] = first["user_team_num"].map(SIDES)
+    ow = first.groupby(["attacker_steamid", "side"]).size().to_dict()
+    ol = first.groupby(["user_steamid", "user_side"]).size().to_dict()
+    out = {}
+    for (sid, side), n in rounds.items():
+        if n < MIN_SIDE_ROUNDS:
+            continue
+        w, lo = ow.get((sid, side), 0), ol.get((sid, side), 0)
+        out[(sid, side)] = {"rounds": n, "adr": dmg.get((sid, side), 0) / n, "kpr": kills.get((sid, side), 0) / n,
+                            "ow": w, "ol": lo, "onet": (w - lo) / n, "taken": (w + lo) / n}
     _STATS[m.match_id] = out
     return out
 
@@ -77,10 +92,23 @@ def _place(vals: list[float], x: float) -> float:
     return (below + same / 2) / len(vals)
 
 
-def role_firepower(matches: list[Match], roster: list[dict]) -> dict[str, dict]:
-    """slug -> {"overall", "games", "rows": [{"side", "role", "games", "score", "adr", "kpr",
-    "pool_adr", "pool_kpr"}]}. Score is None when the role has fewer than JUDGE_MIN games."""
-    key = ",".join(m.match_id for m in matches)
+# Each area: the inputs scored (higher is better), as in reportcard.LOBBY_AREAS.
+AREAS = {"Firepower": ("adr", "kpr"), "Opening duels": ("onet",)}
+
+
+def _mean(rows, key):
+    return sum(r[key] for r in rows) / len(rows)
+
+
+def _win(rows):
+    w, lo = sum(r["ow"] for r in rows), sum(r["ol"] for r in rows)
+    return w / (w + lo) if w + lo else None
+
+
+def role_scores(matches: list[Match], roster: list[dict], area: str = "Firepower") -> dict[str, dict]:
+    """slug -> {"overall", "games", "rows": [{"side", "role", "games", "score", "adr", "kpr", "taken",
+    "win", and the same with pool_ for the typical player}]}. Score is None under JUDGE_MIN games."""
+    key = (",".join(m.match_id for m in matches), ",".join(p["slug"] for p in roster), area)
     if key in _FIRE:
         return _FIRE[key]
     ours = {str(s): p["slug"] for p in roster for s in p.get("steamids", [p["steamid"]])}
@@ -100,10 +128,11 @@ def role_firepower(matches: list[Match], roster: list[dict]) -> dict[str, dict]:
                 mine[ours[sid]].append((m.match_id, side, role, v))
             else:
                 pool[(side, role)].append(v)
+    inputs = AREAS[area]
 
     def score(side, role, v):
         p = pool[(side, role)]
-        return 1 + 9 * (_place([x["adr"] for x in p], v["adr"]) + _place([x["kpr"] for x in p], v["kpr"])) / 2
+        return 1 + 9 * sum(_place([x[i] for x in p], v[i]) for i in inputs) / len(inputs)
 
     order = [("CT", r) for r in roles.CT_ROLES] + [("T", r) for r in roles.T_ROLES]
     out = {}
@@ -114,24 +143,56 @@ def role_firepower(matches: list[Match], roster: list[dict]) -> dict[str, dict]:
             if not got:
                 continue
             every_score += [g[0] for g in got]
-            pl = pool[(side, role)]
-            rows.append({"side": side, "role": role, "games": len(got),
-                         "score": sum(g[0] for g in got) / len(got) if len(got) >= JUDGE_MIN else None,
-                         "adr": sum(g[1]["adr"] for g in got) / len(got), "kpr": sum(g[1]["kpr"] for g in got) / len(got),
-                         "pool_adr": sum(x["adr"] for x in pl) / len(pl), "pool_kpr": sum(x["kpr"] for x in pl) / len(pl)})
+            vs, pl = [g[1] for g in got], pool[(side, role)]
+            row = {"side": side, "role": role, "games": len(got),
+                   "score": sum(g[0] for g in got) / len(got) if len(got) >= JUDGE_MIN else None,
+                   "win": _win(vs), "pool_win": _win(pl)}
+            for k in ("adr", "kpr", "taken"):
+                row[k], row["pool_" + k] = _mean(vs, k), _mean(pl, k)
+            rows.append(row)
         out[p["slug"]] = {"rows": rows, "games": len({g[0] for g in mine[p["slug"]]}),
                           "overall": sum(every_score) / len(every_score) if every_score else None}
     _FIRE[key] = out
     return out
 
 
-def section_html(player: dict, matches: list[Match], team_matches: list[Match], roster: list[dict]) -> str:
-    """The Firepower by role panel for a player page: today's score beside the role-based one."""
-    fp = role_firepower(team_matches, roster).get(player["slug"])
+def role_firepower(matches: list[Match], roster: list[dict]) -> dict[str, dict]:
+    return role_scores(matches, roster, "Firepower")
+
+
+def _typical(role: str) -> str:
+    return f'Typical {role if role == "AWPer" else role.lower()}'
+
+
+def _pct(v) -> str:
+    return f"{v:.0%}" if v is not None else "n/a"
+
+
+INTRO = {
+    "Firepower": ("This compares {name} only with players doing the same job on the same side. An anchor is "
+                  "scored against other anchors, so holding a quiet site does not drag the number down."),
+    "Opening duels": ("An entry takes the first fight on purpose, while an anchor on a quiet site may never get "
+                      "one. This scores {name}'s first fights only against players doing the same job: wins "
+                      "count for, losses count against, and not taking them sits in the middle."),
+}
+
+
+def _cells(area: str, r: dict) -> str:
+    if area == "Firepower":
+        return (f'{r["adr"]:.0f} damage, {r["kpr"]:.2f} kills a round'
+                f'<small>{_typical(r["role"])}: {r["pool_adr"]:.0f} damage, {r["pool_kpr"]:.2f} kills</small>')
+    mine = (f'In the first fight in {_pct(r["taken"])} of rounds, won {_pct(r["win"])}' if r["win"] is not None
+            else "Never in the first fight")
+    return (mine +
+            f'<small>{_typical(r["role"])}: {_pct(r["pool_taken"])} of rounds, won {_pct(r["pool_win"])}</small>')
+
+
+def _panel(area: str, player: dict, matches: list[Match], team_matches: list[Match], roster: list[dict]) -> str:
+    fp = role_scores(team_matches, roster, area).get(player["slug"])
     if not fp or fp["overall"] is None:
         return ""
     ids = player.get("steamids", [player["steamid"]])
-    today = (reportcard.career_card(matches, ids).get("Firepower") or {}).get("score")
+    today = (reportcard.career_card(matches, ids).get(area) or {}).get("score")
     name = escape(player["name"])
     trs = []
     for r in fp["rows"]:
@@ -141,19 +202,19 @@ def section_html(player: dict, matches: list[Match], team_matches: list[Match], 
                if r["score"] is not None else '<span class="rf-few">Too few games to judge</span>')
         trs.append(
             f'<tr><td><b>{r["role"]} ({r["side"]})</b><small>{ROLE_TEXT[r["role"]]}</small></td>'
-            f'<td>{n} game{"" if n == 1 else "s"}{guide}</td>'
-            f'<td>{r["adr"]:.0f} damage, {r["kpr"]:.2f} kills a round'
-            f'<small>Typical {r["role"] if r["role"] == "AWPer" else r["role"].lower()}: {r["pool_adr"]:.0f} damage, {r["pool_kpr"]:.2f} kills</small></td>'
-            f'<td>{bar}</td></tr>')
+            f'<td>{n} game{"" if n == 1 else "s"}{guide}</td><td>{_cells(area, r)}</td><td>{bar}</td></tr>')
     today_html = f"{today:.1f}" if today is not None else "n/a"
     return (
-        f'<section class="rolefire pc-{player["slug"]}"><h2>Firepower by role</h2>'
-        f'<p>This compares {name} only with players doing the same job on the same side. An anchor is scored '
-        f'against other anchors, so holding a quiet site does not drag the number down. The report card score '
-        f'stays as it is, next to it.</p>'
+        f'<section class="rolefire pc-{player["slug"]}"><h2>{area} by role</h2>'
+        f'<p>{INTRO[area].format(name=name)} The report card score stays as it is, next to it.</p>'
         f'<div class="rf-head"><div><small>Report card, against everyone in the server</small><b>{today_html}</b></div>'
         f'<div><small>By role, against players in the same role</small><b>{fp["overall"]:.1f}</b></div></div>'
         f'<table>{"".join(trs)}</table>'
         f'<p class="rf-note">Scores run from 1 to 10, and 5.5 is a typical player in that role. Roles come from '
         f'where {name} stood 20 and 35 seconds into each round, in the {fp["games"]} games with full game data. '
         f'Fewer than {GUIDE_MIN} games in a role is a guide only.</p></section>')
+
+
+def section_html(player: dict, matches: list[Match], team_matches: list[Match], roster: list[dict]) -> str:
+    """Firepower by role, then Opening duels by role: each the report card score beside the role-based one."""
+    return "".join(_panel(a, player, matches, team_matches, roster) for a in AREAS)
