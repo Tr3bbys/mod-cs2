@@ -7,7 +7,7 @@ from __future__ import annotations
 import json
 from html import escape
 
-from . import octagon
+from . import bushintro, octagon
 
 # Kill feed weapons: plain white outlines drawn for MOD, not game art (Treb, 24 Dec 2026).
 # Each player gets the weapon he has the most kills with; one we haven't drawn uses the generic rifle.
@@ -25,6 +25,18 @@ GUNS = {
             'M72 16 L100 16 L98 22 L72 22 Z M100 17.2 L130 17.2 L130 19.4 L100 19.4 Z M129 16 L136 16 L136 20.6 L129 20.6 Z'
             'M40 9 L68 9 L68 12 L40 12 Z M66 7 Q66 6 67 6 L76 6 L76 15 L67 15 Q66 15 66 14 Z M34 8 L41 8 L41 13 L34 13 Z'
             'M45 12 L48 12 L48 15 L45 15 Z M60 12 L63 12 L63 15 L60 15 Z"/>'),
+    # For the rare intro (Treb, 24 Dec 2026): the CT's M4A4 and SandZ's P90, in the same style.
+    "m4a4": ('0 0 120 40', '<path fill="#FFF" fill-rule="evenodd" d="'
+             'M2 14 L18 12.5 L21 13.5 L21 24 L5 27.5 L2 26 Z M20 15 L30 15 L30 19 L20 19 Z'
+             'M30 12 L66 12 L66 20 L46 20 Q46 25 42 25.5 L43 23.5 Q44.5 22.5 44 20.5 L42 20.5 L38 31 L33 31 L36 20 L30 20 Z'
+             'M49 20 L56 20 L57.5 33 L51.5 34 Z M32 9.5 L64 9.5 L64 12 L32 12 Z M34 8 L37 8 L37 9.5 L34 9.5 Z'
+             'M66 12.5 L92 12.5 L92 19.5 L66 19.5 Z M87 8 L90 8 L90 12.5 L87 12.5 Z'
+             'M92 14.5 L111 14.5 L111 16.8 L92 16.8 Z M111 13.3 L117 13.3 L117 18 L111 18 Z"/>'),
+    "p90": ('0 0 100 40', '<path fill="#FFF" fill-rule="evenodd" d="'
+            'M4 22 Q4 12 14 11 L70 11 L79 14 L85 18 L85 24 L66 26 L61 32 Q57 34.5 52 32.5 L50 26 L31 26 '
+            'Q27 32.5 20 32.5 L13 32.5 Q4 31 4 22 Z M13 16 L23 16 Q25.5 16 25.5 18.5 L25.5 22 L13 22 Q10.5 22 10.5 19.5 '
+            'Q10.5 16 13 16 Z M56 22.5 L62 22.5 L60 28.5 L56 28.5 Z'
+            'M20 6.5 L72 6.5 L75 11 L20 11 Z M40 3.5 L52 3.5 L52 6.5 L40 6.5 Z M85 19.5 L97 19.5 L97 22.5 L85 22.5 Z"/>'),
 }
 _RIFLE_PATH = ('<path d="M2 7h30l3-3h14l2 2h11v3H50l-3 2H38l-3 7h-6l2-6H14l-4 4H4l2-5H2z" fill="#FFF"/>')
 
@@ -54,12 +66,13 @@ _HS = ('<svg class="rhs" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" c
 _JS = r"""<script>
 (function(){
 var root=document.querySelector('.boom');if(!root)return;
-var q=function(s){return root.querySelector(s)},timers=[],iv=null,FADE_AFTER=10000,END=9600,html=document.documentElement;
+var q=function(s){return root.querySelector(s)},timers=[],iv=null,FADE_AFTER=10000,END=9600,BUSH_END=10400,html=document.documentElement;
+var force=/[?&]intro=bush/.test(location.search);
 html.classList.add('boomon');
 function T(f,ms){timers.push(setTimeout(f,ms))}
 function seen(){try{return sessionStorage.getItem('modboom')==='1'}catch(e){return false}}
 function mark(){try{sessionStorage.setItem('modboom','1')}catch(e){}}
-function reset(){timers.forEach(clearTimeout);timers=[];clearInterval(iv);root.classList.remove('go','done');void root.offsetWidth;
+function reset(){timers.forEach(clearTimeout);timers=[];clearInterval(iv);root.classList.remove('go','done','bush');void root.offsetWidth;q('.ropp b').textContent='0';
  q('.rclock').textContent='0:05';q('.rclock').classList.remove('red');q('.rscr').innerHTML='&nbsp;';
  q('.rled').classList.remove('on');q('.rsc').textContent='0';q('.breplay').style.display='none';q('.bskip').style.display='block'}
 function away(){var h=root.offsetHeight;html.classList.remove('boomon');
@@ -70,7 +83,11 @@ function away(){var h=root.offsetHeight;html.classList.remove('boomon');
 function ended(){q('.bskip').style.display='none';q('.breplay').style.display='block';T(away,FADE_AFTER)}
 function planted(){clearInterval(iv);q('.rclock').textContent='0:40';q('.rclock').classList.add('red');q('.rled').classList.add('on')}
 function finish(){reset();mark();root.classList.add('done');planted();q('.rled').classList.remove('on');q('.rsc').textContent='1';ended()}
-function play(){reset();mark();root.classList.add('go');
+function play(){reset();mark();
+ var b=root.dataset.bush,bush=!!b&&!reduce&&(force||Math.random()<+b);
+ if(bush){root.classList.add('bush','go');planted();q('.rled').classList.remove('on');
+  T(function(){q('.ropp b').textContent='1'},8300);T(ended,BUSH_END);return}
+ root.classList.add('go');
  var n=5,keys=root.querySelectorAll('.rkeys b'),scr=q('.rscr');
  iv=setInterval(function(){n=Math.max(0,n-1);q('.rclock').textContent='0:0'+n;if(!n)clearInterval(iv)},560);
  [2,4,8,1,6,9,0].forEach(function(k,i){T(function(){scr.textContent=new Array(i+2).join('*');keys[k].classList.add('on');
@@ -78,7 +95,7 @@ function play(){reset();mark();root.classList.add('go');
  T(planted,2800);T(function(){q('.rsc').textContent='1'},7600);T(ended,END)}
 q('.breplay').addEventListener('click',play);q('.bskip').addEventListener('click',finish);
 var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-if(reduce||seen())finish();else play();
+if(reduce||(seen()&&!force))finish();else play();
 })();
 </script>"""
 
@@ -99,14 +116,16 @@ def intro_html(roster: list[dict], matches: list | None = None) -> str:
     spots += "".join(f'<div class="rspot rsigs pc-{escape(p["slug"])}" style="--i:{i}"><img src="assets/player-{escape(p["slug"])}.png" '
                      f'alt=""><span class="rsig">{escape(octagon.signature(p))}</span></div>' for i, p in enumerate(roster))
     badges = "".join(f'<img src="assets/player-{escape(p["slug"])}.png" alt="">' for p in roster)
+    scene = bushintro.scene_html(roster)   # the rare intro, about one play in ten (Treb, 24 Dec 2026)
     return (
-        f'<section class="boom" aria-label="MOD intro" data-players="{escape(players)}">'
+        f'<section class="boom" aria-label="MOD intro" data-players="{escape(players)}"'
+        + (f' data-bush="{bushintro.BUSH_CHANCE}"' if scene else "") + '>'
         '<div class="rgrid" aria-hidden="true"></div><div class="rnoise" aria-hidden="true"></div>'
         '<div class="rbar" aria-hidden="true"><span class="rtm rmod">MOD <b class="rsc">0</b></span>'
         '<span class="rclock">0:05</span><span class="rtm ropp"><b>0</b></span></div>'
         f'<div class="rkp" aria-hidden="true"><div class="rscr">&nbsp;</div><div class="rkeys">{keys}</div><i class="rled"></i></div>'
         '<div class="rplant" aria-hidden="true">Bomb has been planted</div>'
-        f'<div class="rfeed" aria-hidden="true">{feed}</div>{spots}'
+        f'<div class="rfeed" aria-hidden="true">{feed}</div>{spots}{scene}'
         '<div class="rwin" aria-hidden="true"><span>MOD WIN</span></div>'
         f'<div class="rfin"><img class="rlogo" src="assets/logo.png" alt="MOD"><div class="rrow">{badges}</div></div>'
         '<button class="breplay" type="button">Play again</button><button class="bskip" type="button">Skip</button>'

@@ -6,6 +6,10 @@ chance of a MOD win, are shown as rough guides and explain how they're worked ou
 
 ## 24 Dec 2026
 
+### Something rare
+
+- Every now and then the home page intro plays something different. Keep an eye out for it.
+
 ### Map pictures on match pages and intro signatures
 
 - The top of each match page, and the Latest match card on the home page, now have a faded picture of the map behind them, blending in from the right so the text stays easy to read.

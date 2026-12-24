@@ -1329,3 +1329,70 @@ html[data-theme="inferno"] body::after {
 @media (max-width: 720px) { .hasmapbg > .mapbg { opacity: .3;
   -webkit-mask: linear-gradient(to bottom, transparent 0%, #000 100%); mask: linear-gradient(to bottom, transparent 0%, #000 100%); } }
 @media (prefers-reduced-motion: reduce) { .hasmapbg > .mapbg { animation: none; } }
+
+/* ---- The rare intro (Treb, 24 Dec 2026): about one play in ten. Times are from the start of the play. ---- */
+.bscene { display: none; }
+.boom.bush .bscene { display: block; }
+.boom.bush .rkp, .boom.bush .rplant, .boom.bush .rfeed, .boom.bush .rspot, .boom.bush .rwin { display: none; }
+.bscene { position: absolute; inset: 0; z-index: 4; }
+.bstage { position: absolute; inset: 0; width: 100%; height: 100%; }
+.bfall, .bctface, .bctwalk, .bbush, .blids, .bpupils, .bwalk, .bbob { transform-box: fill-box; }
+.bfall, .bctface, .bbush { transform-origin: 50% 100%; }
+.bcol { color: rgb(var(--pc)); }
+.bheld { color: #4a4e55; stroke: rgba(255, 255, 255, .55); stroke-width: 1.2px; paint-order: stroke; }
+.bctface { transform: scaleX(-1); }
+.bflash, .bgunflash, .beyes, .bsig, .bnotes text { opacity: 0; }
+.bsig { font: 46px "Sig", cursive; fill: #FFF; paint-order: stroke; stroke: rgb(255, 150, 20); stroke-width: 1.2px; }
+.bnotes text { font: 22px sans-serif; fill: #FFF; }
+.blids { transform-origin: 50% 0; transform: scaleY(0); }
+.bfeed { position: absolute; top: 12%; right: 9%; display: flex; flex-direction: column; gap: 4px; z-index: 5; align-items: flex-end; }
+.bkill { display: flex; align-items: center; gap: 8px; padding: 3px 9px; background: rgba(0, 0, 0, .65); border: 1px solid rgba(var(--acc-rgb), .6);
+  border-radius: 2px; font: 600 .9rem/1.4 "Oswald", sans-serif; opacity: 0; transform: translateX(30px); }
+.bkill svg { width: 54px; height: 18px; } .bct-name { color: #8FB4D8; } .bvic { color: rgb(var(--pc)); }
+.bbanner { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%) scaleX(0); z-index: 6; text-align: center;
+  background: linear-gradient(90deg, transparent, rgba(120, 160, 210, .92) 20%, rgba(120, 160, 210, .92) 80%, transparent); }
+.bbanner span { font: 700 3.2rem/1.5 "Oswald", sans-serif; letter-spacing: 6px; color: #0B0C0E; }
+.bbanner small { display: block; font: 600 1rem/1 "Oswald", sans-serif; letter-spacing: 3px; color: #0B0C0E; padding-bottom: .6rem; }
+.boom.go.bush .bscene { animation: bsceneout .5s 9.4s forwards; }
+.boom.go.bush .rfin { animation: rfin .5s 9.6s forwards; }
+.boom.go.bush .bctface { animation: bctright .2s 3.8s forwards, bctleft .15s 7.35s forwards; }
+.boom.go.bush .bctwalk { animation: bctwalk .8s 3.9s ease-in-out forwards; }
+.boom.go.bush .bmate .bfall { animation: bfall .35s calc(var(--t) * 1s + .08s) ease-in forwards; }
+.boom.go.bush .bcamper .bfall { animation: bfall .4s 7.65s ease-in forwards; }
+.boom.go.bush .bflash { animation: bflash .14s calc(var(--t) * 1s) both; }
+.boom.go.bush .bkill { animation: bkillin .25s calc(var(--t) * 1s) ease-out forwards; }
+.boom.go.bush .bbush { animation: brustle .3s ease-in-out 1.05s 4, brustle .3s ease-in-out 4.45s 2; }
+.boom.go.bush .beyes { animation: bappear .3s .5s forwards, bgone .2s 4.4s forwards; }
+.boom.go.bush .bpupils { animation: blook 3.6s .6s steps(1) forwards; }
+.boom.go.bush .blids { animation: bblink 1.4s .9s 3; }
+.boom.go.bush .bwalk { animation: bwalk 1.7s 4.5s linear forwards; }
+.boom.go.bush .bbob { animation: bbob .28s 4.5s 6 ease-in-out; }
+.boom.go.bush .bsig { animation: bappear .4s 4.6s forwards, bgone .4s 7.9s forwards; }
+.boom.go.bush .bnotes text { animation: bnotes 1.1s calc(var(--t) * 1s) ease-out forwards; }
+.boom.go.bush .bcamper .bgunflash { animation: bspray .1s 6.3s 10 steps(1); }
+.boom.go.bush .bct .bgunflash.f1 { animation: bflash .12s 1s both, bflash .12s 1.7s both, bflash .12s 2.4s both, bflash .12s 3.1s both; }
+.boom.go.bush .bct .bgunflash.f2 { animation: bflash .14s 7.6s both; }
+.boom.go.bush .bbanner { animation: bbanner .35s 8.3s ease-out forwards; }
+@keyframes bsceneout { to { opacity: 0; } }
+@keyframes bctright { to { transform: scaleX(1); } }
+@keyframes bctleft { from { transform: scaleX(1); } to { transform: scaleX(-1); } }
+@keyframes bctwalk { to { transform: translateX(30px); } }
+@keyframes bfall { to { transform: rotate(-88deg); opacity: .75; } }
+@keyframes bflash { 0% { opacity: 0; } 1% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes bkillin { to { opacity: 1; transform: none; } }
+@keyframes brustle { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-1.6deg); } 70% { transform: rotate(1.6deg); } }
+@keyframes bappear { to { opacity: 1; } }
+@keyframes bgone { to { opacity: 0; } }
+@keyframes blook { 0% { transform: translateX(2px); } 40% { transform: translateX(3px); } 75% { transform: translateX(1px); } 100% { transform: translateX(3px); } }
+@keyframes bblink { 0%, 88%, 100% { transform: scaleY(0); } 93% { transform: scaleY(1); } }
+@keyframes bwalk { to { transform: translateX(104px); } }
+@keyframes bbob { 50% { transform: translateY(-4px); } }
+@keyframes bnotes { 0% { opacity: 0; transform: translate(0, 0); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(14px, -38px); } }
+@keyframes bspray { 0% { opacity: 1; } 50% { opacity: 0; } }
+@keyframes bbanner { to { transform: translateY(-50%) scaleX(1); } }
+@media (max-width: 720px) {
+  .bfeed { top: 24%; right: 7%; } .bkill { font-size: .72rem; } .bkill svg { width: 36px; height: 12px; }
+  .bstage { top: auto; bottom: 0; height: 52%; }   /* the scene sits under the kill feed on phones */
+  .bbanner span { font-size: 2.1rem; } .bbanner small { font-size: .8rem; }
+}
+@media (prefers-reduced-motion: reduce) { .bscene, .bscene * { animation: none !important; } }
