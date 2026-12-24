@@ -1038,7 +1038,7 @@ nav a:hover .ni, nav a:focus .ni, .navdrop:hover .navdroplabel .ni, .navdrop:foc
 .rkill { display: flex; align-items: center; gap: 8px; padding: 3px 9px; background: rgba(0, 0, 0, .6); border: 1px solid rgba(var(--acc-rgb), .6);
   border-radius: 2px; font: 600 .9rem/1.4 "Oswald", sans-serif; opacity: 0; transform: translateX(30px); }
 .rkn { color: rgb(var(--pc, var(--acc-rgb))); }
-.rgun { width: 52px; } .rhs { width: 13px; }
+.rgun { width: 52px; height: auto; } .rgun.gun-awp { width: 64px; } .rhs { width: 13px; }
 .rspot { position: absolute; left: 50%; top: 58%; display: flex; flex-direction: column; align-items: center; z-index: 4; opacity: 0;
   transform: translate(-50%, -50%) scale(.8); }
 .rspot img { width: 130px; height: 130px; object-fit: contain; filter: drop-shadow(0 0 14px rgb(var(--pc))); }
@@ -1076,7 +1076,7 @@ nav a:hover .ni, nav a:focus .ni, .navdrop:hover .navdroplabel .ni, .navdrop:foc
 .breplay { display: none; }
 @media (max-width: 720px) {
   .boom { height: 340px; }
-  .rbar { font-size: .85rem; top: 11%; } .rfeed { top: 24%; right: 7%; } .rkill { font-size: .72rem; } .rgun { width: 34px; }
+  .rbar { font-size: .85rem; top: 11%; } .rfeed { top: 24%; right: 7%; } .rkill { font-size: .72rem; } .rgun { width: 34px; } .rgun.gun-awp { width: 42px; }
   .rkp { width: 120px; } .rplant { font-size: .95rem; }
   .rspot img { width: 90px; height: 90px; } .rsig { font-size: 2rem; }
   .rwin span { font-size: 2.1rem; }
@@ -1121,7 +1121,7 @@ html[data-theme="prohl"].boomon body { background-position: 0 0, left -4vw top 4
 .rolefire .rf-head div { flex: 1; min-width: 0; border: 1px solid var(--edge); border-radius: 12px; padding: .7rem 1rem; }
 .rolefire .rf-head b { font-size: 1.8rem; display: block; }
 .rolefire table { width: 100%; border-collapse: collapse; }
-.rolefire td { padding: .55rem .4rem; border-top: 1px solid var(--edge); vertical-align: middle; overflow-wrap: anywhere; }
+.rolefire td { padding: .55rem .4rem; border-top: 1px solid var(--edge); vertical-align: middle; overflow-wrap: anywhere; white-space: normal; }
 .rolefire small { display: block; opacity: .7; }
 .rolefire .rf-note { font-size: .85rem; opacity: .8; }
 .rf-bar { display: inline-block; width: 120px; max-width: 60%; height: 8px; border-radius: 4px; background: rgba(255,255,255,.1); margin-right: .6rem; vertical-align: middle; }

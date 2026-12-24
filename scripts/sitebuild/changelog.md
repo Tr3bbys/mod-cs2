@@ -6,6 +6,17 @@ rough guide and explains how it's worked out.
 
 ## 24 Dec 2026
 
+### Kill feed weapons
+
+- In the home page intro, each player's kill feed line now shows the weapon he has the most kills with across all our games: the AK for Sy, dP, rosso and Treb, and the AWP for SandZ. It updates by itself if that changes.
+
+### Utility by role and Best role so far
+
+- Each player page now has "Utility by role" too. A support player is there to throw the flashes and molotovs and an entry throws fewer, so your grenade damage, enemies blinded and teammates blinded are scored only against players doing the same job.
+- A new "Best role so far" card at the top shows the role you've scored best in on each side, averaging Firepower, Opening duels and Utility. It only covers roles you've played at least 5 times, so a role you've rarely tried could still suit you.
+- A role is only scored when at least 10 other players have played it in our games, so nobody is compared with a handful of players.
+- Damage by role now matches the scoreboard exactly. Two Firepower by role scores moved by 0.1 as a result.
+
 ### Opening duels by role
 
 - Each player page now has "Opening duels by role" under "Firepower by role". An entry takes the first fight on purpose and an anchor on a quiet site may never get one, so your first fights are now scored only against players doing the same job on the same side.

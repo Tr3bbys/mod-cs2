@@ -1028,7 +1028,7 @@ def render_home(matches: list[Match], roster: list[dict], team_md: str,
     desc = (f"MOD CS2 record {rec_['wins']}-{rec_['losses']} over {len(matches)} matches."
             + (f" Latest: {map_label(last_.map)} {last_.summary['score']['my_team']}-{last_.summary['score']['opponents']}."
                if last_ else ""))
-    return _shell("Home", body, roster, "", desc, top=intro.intro_html(roster))
+    return _shell("Home", body, roster, "", desc, top=intro.intro_html(roster, matches))
 
 
 
