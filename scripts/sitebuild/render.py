@@ -2020,9 +2020,9 @@ def render_practice(matches: list[Match], roster: list[dict], team_md: str, call
 def render_playbook(roster: list[dict], boards: list[dict] | tuple = ()) -> str:
     """Team only: the plays we draw up, map by map (Treb, 24 Dec 2026)."""
     from . import playboards
-    body = (pagehead.page_head("Playbook", "playbook", "<p>Our plays, drawn up map by map. Tap a board to see it "
-                               "full size. On a phone, turn it sideways for a bigger view.</p>" if boards else "<p>Our plays, drawn up map by map.</p>")
-            + (playboards.html(list(boards)) if boards
+    body = (pagehead.page_head("Playbook", "playbook", "<p>Our plays, drawn up map by map. Tap the page, swipe or use "
+                               "the arrow keys to turn it. Tap a board to see it full size.</p>" if boards else "<p>Our plays, drawn up map by map.</p>")
+            + (playboards.html(list(boards), roster) if boards
                else "<section><h2>Nothing here yet</h2><p>The first plays are on their way.</p></section>"))
     return _shell("Playbook", body, roster, "", "MOD's plays, map by map.")
 

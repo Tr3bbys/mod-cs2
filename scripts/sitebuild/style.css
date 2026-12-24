@@ -1397,15 +1397,89 @@ html[data-theme="inferno"] body::after {
 }
 @media (prefers-reduced-motion: reduce) { .bscene, .bscene * { animation: none !important; } }
 
-/* Playbook boards (Treb, 24 Dec 2026) */
-.pbplay { margin: 1rem 0 1.6rem; }
-.pbboards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 1rem; }
-.pbboard { margin: 0; }
-.pbopen { display: block; width: 100%; padding: 0; border: 1px solid rgba(255, 255, 255, .15); border-radius: 10px;
-  overflow: hidden; background: #0d1422; cursor: zoom-in; }
-.pbopen img { display: block; width: 100%; height: auto; aspect-ratio: 1600 / 1066; }
-.pbopen:hover, .pbopen:focus-visible { border-color: var(--accent, #2FD8F0); }
-.pbboard figcaption { margin-top: .4rem; font-size: .95rem; overflow-wrap: anywhere; }
+/* Playbook scrapbook (Treb, 24 Dec 2026) */
+@font-face { font-family: "Caveat"; src: url("fonts/caveat.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: "Marker"; src: url("fonts/permanentmarker.woff2") format("woff2"); font-display: swap; }
+.sbwrap { display: flex; flex-direction: column; align-items: center; }
+.sbook { position: relative; perspective: 2600px; margin: 0 auto 1rem; color: #1d2a4a; font-family: "Caveat", cursive;
+  text-transform: none; letter-spacing: normal; }
+.sbook.spread { width: min(1100px, 100%, calc((100vh - 220px) * 2 / 1.32)); aspect-ratio: 2 / 1.32; transition: transform 1s; }
+.sbook.spread.closed { transform: translateX(-25%); }
+.sbook.spread.ended { transform: translateX(25%); }
+.sbook.single { width: min(560px, 100%, calc((100vh - 200px) / 1.32)); aspect-ratio: 1 / 1.32; }
+.sbleaf { position: absolute; top: 0; height: 100%; transform-style: preserve-3d; transform-origin: left center;
+  transition: transform 1s cubic-bezier(.45, .05, .35, 1); cursor: pointer; }
+.spread .sbleaf { left: 50%; width: 50%; }
+.single .sbleaf { left: 0; width: 100%; }
+.sbleaf.sbturned { transform: rotateY(-180deg); }
+.single .sbleaf.sbturned { opacity: 0; transition: transform 1s cubic-bezier(.45, .05, .35, 1), opacity .2s .8s; }
+.sbface { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; }
+.sbface.sbback { transform: rotateY(180deg); }
+.sbface::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .5s;
+  background: linear-gradient(90deg, rgba(0, 0, 0, .25), transparent 30%, transparent 70%, rgba(0, 0, 0, .18)); }
+.sbleaf.sbmoving .sbface::after { opacity: 1; }
+.sbpaper { background:
+   radial-gradient(circle at 85% 12%, rgba(150, 110, 60, .13) 0 9%, transparent 9.5% 11%, rgba(150, 110, 60, .1) 11.4%, transparent 12%),
+   linear-gradient(rgba(70, 110, 170, .13) 1px, transparent 1px) 0 0 / 100% 26px,
+   linear-gradient(90deg, rgba(70, 110, 170, .1) 1px, transparent 1px) 0 0 / 26px 100%,
+   radial-gradient(ellipse at 30% 40%, #f8f1e0, #ece0c4 85%);
+  box-shadow: inset 0 0 40px rgba(120, 90, 40, .25); }
+.sbface.sbfront.sbpaper { border-radius: 0 6px 6px 0; }
+.sbface.sbback.sbpaper { border-radius: 6px 0 0 6px; }
+.spread .sbface.sbfront.sbpaper { box-shadow: inset 18px 0 30px -18px rgba(0, 0, 0, .45), inset 0 0 40px rgba(120, 90, 40, .25); }
+.spread .sbface.sbback.sbpaper { box-shadow: inset -18px 0 30px -18px rgba(0, 0, 0, .45), inset 0 0 40px rgba(120, 90, 40, .25); }
+.sbmargin { position: absolute; top: 0; bottom: 0; left: 12%; width: 2px; background: rgba(200, 60, 60, .35); }
+.sbcover { background: repeating-linear-gradient(115deg, rgba(0, 0, 0, .04) 0 2px, transparent 2px 6px),
+   radial-gradient(ellipse at 40% 35%, #b98c5d, #7d5531 90%);
+  border-radius: 4px 10px 10px 4px; box-shadow: inset 0 0 50px rgba(0, 0, 0, .45), inset 6px 0 0 #5c3c1f; }
+.sbtitle { position: absolute; left: 10%; right: 8%; top: 14%; text-align: center; transform: rotate(-3deg);
+  background: #f4ecd8; padding: 4% 3% 3%; box-shadow: 0 4px 10px rgba(0, 0, 0, .35); }
+.sbtitle b { display: block; font: 3.2em/1 "Marker", cursive; color: #1d2a4a; }
+.sbtitle i { display: block; font-style: normal; font-size: 1.6em; color: #c8352b; margin-top: .3rem; }
+.sbbacktitle { top: 40%; transform: rotate(2deg); }
+.sbbacktitle b { font-size: 2.2em; }
+.sblogo { position: absolute; width: 34%; left: 33%; top: 46%; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .5)); transform: rotate(4deg); }
+.sbsticker { position: absolute; font-family: "Marker", cursive; padding: .3em .6em; border-radius: 40px;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, .35); font-size: 1em; }
+.sbwarn { right: 7%; bottom: 9%; background: #ffd23f; color: #222; transform: rotate(-8deg); }
+.sbteam { left: 8%; bottom: 12%; background: #c8352b; color: #fff; transform: rotate(6deg); }
+.sbtape { position: absolute; width: 22%; height: 7%; background: rgba(240, 230, 190, .72); z-index: 3;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .18);
+  clip-path: polygon(0 8%, 6% 0, 12% 10%, 20% 0, 30% 8%, 42% 0, 55% 9%, 68% 0, 80% 9%, 92% 0, 100% 10%, 100% 90%, 93% 100%, 82% 92%, 70% 100%, 58% 91%, 45% 100%, 33% 92%, 20% 100%, 9% 91%, 0 100%); }
+.sbhand { font-family: "Caveat", cursive; font-weight: 700; color: #1d2a4a; }
+.sbmarker { font-family: "Marker", cursive; color: #1d2a4a; }
+.sbhead { position: absolute; left: 16%; right: 6%; top: 4%; font-size: 2.1em; line-height: 1.05; transform: rotate(-1.5deg); }
+.sbhead small { display: block; font-family: "Caveat", cursive; font-size: .6em; color: #c8352b; }
+.sbpno { position: absolute; bottom: 2.5%; font-size: 1.2em; color: #3b3b3b; }
+.sbfront .sbpno { right: 6%; } .sbback .sbpno { left: 6%; }
+.single .sbpno { right: 6%; left: auto; }
+.sbboard { position: absolute; left: 9%; right: 6%; top: 25%; margin: 0; transform: rotate(var(--r, -1.5deg)); z-index: 2; }
+.sbboard img { display: block; width: 100%; height: auto; aspect-ratio: 1600 / 1066; background: #0d1422;
+  border: 6px solid #fff; box-shadow: 0 6px 14px rgba(0, 0, 0, .35); cursor: zoom-in; }
+.sbboard .sbl { left: -6%; top: -4%; transform: rotate(-30deg); }
+.sbboard .sbr { right: -6%; top: -4%; transform: rotate(28deg); }
+.sbnote { position: absolute; left: 14%; right: 8%; bottom: 8%; font-size: 1.5em; line-height: 1.15; transform: rotate(-1deg);
+  overflow-wrap: anywhere; }
+.sbnames { position: absolute; left: 16%; top: 24%; font-size: 1.8em; line-height: 1.5; }
+.sbpolaroid { position: absolute; left: 18%; top: 22%; width: 56%; background: #fff; padding: 3% 3% 12%; transform: rotate(-5deg);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, .35); z-index: 2; }
+.sbpolaroid img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; filter: sepia(.25) contrast(1.05); }
+.sbpolaroid span:last-child { position: absolute; left: 0; right: 0; bottom: 2%; text-align: center; font: 700 1.4em "Caveat", cursive; }
+.sbpolaroid .sbtape { left: 39%; top: -5%; transform: rotate(-4deg); }
+.mapname { position: absolute; left: 16%; top: 3%; font: 4.2em/1.1 "Marker", cursive; color: #1d2a4a; transform: rotate(-4deg); z-index: 0; }
+.mapname::after { content: ""; position: absolute; left: -2%; right: -6%; bottom: 6%; height: 18%; background: rgba(255, 210, 63, .55);
+  z-index: -1; transform: skew(-12deg); }
+.sbcontents { position: absolute; left: 16%; right: 6%; top: 66%; font-size: 1.6em; line-height: 1.25; }
+.sbcontents div::before { content: "\2610  "; color: #c8352b; }
+.sbdood { position: absolute; pointer-events: none; z-index: 4; overflow: visible; }
+.sbdood path, .sbdood circle, .sbdood line, .sbdood rect { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.sbsvgtext { font: 700 26px "Caveat", cursive; fill: #3b3b3b; }
+/* Text scales with the page, so it fits on a phone as well as a wide screen. */
+.sbook.spread { font-size: clamp(9px, 1.05vw, 15px); }
+.sbook.single { font-size: clamp(9px, 2.4vw, 15px); }
+.sbcontrols { display: flex; gap: 1rem; align-items: center; justify-content: center; flex-wrap: wrap; margin-bottom: 1rem; }
+.sbcontrols button:disabled { opacity: .4; cursor: default; }
+@media (prefers-reduced-motion: reduce) { .sbleaf, .sbook.spread { transition: none !important; } }
 .pbview { padding: 0; border: 0; background: transparent; max-width: 96vw; max-height: 96vh; }
 .pbview::backdrop { background: rgba(0, 0, 0, .85); }
 .pbview img { display: block; max-width: 96vw; max-height: 92vh; width: auto; height: auto; }
