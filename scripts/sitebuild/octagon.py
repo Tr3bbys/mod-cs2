@@ -211,7 +211,8 @@ def signature(player: dict) -> str:
 
 
 def section_html(player: dict, matches: list[Match], team_matches: list[Match], roster: list[dict],
-                 leetify: str | None = None, steam: str | None = None) -> str:
+                 leetify: str | None = None, steam: str | None = None, faceit: str | None = None,
+                 cs2tracker: str | None = None) -> str:
     ids = player.get("steamids", [player["steamid"]])
     mine = attributes(matches, ids)
     cw, ct = clutch_record(team_matches, ids)
@@ -303,6 +304,12 @@ def section_html(player: dict, matches: list[Match], team_matches: list[Match], 
     if steam:
         link += (f'<a class="leetify steamlink" href="{escape(steam)}" target="_blank" rel="noopener">'
                  'Steam profile</a>')
+    if faceit:
+        link += (f'<a class="leetify steamlink" href="{escape(faceit)}" target="_blank" rel="noopener">'
+                 'FACEIT profile</a>')
+    if cs2tracker:
+        link += (f'<a class="leetify steamlink" href="{escape(cs2tracker)}" target="_blank" rel="noopener">'
+                 'CS2Tracker profile</a>')
     return (
         '<section class="attrs"><div class="attrhead"><h2>Attributes</h2>'
         f'<label class="goalpick">Compare with <select>{opts}</select></label>'

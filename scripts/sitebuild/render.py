@@ -1294,6 +1294,24 @@ STEAM = {
     "treb": "https://steamcommunity.com/id/trebster/",
 }
 
+# FACEIT profiles, by player (Treb, 24 Dec 2026).
+FACEIT = {
+    "treb": "https://www.faceit.com/en/players/_Treb",
+    "sandz": "https://www.faceit.com/en/players/Sandz",
+    "dp": "https://www.faceit.com/en/players/dPaiNe-",
+    "sy": "https://www.faceit.com/en/players/Sylocke",
+    "rosso": "https://www.faceit.com/en/players/Rossodn",
+}
+
+# CS2Tracker profiles, by player (Treb, 24 Dec 2026).
+CS2TRACKER = {
+    "treb": "https://cs2tracker.gg/stats/trebster",
+    "sy": "https://cs2tracker.gg/stats/Spk1991",
+    "rosso": "https://cs2tracker.gg/stats/76561197972387400",
+    "dp": "https://cs2tracker.gg/stats/painedadj91",
+    "sandz": "https://cs2tracker.gg/stats/sandz",
+}
+
 # Leetify profiles, by player.
 LEETIFY = {
     "sy": "https://leetify.com/app/profile/76561197961295544",
@@ -1384,7 +1402,8 @@ def render_player(player: dict, team_matches: list[Match], profile_md: str,
         f'<div><h1>{escape(player["name"])}{_flag_html(player["slug"], "../")}</h1><p>MOD player profile</p></div></div>'
         # The overview stays open; everything else starts closed, a tap away.
         + octagon.section_html(player, matches, team_matches, roster, LEETIFY.get(player["slug"]),
-                               STEAM.get(player["slug"]))
+                               STEAM.get(player["slug"]), FACEIT.get(player["slug"]),
+                               CS2TRACKER.get(player["slug"]))
         # His own About section and posts, written by him and approved by Treb.
         + blog.profile_html(player, "../", blog_dir, _fold)
         + _player_card_html(player, matches, t, kd)

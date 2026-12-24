@@ -4,6 +4,16 @@ Every change to the site, newest first. All stats are counted from our demos.
 The one estimate on the site, the Premier "plays like" figure, is shown as a
 rough guide and explains how it's worked out.
 
+## 24 Dec 2026
+
+### FACEIT and CS2Tracker profiles
+
+- Each player page now has links to his FACEIT and CS2Tracker profiles, next to the Leetify and Steam links.
+
+### New calls for Ancient, Mirage and Dust2
+
+- The Caller page has new calls for Ancient, Mirage and Dust2, now covering every game on each, including the three from 23 December. The Caller page is still for the team only: open it with the team code.
+
 ## 23 Dec 2026
 
 ### Three more games on 23 December
