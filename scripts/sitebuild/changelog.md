@@ -6,6 +6,10 @@ chance of a MOD win, are shown as rough guides and explain how they're worked ou
 
 ## 24 Dec 2026
 
+### Latest match card
+
+- The Latest match card on the home page now shows the game's star rating, the average Premier bar for both teams and MOD's chance of winning going in, the same as the match page.
+
 ### How competitive, team strength and win chance
 
 - Every game now has a star rating for how competitive it was, from 1 star (one-sided) to 5 stars (very close). It sits under the score in the match lists, and the match page says why: how close the final score was, overtime, how often the lead changed hands and whether either side ever got far ahead.

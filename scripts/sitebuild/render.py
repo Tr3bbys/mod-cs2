@@ -10,7 +10,7 @@ from pathlib import Path
 
 import markdown as md_lib
 
-from . import blog, closeness, intro, rolefire, pagehead, teamlock, octagon, themes, callertools, clips, clubhouse, deathmaps, playbook, charts, insights, matchlog, media, reportcard, roles
+from . import blog, closeness, intro, winpredict, rolefire, pagehead, teamlock, octagon, themes, callertools, clips, clubhouse, deathmaps, playbook, charts, insights, matchlog, media, reportcard, roles
 from .data import (Match, match_label, match_type, motm, player_games, player_rows, player_totals,
                    roster_sid_names, team_record)
 from .privacy import (all_opponent_names, all_stand_in_names, display_name, opponent_map,
@@ -832,12 +832,15 @@ def _latest_match_html(matches: list[Match], roster: list[dict]) -> str:
     m, n = matches[-1], len(matches)
     s = m.summary["score"]
     won = s["result"] == "win"
+    lob = insights.lobby_strength(m)
     return ('<section class="latest"><h2>Latest match</h2><div class="latestcard">'
             + _map_visual(m.map, "thumb big", "", _available_maps())
             + f'<div><p class="latestscore">{escape(map_label(m.map))} {s["my_team"]}-{s["opponents"]} '
-            f'{_result_badge(m)}</p><p>Match {n}, {_when(m)}. '
+            f'{_result_badge(m)}</p><p class="lateststars">{closeness.stars_html(m)}</p>'
+            f'<p>Match {n}, {_when(m)}. '
             f'{"We won" if won else "We lost"}. Man of the match: {_motm_text(m, roster_sid_names(roster))}.</p>'
-            f'<a class="cta" href="matches/{m.match_id}.html">Read the review</a></div></div></section>')
+            + (_strength_bar(lob, winpredict.predictions(matches).get(m.match_id)) if lob else "")
+            + f'<a class="cta" href="matches/{m.match_id}.html">Read the review</a></div></div></section>')
 
 
 def _latest_focus(player: dict, matches: list[Match], roster: list[dict]):
