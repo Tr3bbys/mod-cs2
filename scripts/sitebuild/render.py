@@ -833,7 +833,7 @@ def _latest_match_html(matches: list[Match], roster: list[dict]) -> str:
     s = m.summary["score"]
     won = s["result"] == "win"
     lob = insights.lobby_strength(m)
-    return ('<section class="latest"><h2>Latest match</h2><div class="latestcard">'
+    return (_mapbg_open("latest", m.map, "") + '<h2>Latest match</h2><div class="latestcard">'
             + _map_visual(m.map, "thumb big", "", _available_maps())
             + f'<div><p class="latestscore">{escape(map_label(m.map))} {s["my_team"]}-{s["opponents"]} '
             f'{_result_badge(m)}</p><p class="lateststars">{closeness.stars_html(m)}</p>'
@@ -1255,6 +1255,31 @@ def _lobby_html(player: dict, matches: list[Match]) -> str:
 
 # A gap this big or more fills one half of the strength bar (the biggest seen so far is about 4,500).
 BAR_FULL_GAP = 3000
+
+
+def map_bg(map_name: str) -> str | None:
+    """The map's first background picture in assets/bg (dust2's are numbered), or None."""
+    short = map_name.removeprefix("de_")
+    for name in (f"{short}.jpg", f"{short}_1.jpg"):
+        if (Path(__file__).resolve().parent / "assets" / "bg" / name).exists():
+            return name
+    return None
+
+
+def _mapbg_open(cls: str, map_name: str, base: str) -> str:
+    """A section with a faded picture of the map behind it when we have one (Treb, 24 Dec 2026).
+    Used by the match page header and the home page's Latest match card."""
+    bg = map_bg(map_name)
+    if not bg:
+        return f'<section class="{cls}">'
+    # A real layer with the address on the page itself: a url() passed through a CSS variable is
+    # read from the stylesheet's folder in some browsers and the page's in others.
+    return (f'<section class="{cls} hasmapbg"><span class="mapbg" aria-hidden="true" '
+            f'style="background-image: url(\'{base}assets/bg/{bg}\')"></span>')
+
+
+def _matchhead_open(match: Match) -> str:
+    return _mapbg_open("matchhead", match.map, "../")
 
 
 def _strength_bar(lob: dict, prediction: dict | None = None) -> str:
@@ -1702,7 +1727,7 @@ def render_match(match: Match, roster: list[dict], review_md: str | None,
     else:
         prefix = "Match " + str(number) + ": " if number else ""
     head = (
-        f'<section class="matchhead">{_map_visual(match.map, "mapimg", "../", _available_maps())}'
+        _matchhead_open(match) + f'{_map_visual(match.map, "mapimg", "../", _available_maps())}'
         f'<div><h1>{escape(prefix)}{escape(title)} '
         f'{_result_badge(match)} {_type_badge(match, roster)}</h1>'
         + (f'<p>A game {escape(owner["name"])} played without the team. It counts on his own page only, '

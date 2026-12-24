@@ -1042,6 +1042,8 @@ nav a:hover .ni, nav a:focus .ni, .navdrop:hover .navdroplabel .ni, .navdrop:foc
 .rspot { position: absolute; left: 50%; top: 58%; display: flex; flex-direction: column; align-items: center; z-index: 4; opacity: 0;
   transform: translate(-50%, -50%) scale(.8); }
 .rspot img { width: 130px; height: 130px; object-fit: contain; filter: drop-shadow(0 0 14px rgb(var(--pc))); }
+.rspot.rsigs { z-index: 5; }
+.rspot.rsigs img { visibility: hidden; }
 .rsig { font: 2.8rem/1 "Sig", cursive; color: #FFF; margin-top: -.3em; white-space: nowrap; text-shadow: 0 0 10px rgb(var(--pc)), 2px 2px 0 #111; }
 .rwin { position: absolute; left: 0; right: 0; top: 52%; transform: translateY(-50%) scaleX(0); z-index: 6; text-align: center;
   background: linear-gradient(90deg, transparent, rgba(var(--acc-rgb), .92) 20%, rgba(var(--acc-rgb), .92) 80%, transparent); }
@@ -1317,3 +1319,13 @@ html[data-theme="inferno"] body::after {
 @media (prefers-reduced-motion: reduce) { .shirtwrap::after { animation: none; opacity: 0; } }
 /* Signature in front of the setup picture, so the pictures can all be one size (Treb, 24 Dec 2026) */
 .stylecard .sig { z-index: 2; pointer-events: none; }
+/* Faded picture of the map behind the match header, blending in from the right (Treb, 24 Dec 2026) */
+.hasmapbg { position: relative; overflow: hidden; isolation: isolate; }
+.hasmapbg > .mapbg { position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background-position: center; background-size: cover; background-repeat: no-repeat; opacity: .28; filter: saturate(.7);
+  -webkit-mask: linear-gradient(to left, #000 0%, rgba(0, 0, 0, .55) 45%, transparent 85%);
+  mask: linear-gradient(to left, #000 0%, rgba(0, 0, 0, .55) 45%, transparent 85%);
+  animation: alive 50s ease-in-out infinite alternate; }
+@media (max-width: 720px) { .hasmapbg > .mapbg { opacity: .3;
+  -webkit-mask: linear-gradient(to bottom, transparent 0%, #000 100%); mask: linear-gradient(to bottom, transparent 0%, #000 100%); } }
+@media (prefers-reduced-motion: reduce) { .hasmapbg > .mapbg { animation: none; } }

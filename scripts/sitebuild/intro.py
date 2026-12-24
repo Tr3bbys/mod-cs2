@@ -92,8 +92,12 @@ def intro_html(roster: list[dict], matches: list | None = None) -> str:
     keys = "".join(f"<b>{k}</b>" for k in "123456789*0#")
     feed = "".join(f'<div class="rkill pc-{escape(p["slug"])}" style="--i:{i}"><span class="rkn">{escape(_name(p))}</span>'
                    f"{gun_svg(top_weapon(matches or [], p) or '')}{_HS}</div>" for i, p in enumerate(roster))
+    # Badges and signatures are two layers with the same timing, so every signature stays in
+    # front of every badge as the players overlap (Treb, 24 Dec 2026).
     spots = "".join(f'<div class="rspot pc-{escape(p["slug"])}" style="--i:{i}"><img src="assets/player-{escape(p["slug"])}.png" '
-                    f'alt=""><span class="rsig">{escape(octagon.signature(p))}</span></div>' for i, p in enumerate(roster))
+                    f'alt=""></div>' for i, p in enumerate(roster))
+    spots += "".join(f'<div class="rspot rsigs pc-{escape(p["slug"])}" style="--i:{i}"><img src="assets/player-{escape(p["slug"])}.png" '
+                     f'alt=""><span class="rsig">{escape(octagon.signature(p))}</span></div>' for i, p in enumerate(roster))
     badges = "".join(f'<img src="assets/player-{escape(p["slug"])}.png" alt="">' for p in roster)
     return (
         f'<section class="boom" aria-label="MOD intro" data-players="{escape(players)}">'

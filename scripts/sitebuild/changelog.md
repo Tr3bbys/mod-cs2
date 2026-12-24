@@ -6,6 +6,11 @@ chance of a MOD win, are shown as rough guides and explain how they're worked ou
 
 ## 24 Dec 2026
 
+### Map pictures on match pages and intro signatures
+
+- The top of each match page, and the Latest match card on the home page, now have a faded picture of the map behind them, blending in from the right so the text stays easy to read.
+- In the home page intro, each player's signature now stays in front of the badges as the next player arrives, instead of slipping behind.
+
 ### Gaming setups
 
 - Each player page now shows that player's gaming setup in his colours, at the right of the Playing style card.
