@@ -6,6 +6,16 @@ rough guide and explains how it's worked out.
 
 ## 24 Dec 2026
 
+### Two new themes: Night Ops and Retro
+
+- Night Ops: near-black and charcoal with crisp white text and electric teal for buttons, scores and key numbers. Behind the page sit a radar, map contour lines and a faint tactical grid, with a slow radar sweep.
+- Retro: an 80s arcade night. A neon grid on some pages and a pixel sunset on others, scanlines like an old arcade screen, and pixel lettering for the big headings. Stats and text stay in the normal font so they're easy to read.
+- Each has its own music. Pick either from the Theme menu at the top of any page.
+
+### Sharper result badges
+
+- The W, D or L next to a match title looked blurred, because it picked up the title's shadow. It's now sharp.
+
 ### Firepower by role
 
 - Each player page has a new "Firepower by role" panel. It scores your damage and kills only against players who had the same job on the same side, so an anchor is judged against other anchors and a support player against other support players.

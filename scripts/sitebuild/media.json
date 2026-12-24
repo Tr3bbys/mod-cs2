@@ -31,6 +31,14 @@
       "cache": {
         "file": "music-maps.mp3",
         "credit": "Map theme music by AudioAtlant, from Pixabay"
+      },
+      "nightops": {
+        "file": "music-nightops.mp3",
+        "credit": "Night Ops theme music: Dark Electronic, from Pixabay"
+      },
+      "retro": {
+        "file": "music-retro.mp3",
+        "credit": "Retro theme music by BerryDeep, from Pixabay"
       }
     }
   },

@@ -1133,3 +1133,98 @@ html[data-theme="prohl"].boomon body { background-position: 0 0, left -4vw top 4
   .rolefire tr { border-top: 1px solid var(--edge); padding: .6rem 0; }
   .rolefire td { border: 0; padding: .2rem 0; }
 }
+
+/* A result badge (W, D or L) or match-type tag inside a heading keeps its own sharp text:
+   the heading's drop shadow made the letter look blurred (Treb, 24 Dec 2026). */
+h1 .badge, h1 .mtype { text-shadow: none; }
+
+/* ---- Night Ops: near-black and charcoal, crisp white text, electric teal for everything that matters.
+   Behind the page: the radar and contour picture, a faint tactical grid, and a slow radar sweep (Treb, 24 Dec 2026). ---- */
+html[data-theme="nightops"] {
+  --acc-rgb: 0, 229, 209; --cyan: #00E5D1; --cyan-deep: #00A89A;
+  --head: #FFFFFF; --head-rgb: 255, 255, 255;
+  --rust: #00E5D1; --rust-rgb: 0, 229, 209;
+  --pan-rgb: 22, 28, 31; --pan2-rgb: 8, 10, 11; --shade-rgb: 3, 4, 5; --bg-rgb: 5, 7, 8; --bg: #050708;
+  --panel-rgb: 13, 17, 19; --panel-solid: #0F1416;
+  --frame: #1E292D; --frame2: #26353A; --grid: #172024; --hdr1: #10161A; --hdr2: #07090B;
+  --card: #0E1315; --card2: #151C1F;
+  --text: #F4F8F9; --muted: #98A8AE; --steel: #D6E4E7;
+  --edge: rgba(0, 229, 209, .24); --edge-soft: rgba(0, 229, 209, .10); --glow: rgba(0, 229, 209, .45);
+}
+html[data-theme="nightops"] body {
+  background-image:
+    repeating-linear-gradient(0deg, rgba(0, 229, 209, .04) 0 1px, transparent 1px 64px),
+    repeating-linear-gradient(90deg, rgba(0, 229, 209, .04) 0 1px, transparent 1px 64px),
+    linear-gradient(180deg, rgba(5, 7, 8, .15), rgba(5, 7, 8, .55) 75%),
+    url("bg/nightops.jpg");
+  background-size: auto, auto, auto, cover;
+  background-position: 0 0, 0 0, 0 0, right center;
+  background-repeat: repeat, repeat, no-repeat, no-repeat;
+  background-attachment: fixed;
+  background-color: #050708;
+}
+/* The radar sweep turns slowly around the centre of the picture's radar, at the right-hand edge. */
+html[data-theme="nightops"] body::before {
+  inset: auto; width: 120vmin; height: 120vmin; left: calc(100vw - 2vh - 60vmin); top: calc(49vh - 60vmin); border-radius: 50%;
+  background: conic-gradient(from 0deg, transparent 0 290deg, rgba(0, 229, 209, .02) 300deg, rgba(0, 229, 209, .14) 360deg);
+  animation: nightsweep 10s linear infinite;
+}
+@keyframes nightsweep { to { transform: rotate(1turn); } }
+html[data-theme="nightops"] h1 { color: #FFFFFF; text-shadow: 0 0 22px rgba(0, 229, 209, .35); }
+html[data-theme="nightops"] h2 { color: #FFFFFF; }
+html[data-theme="nightops"] .tile .num, html[data-theme="nightops"] .overallnum { color: var(--cyan); }
+/* In place of the paint splatter: a thin teal line with range ticks under the menu. */
+html[data-theme="nightops"] header::after { height: 10px; bottom: -10px; box-shadow: none;
+  background: linear-gradient(90deg, transparent, rgba(0, 229, 209, .85) 20%, rgba(0, 229, 209, .85) 80%, transparent) center top / 100% 2px no-repeat,
+    repeating-linear-gradient(90deg, rgba(0, 229, 209, .4) 0 2px, transparent 2px 32px) center 2px / 100% 6px no-repeat; }
+
+/* ---- Retro: an 80s arcade night. A neon grid on some pages and a pixel sunset on others, scanlines
+   like an old screen, and pixel type for the big headings, all kept behind or above the stats so
+   they stay easy to read (Treb, 24 Dec 2026). ---- */
+@font-face { font-family: "Pixel"; src: url("fonts/pressstart2p.woff2") format("woff2"); font-display: swap; }
+html[data-theme="retro"] {
+  --acc-rgb: 255, 62, 165; --cyan: #FF3EA5; --cyan-deep: #B8216F;
+  --head: #FFE66D; --head-rgb: 255, 230, 109;
+  --rust: #22E6FF; --rust-rgb: 34, 230, 255;
+  --pan-rgb: 38, 16, 74; --pan2-rgb: 14, 5, 34; --shade-rgb: 8, 3, 22; --bg-rgb: 11, 4, 32; --bg: #0B0420;
+  --panel-rgb: 20, 9, 46; --panel-solid: #170A36;
+  --frame: #3A1C6E; --frame2: #4B2590; --grid: #2A1458; --hdr1: #1B0B3D; --hdr2: #0D0524;
+  --card: #150832; --card2: #1F0F46;
+  --text: #F7F0FF; --muted: #BBA8E2; --steel: #FFD6F1;
+}
+html[data-theme="retro"] body {
+  background-image: linear-gradient(180deg, rgba(8, 3, 22, .2), rgba(8, 3, 22, .45) 70%), url("bg/retro_1.jpg");
+  background-size: auto, cover; background-position: 0 0, center bottom; background-repeat: no-repeat;
+  background-attachment: fixed; background-color: #0B0420;
+}
+html[data-theme="retro"] body.v2 {
+  background-image: linear-gradient(180deg, rgba(8, 3, 22, .2), rgba(8, 3, 22, .45) 70%), url("bg/retro_2.jpg");
+}
+/* Scanlines, like an arcade screen. Behind the page only, so text stays sharp. */
+html[data-theme="retro"] body::after {
+  display: block; animation: none;
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, .25) 0 1px, transparent 1px 4px),
+    radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, .5));
+}
+/* Pixel type for the big headings only; stats and body text stay in the normal font. */
+html[data-theme="retro"] h1, html[data-theme="retro"] .brand {
+  font-family: "Pixel", "Oswald", monospace; font-weight: 400; letter-spacing: 0; line-height: 1.35;
+  color: #FFE66D; text-shadow: 3px 3px 0 #FF3EA5, 6px 6px 0 rgba(34, 230, 255, .55);
+}
+html[data-theme="retro"] h1 { font-size: clamp(1.3rem, 3.6vw, 2.2rem); }
+html[data-theme="retro"] .hero h1 { font-size: clamp(1.4rem, 4vw, 2.4rem); }
+html[data-theme="retro"] h2 { font-family: "Pixel", "Oswald", monospace; font-weight: 400; letter-spacing: 0;
+  font-size: clamp(.85rem, 2.2vw, 1.05rem); line-height: 1.5; color: #22E6FF; text-shadow: 2px 2px 0 rgba(255, 62, 165, .6); }
+html[data-theme="retro"] h1 .badge, html[data-theme="retro"] h1 .mtype { font-family: "Oswald", "Inter", sans-serif; }
+html[data-theme="retro"] .tile .num, html[data-theme="retro"] .overallnum { color: #FFE66D; text-shadow: 0 0 12px rgba(255, 230, 109, .35); }
+/* In place of the paint splatter: a neon line, pink to yellow to cyan. */
+html[data-theme="retro"] header::after { height: 3px; bottom: -3px;
+  background: linear-gradient(90deg, #FF3EA5, #FFE66D 50%, #22E6FF);
+  box-shadow: 0 0 12px rgba(255, 62, 165, .7), 0 0 24px rgba(34, 230, 255, .35); }
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme="nightops"] body::before { animation: none; }
+}
+@media (max-width: 600px) {
+  html[data-theme="nightops"] body, html[data-theme="retro"] body { background-attachment: scroll; }
+}

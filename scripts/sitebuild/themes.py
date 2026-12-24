@@ -1,4 +1,5 @@
-"""Site themes: Dust2 (the default) plus a theme per map and a dark, gritty Pro-HL one. A theme only
+"""Site themes: Dust2 (the default) plus a theme per map and a dark, gritty Pro-HL one, plus
+Night Ops (near-black with electric teal) and Retro (80s arcade). A theme only
 changes colours and the background picture; it's picked from the header and remembered in the
 browser (localStorage), so each visitor keeps their own choice."""
 from __future__ import annotations
@@ -13,6 +14,8 @@ THEMES = [
     ("anubis", "Anubis"),
     ("cache", "Cache"),
     ("prohl", "Pro-HL"),
+    ("nightops", "Night Ops"),
+    ("retro", "Retro"),
 ]
 
 # Runs in <head> before the page draws, so a saved theme shows straight away with no flash of Dust2.
