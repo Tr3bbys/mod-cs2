@@ -6,6 +6,11 @@ chance of a MOD win, are shown as rough guides and explain how they're worked ou
 
 ## 24 Dec 2026
 
+### Gaming setups
+
+- Each player page now shows that player's gaming setup in his colours, at the right of the Playing style card.
+- The shirts on the player pages now have a glossy shine that sweeps across them every few seconds, faster when you hover over the card.
+
 ### Latest match card
 
 - The Latest match card on the home page now shows the game's star rating, the average Premier bar for both teams and MOD's chance of winning going in, the same as the match page.

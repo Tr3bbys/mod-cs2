@@ -1293,3 +1293,27 @@ html[data-theme="inferno"] body::after {
 /* Latest match card: stars under the score, strength bar above the button (Treb, 24 Dec 2026) */
 .lateststars { margin: .15rem 0 .2rem; font-size: 1.1rem; }
 .latestcard .vsbar { margin: .5rem 0 .9rem; }
+/* Gaming setup picture at the right of the Playing style card, under the signature (Treb, 24 Dec 2026) */
+.stylecard .setup { position: relative; z-index: 1; margin-left: auto; margin-right: 3.2rem; align-self: center;
+  width: 220px; height: auto; max-height: 200px; max-width: 34%;
+  object-fit: contain; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .55)); transition: transform .3s ease; }
+.stylecard .setup:hover { transform: translateY(-4px) scale(1.03); }
+@media (max-width: 720px) {
+  .stylecard { flex-wrap: wrap; }
+  .stylecard .setup { margin: .4rem auto 0; height: auto; width: 100%; max-width: 300px; max-height: 190px; }
+}
+@media (prefers-reduced-motion: reduce) { .stylecard .setup { transition: none; } }
+/* Glossy shirt: a shine sweeps across every few seconds, cut to the shirt's shape (Treb, 24 Dec 2026) */
+.shirtwrap { position: relative; display: inline-block; flex: none; line-height: 0; }
+.shirtwrap::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(105deg, transparent 43%, rgba(255, 255, 255, .12) 46%, rgba(255, 255, 255, .75) 49%,
+    rgba(255, 255, 255, .12) 52%, transparent 55%) no-repeat;
+  background-size: 300% 100%; background-position: 100% 0;
+  -webkit-mask: var(--shirt) center / contain no-repeat; mask: var(--shirt) center / contain no-repeat;
+  mix-blend-mode: screen; animation: shirtshine 6s ease-in-out infinite; }
+@keyframes shirtshine { 0%, 60% { background-position: 100% 0; } 100% { background-position: 0% 0; } }
+.stylecard:hover .shirtwrap::after { animation-duration: 2.4s; }
+@media (max-width: 720px) { .stylecard .setup { margin-right: auto; } }
+@media (prefers-reduced-motion: reduce) { .shirtwrap::after { animation: none; opacity: 0; } }
+/* Signature in front of the setup picture, so the pictures can all be one size (Treb, 24 Dec 2026) */
+.stylecard .sig { z-index: 2; pointer-events: none; }

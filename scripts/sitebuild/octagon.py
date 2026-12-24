@@ -19,6 +19,9 @@ from pathlib import Path
 from . import insights, reportcard, roles
 from .data import Match
 
+# Each player's gaming setup picture, shown in his Playing style card (Treb, 24 Dec 2026).
+SETUPS_DIR = Path(__file__).resolve().parent / "assets" / "setups"
+
 PKG = Path(__file__).resolve().parent
 ORDER = ["Firepower", "Aim", "Opening duels", "Trading", "Staying alive", "Utility"]
 # Roles the team gives a player, shown beside what the demos show. Set by the team, not measured.
@@ -210,6 +213,15 @@ def signature(player: dict) -> str:
     return SIGNATURES.get(player["slug"], player["name"].replace("\u272a", "").strip())
 
 
+def _setup_img(player: dict) -> str:
+    """His gaming setup picture, or nothing if there isn't one."""
+    slug = player["slug"]
+    if not (SETUPS_DIR / f"{slug}.webp").exists():
+        return ""
+    return (f'<img class="setup" src="../assets/setups/{escape(slug)}.webp" '
+            f'alt="{escape(player["name"])}\'s gaming setup" loading="lazy">')
+
+
 def section_html(player: dict, matches: list[Match], team_matches: list[Match], roster: list[dict],
                  leetify: str | None = None, steam: str | None = None, faceit: str | None = None,
                  cs2tracker: str | None = None) -> str:
@@ -295,10 +307,11 @@ def section_html(player: dict, matches: list[Match], team_matches: list[Match], 
                       f'Team: {tw} of {tt} ({round(100 * tw / tt)}%).</p>')
         style_html = (f'<div class="stylecard pc-{escape(player["slug"])}">'
                       f'<span class="sig" aria-hidden="true">{escape(signature(player))}</span>'
+                      f'<span class="shirtwrap" style="--shirt: url(\'../assets/shirts/{escape(player["slug"])}.webp\')">'
                       f'<img class="shirt" src="../assets/shirts/{escape(player["slug"])}.webp" '
-                      f'alt="{escape(player["name"])} MOD shirt" loading="lazy"><div><h3>Playing style</h3>{sides}'
+                      f'alt="{escape(player["name"])} MOD shirt" loading="lazy"></span><div><h3>Playing style</h3>{sides}'
                       f'<p class="fit">Matches or beats the goal on <b class="fitn">{fit(default) if default else ""}</b> '
-                      'attributes</p></div></div>')
+                      'attributes</p></div>' + _setup_img(player) + '</div>')
     # Profile links as logo buttons, all one size, coloured by the theme (Treb, 24 Dec 2026).
     btns = "".join(
         f'<a class="linkbtn" href="{escape(url)}" target="_blank" rel="noopener" title="{alt} profile">'
