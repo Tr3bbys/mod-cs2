@@ -495,7 +495,9 @@ nav a[class^="pc-"]::after { background: rgb(var(--pc)); box-shadow: 0 0 8px rgb
 
 /* Clubhouse Stats */
 .clubcards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
-.clubcard { background: var(--surface, var(--panel-solid)); border: 1px solid var(--grid); border-radius: 8px; padding: 10px 14px; }
+.clubcard { background: var(--surface, var(--panel-solid)); border: 1px solid var(--grid); border-radius: 8px; padding: 10px 14px; transition: border-color .2s ease, box-shadow .2s ease; }
+/* Each card lights up in its player's colour, like the form cards (Treb, 24 Dec 2026). */
+.clubcard:hover, .clubcard:focus-within { border-color: rgb(var(--pc)); box-shadow: 0 0 18px rgba(var(--pc), .35); }
 .clubcard h3 { margin: 4px 0 6px; }
 .clubcard ul { margin: 0; padding-left: 18px; }
 .clubgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px; }
@@ -617,10 +619,10 @@ body.bg-dust2_3 { background-image: linear-gradient(180deg, rgba(var(--shade-rgb
 .attrs .attrhead h2 { margin: 0; }
 .goalpick { font-size: .9rem; color: var(--muted); }
 .goalpick select { background: var(--panel-solid); color: var(--text); border: 1px solid var(--edge); border-radius: 6px; padding: .25rem .4rem; font: inherit; }
-a.leetify { margin-left: auto; padding: .35rem .8rem; border: 1px solid var(--edge); border-radius: 999px; text-decoration: none; font-weight: 700; font-size: .9rem; }
-a.leetify::after { content: " \2197"; }
-a.leetify:hover { background: var(--inset); }
-a.leetify + a.steamlink, a.steamlink + a.steamlink { margin-left: .5rem; }
+.linkbtns { margin-left: auto; display: flex; flex-wrap: wrap; gap: .5rem; }
+a.linkbtn { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; width: 132px; height: 42px; padding: 0 .8rem; background: var(--panel-solid); border: 1px solid var(--edge); border-radius: 12px; transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease; }
+a.linkbtn:hover, a.linkbtn:focus-visible { transform: scale(1.05); border-color: var(--cyan); box-shadow: 0 4px 14px var(--glow); }
+a.linkbtn img { display: block; max-width: 100%; max-height: 22px; width: auto; height: auto; }
 .attrgrid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(220px, 1fr); gap: 1rem 2rem; align-items: center; margin-top: .6rem; }
 @media (max-width: 720px) { .attrgrid { grid-template-columns: 1fr; } }
 svg.octagon { width: 100%; max-width: 540px; display: block; margin: 0 auto; overflow: visible; }
@@ -693,7 +695,7 @@ td { font-variant-numeric: tabular-nums; }
 .stylecard .fit { margin: .4rem 0 0; }
 .goalpick { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .5rem; max-width: 100%; }
 .goalpick select { max-width: 100%; min-width: 0; }
-@media (max-width: 720px) { a.leetify { margin-left: 0; } .stylecard .shirt { width: 72px; } }
+@media (max-width: 720px) { .linkbtns { margin-left: 0; } .stylecard .shirt { width: 72px; } }
 @media (max-width: 720px) { .octagon .olabel { font-size: 17px; } }
 .teamrole { flex-basis: 100%; font-size: .85rem; color: var(--steel); padding-left: .2rem; }
 .teamrole b { font-size: .95rem; color: var(--head); }
@@ -1111,3 +1113,23 @@ html[data-theme="prohl"].boomon body { background-position: 0 0, left -4vw top 4
 
 /* Win rate by the other team's rating (home page): keep the bars a sensible size on desktop. */
 .oppbands { max-width: 560px; }
+
+/* Firepower by role: scored against players in the same job (Treb, 24 Dec 2026). */
+.rolefire { background: var(--panel-solid); border: 1px solid var(--edge); border-radius: 14px; padding: 1.2rem 1.4rem; margin: 1.5rem 0; }
+.rolefire h2 { margin-top: 0; }
+.rolefire .rf-head { display: flex; gap: 1.5rem; flex-wrap: wrap; margin: .8rem 0 1rem; }
+.rolefire .rf-head div { flex: 1; min-width: 0; border: 1px solid var(--edge); border-radius: 12px; padding: .7rem 1rem; }
+.rolefire .rf-head b { font-size: 1.8rem; display: block; }
+.rolefire table { width: 100%; border-collapse: collapse; }
+.rolefire td { padding: .55rem .4rem; border-top: 1px solid var(--edge); vertical-align: middle; overflow-wrap: anywhere; }
+.rolefire small { display: block; opacity: .7; }
+.rolefire .rf-note { font-size: .85rem; opacity: .8; }
+.rf-bar { display: inline-block; width: 120px; max-width: 60%; height: 8px; border-radius: 4px; background: rgba(255,255,255,.1); margin-right: .6rem; vertical-align: middle; }
+.rf-bar span { display: block; height: 100%; border-radius: 4px; background: rgb(var(--pc)); }
+.rf-few { opacity: .6; font-size: .85rem; }
+@media (max-width: 700px) {
+  .rolefire { padding: 1rem; }
+  .rolefire table, .rolefire tbody, .rolefire tr, .rolefire td { display: block; width: auto; }
+  .rolefire tr { border-top: 1px solid var(--edge); padding: .6rem 0; }
+  .rolefire td { border: 0; padding: .2rem 0; }
+}

@@ -10,7 +10,7 @@ from pathlib import Path
 
 import markdown as md_lib
 
-from . import blog, intro, pagehead, teamlock, octagon, themes, callertools, clips, clubhouse, deathmaps, playbook, charts, insights, matchlog, media, reportcard, roles
+from . import blog, intro, rolefire, pagehead, teamlock, octagon, themes, callertools, clips, clubhouse, deathmaps, playbook, charts, insights, matchlog, media, reportcard, roles
 from .data import (Match, match_label, match_type, motm, player_games, player_rows, player_totals,
                    roster_sid_names, team_record)
 from .privacy import (all_opponent_names, all_stand_in_names, display_name, opponent_map,
@@ -1404,6 +1404,7 @@ def render_player(player: dict, team_matches: list[Match], profile_md: str,
         + octagon.section_html(player, matches, team_matches, roster, LEETIFY.get(player["slug"]),
                                STEAM.get(player["slug"]), FACEIT.get(player["slug"]),
                                CS2TRACKER.get(player["slug"]))
+        + rolefire.section_html(player, matches, team_matches, roster)
         # His own About section and posts, written by him and approved by Treb.
         + blog.profile_html(player, "../", blog_dir, _fold)
         + _player_card_html(player, matches, t, kd)

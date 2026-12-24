@@ -6,6 +6,21 @@ rough guide and explains how it's worked out.
 
 ## 24 Dec 2026
 
+### Firepower by role
+
+- Each player page has a new "Firepower by role" panel. It scores your damage and kills only against players who had the same job on the same side, so an anchor is judged against other anchors and a support player against other support players.
+- The report card Firepower score stays as it was, shown next to the new one so you can compare them.
+- Each role shows your damage and kills a round beside a typical player in that role. Fewer than 5 games in a role is too few to judge, and fewer than 20 is a guide only.
+- Small fix: the goal list now spells "Typical AWPer" correctly.
+
+### Clubhouse cards in player colours
+
+- On the Clubhouse page, each card under "How each of us plays" now lights up in that player's colour when you point at it or tap it, the same as the form cards on the home page.
+
+### Logo buttons for profile links
+
+- The Leetify, Steam, FACEIT and CS2Tracker links on each player page are now logo buttons, all the same size, in the colours of whichever theme you've picked.
+
 ### FACEIT and CS2Tracker profiles
 
 - Each player page now has links to his FACEIT and CS2Tracker profiles, next to the Leetify and Steam links.

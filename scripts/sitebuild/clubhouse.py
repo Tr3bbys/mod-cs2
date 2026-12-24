@@ -409,7 +409,7 @@ def body(matches: list[Match], roster: list[dict]) -> str:
         name = _short(p["name"])
         txt = ("".join(f"<li>{escape(l)}.</li>" for l in lines) if lines
                 else "<li>Close to our average on every measure here.</li>")
-        cards.append(f'<div class="clubcard"><h3 class="clubname">{_logo(p["slug"], "")}'
+        cards.append(f'<div class="clubcard pc-{p["slug"]}"><h3 class="clubname">{_logo(p["slug"], "")}'
                      f'<a class="pc-{p["slug"]}" href="players/{p["slug"]}.html">{escape(name)}</a></h3>'
                      f'<ul>{txt}</ul></div>')
     intro = pagehead.page_head("Clubhouse", "clubhouse", (

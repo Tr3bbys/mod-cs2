@@ -76,7 +76,7 @@ def goals(matches: list[Match], roster: list[dict]) -> dict[str, dict]:
 
 
 def _role_label(side: str, role: str) -> str:
-    return f"Typical {role.lower()} ({side} side)"
+    return f"Typical {role if role == 'AWPer' else role.lower()} ({side} side)"
 
 
 def role_goals(matches: list[Match], roster: list[dict]) -> dict[str, dict]:
@@ -299,17 +299,13 @@ def section_html(player: dict, matches: list[Match], team_matches: list[Match], 
                       f'alt="{escape(player["name"])} MOD shirt" loading="lazy"><div><h3>Playing style</h3>{sides}'
                       f'<p class="fit">Matches or beats the goal on <b class="fitn">{fit(default) if default else ""}</b> '
                       'attributes</p></div></div>')
-    link = (f'<a class="leetify" href="{escape(leetify)}" target="_blank" rel="noopener">Leetify profile</a>'
-            if leetify else "")
-    if steam:
-        link += (f'<a class="leetify steamlink" href="{escape(steam)}" target="_blank" rel="noopener">'
-                 'Steam profile</a>')
-    if faceit:
-        link += (f'<a class="leetify steamlink" href="{escape(faceit)}" target="_blank" rel="noopener">'
-                 'FACEIT profile</a>')
-    if cs2tracker:
-        link += (f'<a class="leetify steamlink" href="{escape(cs2tracker)}" target="_blank" rel="noopener">'
-                 'CS2Tracker profile</a>')
+    # Profile links as logo buttons, all one size, coloured by the theme (Treb, 24 Dec 2026).
+    btns = "".join(
+        f'<a class="linkbtn" href="{escape(url)}" target="_blank" rel="noopener" title="{alt} profile">'
+        f'<img src="../assets/links/{logo}.png" alt="{alt} profile" loading="lazy"></a>'
+        for logo, alt, url in (("leetify", "Leetify", leetify), ("steam", "Steam", steam),
+                               ("faceit", "FACEIT", faceit), ("cs2tracker", "CS2Tracker", cs2tracker)) if url)
+    link = f'<span class="linkbtns">{btns}</span>' if btns else ""
     return (
         '<section class="attrs"><div class="attrhead"><h2>Attributes</h2>'
         f'<label class="goalpick">Compare with <select>{opts}</select></label>'
