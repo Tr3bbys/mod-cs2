@@ -19,7 +19,7 @@ from . import blog
 
 LOCK_SALT = "mod-pro-hl-lock-v1"
 LOCK_ROUNDS = 300_000
-TEAM_PAGES = ("caller.html", "practice.html")
+TEAM_PAGES = ("caller.html", "practice.html", "playbook.html")
 LOCKED_DESC = "Team only. Enter the team code to open this page."
 
 

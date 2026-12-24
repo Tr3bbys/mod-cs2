@@ -6,6 +6,10 @@ chance of a MOD win, are shown as rough guides and explain how they're worked ou
 
 ## 24 Dec 2026
 
+### Playbook
+
+- A new Playbook page in the Team menu, for our plays map by map. Like Caller and Practice it needs the team code. It's empty for now; the first plays are coming soon.
+
 ### Something rare
 
 - Every now and then the home page intro plays something different. Keep an eye out for it.

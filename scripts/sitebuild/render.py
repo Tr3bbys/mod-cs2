@@ -110,8 +110,8 @@ SITE_DESC = "MOD's CS2 matches, broken down from the demos: results, player stat
 
 
 # A different CS2 picture behind each page, all in the Dust2 tones (sitebuild/assets/bg).
-PAGE_BG = {"What's new": "dust2_1", "Caller": "mirage", "Clubhouse Stats": "inferno", "Practice": "ancient", "Help": "nuke"}
-VARIANTS = {"Home": 1, "What's new": 2, "Caller": 3, "Clubhouse Stats": 1, "Practice": 2, "Help": 3,
+PAGE_BG = {"What's new": "dust2_1", "Caller": "mirage", "Clubhouse Stats": "inferno", "Practice": "ancient", "Help": "nuke", "Playbook": "mirage_2"}
+VARIANTS = {"Home": 1, "What's new": 2, "Caller": 3, "Clubhouse Stats": 1, "Practice": 2, "Help": 3, "Playbook": 3,
             "Treb": 1, "Sy ✪": 2, "rosso": 3, "dP^": 1, "SandZ": 2}
 # Dust2 theme: the picture behind each player page. Every other page takes one of the Dust2 pictures in turn.
 PLAYER_BG = {"sy": "dust2_2", "dp": "dust2_3", "treb": "dust2_1"}
@@ -164,6 +164,7 @@ def _shell(title: str, body: str, roster: list[dict], base: str, desc: str | Non
              f'{ic("team")}Team</button><div class="navmenu">'
              f'<a href="{base}caller.html">{ic("caller")}Caller</a>'
              f'<a href="{base}practice.html">{ic("practice")}Practice</a>'
+             f'<a href="{base}playbook.html">{ic("playbook")}Playbook</a>'
              f'<a class="navwrite" href="{base}write.html">{ic("write")}Write a post</a></div></div>',
              f'<a href="{base}index.html#matches">{ic("matches")}Matches</a>',
              f'<a href="{base}help.html">{ic("help")}Help</a>']
@@ -2016,6 +2017,13 @@ def render_practice(matches: list[Match], roster: list[dict], team_md: str, call
     return _shell("Practice", body, roster, "", "What MOD is practising: each player's focus, the team list and the map plans.")
 
 
+def render_playbook(roster: list[dict]) -> str:
+    """Team only: the plays we draw up, map by map (Treb, 24 Dec 2026). Blank until the first boards go in."""
+    body = (pagehead.page_head("Playbook", "playbook", "<p>Our plays, drawn up map by map.</p>")
+            + "<section><h2>Nothing here yet</h2><p>The first plays are on their way.</p></section>")
+    return _shell("Playbook", body, roster, "", "MOD's plays, map by map.")
+
+
 def render_help(roster: list[dict], matches: list[Match] | None = None) -> str:
     """Plain explanations of every number and label on the site."""
     defs = (matches[-1].summary.get("definitions") or {}) if matches else {}
@@ -2094,7 +2102,7 @@ def render_help(roster: list[dict], matches: list[Match] | None = None) -> str:
         ("Written by AI", "Coach's notes, reviews, caller's views and practice focuses are written by AI from the "
                           "demos, and can get things wrong. The numbers are counted straight from the demos."),
         ("Opponents", "Shown as Opponent 1 to 5. Their names stay off the site."),
-        ("Team menu", "Caller, Practice and Write a post are in the Team menu. Caller and Practice are for the team "
+        ("Team menu", "Caller, Practice, Playbook and Write a post are in the Team menu. Caller, Practice and Playbook are for the team "
                       "only: enter the team code once on each device to open them. Ask the admin for the code."),
         ("Player blogs", "Each player can write an About section and posts on their own page. Tap Write a post, "
                          "enter the team code, write it and send it to the admin. It goes live once they approve it. "
