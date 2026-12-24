@@ -136,3 +136,8 @@ def lock_site(out: Path, code: str) -> None:
         iv, ct = _encrypt(payload, code)
         js.with_suffix(".txt").write_text(f"{iv}.{ct}", encoding="utf-8")
         js.unlink()
+    # Playbook boards: the picture itself is scrambled, so it only opens with the team code.
+    for pic in sorted((out / "assets" / "playbook").glob("*.webp")):
+        iv, ct = _encrypt("data:image/webp;base64," + base64.b64encode(pic.read_bytes()).decode(), code)
+        pic.with_suffix(".txt").write_text(f"{iv}.{ct}", encoding="utf-8")
+        pic.unlink()

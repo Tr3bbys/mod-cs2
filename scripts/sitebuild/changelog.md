@@ -8,7 +8,7 @@ chance of a MOD win, are shown as rough guides and explain how they're worked ou
 
 ### Playbook
 
-- A new Playbook page in the Team menu, for our plays map by map. Like Caller and Practice it needs the team code. It's empty for now; the first plays are coming soon.
+- A new Playbook page in the Team menu, for our plays map by map. Like Caller and Practice it needs the team code. The first plays are on it now, each drawn up step by step. Tap a board to see it full size.
 
 ### Something rare
 
