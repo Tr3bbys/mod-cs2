@@ -13,7 +13,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from sitebuild import blog, callertools, playbook, render, teamlock  # noqa: E402
+from sitebuild import blog, callertools, playbook, profilecheck, render, teamlock, winpredict  # noqa: E402
 from sitebuild.data import load_matches, load_notes, load_roster, load_solo, roster_sid_names  # noqa: E402
 from sitebuild.privacy import all_opponent_names, all_stand_in_names, leak_check  # noqa: E402
 
@@ -90,13 +90,14 @@ def build(root: Path, out: Path) -> list[str]:
             _write(out / "players" / p["slug"] / "posts" / f"{post.folder}.html",
                    render.render_post(p, post, roster))
     sids = roster_sid_names(roster)
+    preds = winpredict.predictions(matches)
     for i, m in enumerate(matches, 1):
         review = m.review_path.read_text(encoding="utf-8") if m.review_path else None
         _write(out / "matches" / f"{m.match_id}.html",
                render.render_match(m, roster, review, number=i,
                                    other_opponents=all_opponent_names(matches + solo_all),
                                    other_stand_ins=all_stand_in_names(matches + solo_all, sids),
-                                   notes=notes))
+                                   notes=notes, prediction=preds.get(m.match_id)))
 
     everyone = matches + solo_all
     for m in solo_all:
@@ -151,6 +152,15 @@ def main() -> int:
             print(f"  {p}")
         return 1
     print(f"Built {pages} pages, privacy check clean")
+    # A warning, not a stop: profile text left behind after new demos were added.
+    stale = profilecheck.stale_profiles(root, load_matches(root / "reports"),
+                                        load_roster(root / "team.json"))
+    if stale:
+        print("WARNING: these profiles need rewriting for the new games:")
+        for s in stale:
+            print(f"  {s}")
+    else:
+        print("Profiles up to date")
     return 0
 
 

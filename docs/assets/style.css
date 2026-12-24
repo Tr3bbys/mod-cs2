@@ -1264,3 +1264,29 @@ html[data-theme="inferno"] body::after {
   body::after, html[data-theme="inferno"] body::after, html[data-theme="retro"] body::after,
   html:not([data-theme="prohl"]):not([data-theme="retro"]) body::after { animation: none; }
 }
+
+/* How competitive a game was: 1 to 5 stars in the theme's accent, the rest dimmed (Treb, 24 Dec 2026). */
+.stars { color: var(--cyan); letter-spacing: .08em; white-space: nowrap; font-size: .95rem; text-shadow: 0 0 8px var(--glow); }
+.stars i { font-style: normal; color: rgba(255, 255, 255, .18); text-shadow: none; }
+.howclose { margin: .2rem 0 .4rem; }
+.howclose .stars { margin-right: .4rem; }
+
+/* Match header: MOD against the opponents' average Premier (Treb, 24 Dec 2026) */
+.vsbar { margin: .4rem 0 .6rem; max-width: 30rem; }
+.vsrow { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; font-size: .92rem; }
+.vsrow b { color: var(--cyan); }
+.vstitle { font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; opacity: .7; text-align: center; }
+.vstrack { position: relative; height: 10px; margin: .3rem 0 .2rem; border-radius: 5px;
+  background: rgba(255, 255, 255, .1); overflow: hidden; }
+.vsfill { position: absolute; top: 0; bottom: 0; }
+.vsfill.mod { right: 50%; border-radius: 5px 0 0 5px; background: var(--cyan); box-shadow: 0 0 8px var(--glow); }
+.vsfill.opp { left: 50%; border-radius: 0 5px 5px 0; background: rgba(255, 255, 255, .55); }
+.vsmid { position: absolute; left: 50%; top: -2px; bottom: -2px; width: 2px; margin-left: -1px; background: rgba(255, 255, 255, .8); }
+.vscap { font-size: .8rem; text-align: center; opacity: .8; }
+@media (max-width: 600px) { .vstitle { font-size: .62rem; letter-spacing: .04em; } }
+.vschance { font-size: .85rem; text-align: center; margin-top: .25rem; }
+.vschance b { color: var(--cyan); }
+.upset { display: inline-block; margin-left: .35rem; padding: 0 .4rem; border-radius: 4px; font-size: .72rem;
+  font-weight: 700; letter-spacing: .05em; text-transform: uppercase; vertical-align: 1px; }
+.upset.win { background: #2FBF71; color: #08140D; }
+.upset.loss { background: #E5534B; color: #1A0706; }

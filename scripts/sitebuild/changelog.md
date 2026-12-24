@@ -1,10 +1,16 @@
 # What's new
 
 Every change to the site, newest first. All stats are counted from our demos.
-The one estimate on the site, the Premier "plays like" figure, is shown as a
-rough guide and explains how it's worked out.
+The two estimates on the site, the Premier "plays like" figure and a match's
+chance of a MOD win, are shown as rough guides and explain how they're worked out.
 
 ## 24 Dec 2026
+
+### How competitive, team strength and win chance
+
+- Every game now has a star rating for how competitive it was, from 1 star (one-sided) to 5 stars (very close). It sits under the score in the match lists, and the match page says why: how close the final score was, overtime, how often the lead changed hands and whether either side ever got far ahead.
+- On each match page, the lobby strength sentence is replaced by a bar: MOD's average Premier on the left, the opponents' on the right, filling from the middle towards the stronger team.
+- Under the bar is MOD's chance of winning going in. It is learned from how MOD has done against stronger and weaker teams in our other games, never the game itself, so it is a fair before-the-game guess. It is a guide only and will sharpen as we add games. A win we weren't expected to get is marked Upset, and a loss we were expected to win is marked Shock loss.
 
 ### Kill feed weapons
 

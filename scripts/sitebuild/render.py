@@ -10,7 +10,7 @@ from pathlib import Path
 
 import markdown as md_lib
 
-from . import blog, intro, rolefire, pagehead, teamlock, octagon, themes, callertools, clips, clubhouse, deathmaps, playbook, charts, insights, matchlog, media, reportcard, roles
+from . import blog, closeness, intro, rolefire, pagehead, teamlock, octagon, themes, callertools, clips, clubhouse, deathmaps, playbook, charts, insights, matchlog, media, reportcard, roles
 from .data import (Match, match_label, match_type, motm, player_games, player_rows, player_totals,
                    roster_sid_names, team_record)
 from .privacy import (all_opponent_names, all_stand_in_names, display_name, opponent_map,
@@ -991,7 +991,7 @@ def render_home(matches: list[Match], roster: list[dict], team_md: str,
             _map_visual(m.map, "thumb", "", maps),
             f'<a href="matches/{m.match_id}.html">Match {i}: {escape(map_label(m.map))}</a>'
             f'<br><span class="small">{_when(m)}</span> {_type_badge(m, roster)}',
-            f'{s["my_team"]}-{s["opponents"]} {_result_badge(m)}',
+            f'{s["my_team"]}-{s["opponents"]} {_result_badge(m)}<br>{closeness.stars_html(m)}',
             _motm_text(m, sids),
         ])
     body = (
@@ -1248,6 +1248,46 @@ def _lobby_html(player: dict, matches: list[Match]) -> str:
                      [["Easier half"] + line(easy), ["Tougher half"] + line(hard)])
             + _sample_note(half, "games in each half")
             + "</section>")
+
+
+# A gap this big or more fills one half of the strength bar (the biggest seen so far is about 4,500).
+BAR_FULL_GAP = 3000
+
+
+def _strength_bar(lob: dict, prediction: dict | None = None) -> str:
+    """Match header: MOD's average Premier against the opponents', as a bar that fills from
+    the middle towards the stronger team. Falls back to one line if a side had nobody rated."""
+    if not lob["mod"] or not lob["opp"]:
+        return (f'<p>Average Premier going in: {lob["all"]:,} '
+                f'({lob["rated"]} of 10 rated).</p>')
+    gap = lob["opp"] - lob["mod"]
+    pct = min(abs(gap) / BAR_FULL_GAP, 1) * 50
+    side = "opp" if gap > 0 else "mod"
+    cap = ("Level" if gap == 0 else
+           f'{"Opponents" if gap > 0 else "MOD"} {abs(gap):,} higher')
+    rated = "" if lob["rated"] == 10 else f' ({lob["rated"]} of 10 rated)'
+    label = (f'Average Premier going in: MOD {lob["mod"]:,}, opponents {lob["opp"]:,}. '
+             f'{cap}.{rated}')
+    return (f'<div class="vsbar" role="img" aria-label="{label}" title="{label}">'
+            f'<div class="vsrow"><span>MOD <b>{lob["mod"]:,}</b></span>'
+            f'<span class="vstitle">Average Premier</span>'
+            f'<span><b>{lob["opp"]:,}</b> Opponents</span></div>'
+            f'<div class="vstrack"><span class="vsfill {side}" style="width:{pct:.0f}%"></span>'
+            f'<i class="vsmid"></i></div>'
+            f'<div class="vscap">{cap}{rated}</div>' + _chance_html(prediction) + '</div>')
+
+
+def _chance_html(pred: dict | None) -> str:
+    """Under the strength bar: MOD's chance of winning going in (winpredict), and a tag
+    when the result went the other way."""
+    if not pred:
+        return ""
+    tag = (f' <span class="upset {"win" if pred["tag"] == "Upset" else "loss"}">{pred["tag"]}</span>'
+           if pred["tag"] else "")
+    how = (f'Learned from how MOD did against stronger and weaker teams in its other '
+           f'{pred["games"]} rated games, never this one. A guide only.')
+    return (f'<div class="vschance" title="{how}">Chance of a MOD win going in: '
+            f'<b>{pred["pct"]}%</b>{tag}</div>')
 
 
 def _prem_cell(m: Match, ids) -> str:
@@ -1641,7 +1681,8 @@ def _review_html(match: Match, roster: list[dict], review_md: str | None, scrub)
 
 def render_match(match: Match, roster: list[dict], review_md: str | None,
                  number: int | None = None, other_opponents: set[str] | None = None,
-                 other_stand_ins: set[str] | None = None, notes: dict | None = None) -> str:
+                 other_stand_ins: set[str] | None = None, notes: dict | None = None,
+                 prediction: dict | None = None) -> str:
     notes = notes or {}
     s = match.summary
     sids = roster_sid_names(roster)
@@ -1665,6 +1706,7 @@ def render_match(match: Match, roster: list[dict], review_md: str | None,
            'never in MOD\'s numbers. Everyone else in the server is kept anonymous.</p>' if owner else "")
         + f'<p>{side} started on {escape(s["started_as"])}. Halves: '
         f'{hs["first_half"][0]}-{hs["first_half"][1]}, {hs["second_half"][0]}-{hs["second_half"][1]}.</p>'
+        + closeness.note_html(match)
     )
     if not match.is_solo:  # only MOD players can win it, so it means nothing in a solo game
         head += (f'<p class="motm" title="{escape(MOTM_RULE)}">Man of the match: '
@@ -1674,8 +1716,7 @@ def render_match(match: Match, roster: list[dict], review_md: str | None,
         head += f"<p>Caller: {escape(caller) if caller else 'not recorded'}.</p>"
     lob = insights.lobby_strength(match)
     if lob:
-        head += (f'<p>Lobby strength: average Premier {lob["all"]:,} ({lob["rated"]} of 10 rated). '
-                 f'MOD {lob["mod"]:,}' + (f', opponents {lob["opp"]:,}' if lob["opp"] else "") + ".</p>")
+        head += _strength_bar(lob, prediction)
     if s.get("disconnects"):
         dc = ", ".join(f'{escape(names.get(d["player"], "a player"))} (round {d["round"]})'
                        for d in s["disconnects"])
