@@ -6,6 +6,16 @@ chance of a MOD win, are shown as rough guides and explain how they're worked ou
 
 ## 27 Dec 2026
 
+### Three new games from 27 December
+
+- **Three games are in**, matches 46 to 48: Inferno 13-6, Dust2 10-13 and Ancient 13-8. That's 2 wins from 3, and our record is now 27-21.
+- **Three of us played** (Sy, dP^ and Treb) with two stand-ins.
+- **dP^ called all three**, his first games calling: 2-1, with 57% of rounds won.
+- **Ancient was played on 131 ping** by all three of us, and we still won it 13-8, with every T round we planted won.
+- **Sy was the best player in the server on Inferno**, with 134.7 ADR.
+- **Dust2 was close**: level five times and lost by three. It's our second loss there, now 6-2.
+- **Each game has a full review**, and the stats on the player pages and the team numbers now cover all 48 games.
+
 ### Four new games from 26 December
 
 - **Four games are in**, matches 42 to 45: Dust2 13-6, Anubis 6-13, Mirage 8-13 and Dust2 11-13. That's 1 win from 4, and our record is now 25-20.
