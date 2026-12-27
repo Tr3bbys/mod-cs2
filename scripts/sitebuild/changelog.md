@@ -4,6 +4,16 @@ Every change to the site, newest first. All stats are counted from our demos.
 The two estimates on the site, the Premier "plays like" figure and a match's
 chance of a MOD win, are shown as rough guides and explain how they're worked out.
 
+## 27 Dec 2026
+
+### Four new games from 26 December
+
+- **Four games are in**, matches 42 to 45: Dust2 13-6, Anubis 6-13, Mirage 8-13 and Dust2 11-13. That's 1 win from 4, and our record is now 25-20.
+- **All four were Part MOD games**, four of us with a stand-in.
+- **SandZ called all four.** His calling record is now 16-11 across 27 games, with 54% of rounds won.
+- **The last Dust2 was the second highest rated team we've played**, rated 3,195 above us. We were 3-9 down at half time and lost by two rounds. It's our first loss on Dust2 after six wins.
+- **Each game has a full review** with every player's numbers, report card, clip moment and caller's view, and the stats on the player pages and the team numbers now cover all 45 games.
+
 ## 24 Dec 2026
 
 ### Playbook
