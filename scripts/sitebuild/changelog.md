@@ -4,6 +4,13 @@ Every change to the site, newest first. All stats are counted from our demos.
 The two estimates on the site, the Premier "plays like" figure and a match's
 chance of a MOD win, are shown as rough guides and explain how they're worked out.
 
+## 28 Dec 2026
+
+### Four more FACEIT games for dP^
+
+- dP^ uploaded four FACEIT games from 27 December: Mirage 13-4, Dust2 16-12 and 13-6, and Nuke 16-13. Four wins from four, and he was the best player in the server in all of them.
+- Each has its own review on his page, and his FACEIT summary now covers all 15 games: a 10-5 record and a Rating of 1.36. They count on his page only, never in the team's numbers.
+
 ## 27 Dec 2026
 
 ### Three new games from 27 December
