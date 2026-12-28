@@ -198,10 +198,22 @@ def match_type(match: Match, roster: list[dict]) -> str:
     return "MOD" if n >= 5 else "Part MOD" if n >= 2 else "Solo"
 
 
+def result(m: Match) -> str:
+    """"win", "loss" or "draw" (a Premier game can end 15-15) (Treb, 28 Dec 2026)."""
+    return m.summary["score"]["result"]
+
+
+def record_text(wins: int, losses: int, draws: int = 0) -> str:
+    """"27-22", or "27-22-1" (won-lost-drawn) once there is a draw."""
+    return f"{wins}-{losses}" + (f"-{draws}" if draws else "")
+
+
 def team_record(matches: list[Match]) -> dict:
-    rec = {"wins": 0, "losses": 0, "by_map": {}}
+    """Wins, losses and draws, overall and per map. by_map values are [won, lost, drawn]."""
+    rec = {"wins": 0, "losses": 0, "draws": 0, "by_map": {}}
+    key = {"win": ("wins", 0), "loss": ("losses", 1), "draw": ("draws", 2)}
     for m in matches:
-        won = m.summary["score"]["result"] == "win"
-        rec["wins" if won else "losses"] += 1
-        rec["by_map"].setdefault(m.map, [0, 0])[0 if won else 1] += 1
+        k, i = key[result(m)]
+        rec[k] += 1
+        rec["by_map"].setdefault(m.map, [0, 0, 0])[i] += 1
     return rec

@@ -157,6 +157,7 @@ table.cardgrid td:first-child, table.cardgrid th:first-child { text-align: left;
   font-size: .8em; padding: 0 .3em; color: #04110A; vertical-align: middle;
 }
 .badge.win { background: var(--good); box-shadow: 0 0 10px rgba(63, 214, 138, .35); }
+.badge.draw { background: var(--muted, #9AA4B2); color: #0B0F14; }
 .badge.loss { background: var(--bad); color: #1A0503; box-shadow: 0 0 10px rgba(255, 107, 94, .3); }
 .grade { white-space: nowrap; font-weight: 700; }
 .grade.strong { color: var(--good); }

@@ -6,6 +6,20 @@ chance of a MOD win, are shown as rough guides and explain how they're worked ou
 
 ## 28 Dec 2026
 
+### Three new games from 28 December
+
+- **Three games are in**, matches 49 to 51: Inferno 15-15, Nuke 9-13 and Anubis 10-13. One draw and two losses, and our record is now 27-23-1.
+- **Our first draw.** Inferno went to overtime and finished 15-15, with the lead changing hands 6 times. We were 12-15 down in overtime and won the last three rounds.
+- **Four of us played** (Sy, dP^, SandZ and Treb) with a stand-in for rosso, and dP^ was on his second account.
+- **SandZ called all three.** His calling record is now 16-13-1 across 30 games.
+- **dP^ was the best player in the server on Inferno**, with 36 kills and 114.4 ADR.
+- **Sy had 161.4 ADR on the T side of Anubis**, and was our best overall on Nuke.
+- **Each game has a full review**, and the stats on the player pages and the team numbers now cover all 51 games.
+
+### Draws now show as draws
+
+- A draw used to count as a loss. It now has its own grey D badge, and records read won-lost-drawn (27-23-1) on the home page, the map records, the caller table, player pages and the replay list.
+
 ### Four more FACEIT games for dP^
 
 - dP^ uploaded four FACEIT games from 27 December: Mirage 13-4, Dust2 16-12 and 13-6, and Nuke 16-13. Four wins from four, and he was the best player in the server in all of them.

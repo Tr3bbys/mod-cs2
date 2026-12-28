@@ -193,9 +193,10 @@ def caller_record(matches: list[Match], notes: dict) -> dict:
         caller = (notes.get(m.match_id) or {}).get("caller")
         if not caller:
             continue
-        c = rec.setdefault(caller, {"matches": [0, 0], "rounds": [0, 0]})
+        c = rec.setdefault(caller, {"matches": [0, 0], "rounds": [0, 0], "drawn": 0})
         c["matches"][1] += 1
         c["matches"][0] += 1 if m.summary["score"]["result"] == "win" else 0
+        c["drawn"] += m.summary["score"]["result"] == "draw"
         rows = [r for r in m.summary["rounds"] if r["won"] is not None]
         c["rounds"][1] += len(rows)
         c["rounds"][0] += sum(1 for r in rows if r["won"])
@@ -303,7 +304,8 @@ def by_map(matches: list[Match], steamids) -> dict:
         rounds = sum(player_rows(m, ids)["rounds_played"] for m in mine)
         dmg = sum(player_rows(m, ids)["total_damage"] for m in mine)
         won = sum(1 for m in mine if m.summary["score"]["result"] == "win")
-        out[mp] = {"games": len(mine), "won": won, "lost": len(mine) - won,
+        drawn = sum(1 for m in mine if m.summary["score"]["result"] == "draw")
+        out[mp] = {"games": len(mine), "won": won, "lost": len(mine) - won - drawn, "drawn": drawn,
                    "adr": dmg / rounds if rounds else None, "rating": career_rating(mine, ids)}
     return out
 

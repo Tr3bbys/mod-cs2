@@ -129,11 +129,12 @@ def rating_vs_chart(points: list[tuple[str, float, float | None, bool]], goal: f
         if len(seg) > 1:
             o.append(f'<polyline points="{" ".join(f"{a:.1f},{b:.1f}" for a, b in seg)}" fill="none" '
                      f'stroke="{col}" stroke-width="2" stroke-linejoin="round"/>')
-    for i, (name, mod, opp, won) in enumerate(points):
-        res = "won" if won else "lost"
+    for i, (name, mod, opp, result) in enumerate(points):
+        won = result is True or result == "win"
+        res = "won" if won else "drew" if result == "draw" else "lost"
         tick = name.split(":")[0].replace("Match ", "")
         o.append(f'<text x="{x(i):.1f}" y="{h - 10}" text-anchor="middle" class="axis">{escape(tick)}</text>'
-                 f'<rect class="wl {"win" if won else "loss"}" x="{x(i) - 4:.1f}" y="{h - 34}" width="8" height="8" '
+                 f'<rect class="wl {"win" if won else "draw" if result == "draw" else "loss"}" x="{x(i) - 4:.1f}" y="{h - 34}" width="8" height="8" '
                  f'rx="1.5" fill="{ACCENT if won else "none"}" stroke="{ACCENT if won else MUTED}" stroke-width="1.5"/>')
         tip = f"{name}, {res}. MOD {mod:,.0f}" + (f", other team {opp:,.0f}" if opp else ", other team not rated")
         o.append(f'<g class="pt"><title>{escape(tip)}</title>')

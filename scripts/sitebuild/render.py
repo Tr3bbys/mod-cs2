@@ -12,7 +12,7 @@ import markdown as md_lib
 
 from . import blog, closeness, intro, winpredict, rolefire, pagehead, teamlock, octagon, themes, callertools, clips, clubhouse, deathmaps, playbook, charts, insights, matchlog, media, reportcard, roles
 from .data import (Match, match_label, match_type, motm, player_games, player_rows, player_totals,
-                   roster_sid_names, team_record)
+                   record_text, roster_sid_names, team_record)
 from .privacy import (all_opponent_names, all_stand_in_names, display_name, opponent_map,
                       scrub_text, stand_in_map)
 
@@ -227,8 +227,8 @@ def _type_badge(m: Match, roster: list[dict]) -> str:
     return f'<span class="mtype {cls}">{kind}</span>'
 
 def _result_badge(m: Match) -> str:
-    won = m.summary["score"]["result"] == "win"
-    return f'<span class="badge {"win" if won else "loss"}">{"W" if won else "L"}</span>'
+    cls, letter = {"win": ("win", "W"), "draw": ("draw", "D")}.get(m.summary["score"]["result"], ("loss", "L"))
+    return f'<span class="badge {cls}">{letter}</span>'
 
 
 MOTM_RULE = ("Man of the match: the MOD player with the best combined rank for ADR "
@@ -325,7 +325,7 @@ def _best_mod_row(match: Match, sids: dict) -> tuple[str, dict] | None:
 
 def _game_label(match: Match) -> str:
     sc = match.summary["score"]
-    res = "W" if sc["result"] == "win" else "L"
+    res = {"win": "W", "draw": "D"}.get(sc["result"], "L")
     return f'{match.map.replace("de_", "").capitalize()} {sc["my_team"]}-{sc["opponents"]} {res}'
 
 
@@ -480,7 +480,7 @@ def _more_numbers_html(matches: list[Match], ids) -> str:
                    f'{v["median_death"]:.0f} seconds' if v["median_death"] is not None else "n/a"]
                   for s, v in style.items()]
     maps = insights.by_map(matches, ids)
-    map_rows = [[escape(map_label(mp)), v["games"], f'{v["won"]}-{v["lost"]}', f'{v["adr"]:.1f}',
+    map_rows = [[escape(map_label(mp)), v["games"], record_text(v["won"], v["lost"], v.get("drawn", 0)), f'{v["adr"]:.1f}',
                  f'{v["rating"]:.2f}' if v["rating"] is not None else "n/a"] for mp, v in maps.items()]
     return ("<section><h2>More numbers (all games)</h2>" + general
             + "<h3>By side</h3>" + _table(["Side", "Rounds", "ADR", "KAST"], side_rows)
@@ -692,9 +692,11 @@ def _caller_table(matches: list[Match], notes: dict) -> str:
     rec = insights.caller_record(matches, notes)
     if not rec:
         return "<p>No callers recorded yet.</p>"
-    rows = [[escape(c), f'{v["matches"][0]}-{v["matches"][1] - v["matches"][0]}', _pct(v["rounds"])]
+    rows = [[escape(c), record_text(v["matches"][0], v["matches"][1] - v["matches"][0] - v.get("drawn", 0), v.get("drawn", 0)),
+             _pct(v["rounds"])]
             for c, v in sorted(rec.items())]
-    return (_table(["Caller", "Matches W-L", "Rounds won"], rows)
+    wld = "W-L-D" if any(v.get("drawn") for v in rec.values()) else "W-L"
+    return (_table(["Caller", f"Matches {wld}", "Rounds won"], rows)
             + '<p class="legend">Only matches where the caller was recorded.</p>')
 
 
@@ -712,31 +714,34 @@ def _home_tiles(matches: list[Match], roster: list[dict] | None = None) -> str:
     rec = team_record(matches)
     kinds = {}
     for m in matches:
-        k = kinds.setdefault(match_type(m, roster or []), [0, 0])
-        k[0 if m.summary["score"]["result"] == "win" else 1] += 1
+        k = kinds.setdefault(match_type(m, roster or []), [0, 0, 0])
+        k[{"win": 0, "loss": 1, "draw": 2}[m.summary["score"]["result"]]] += 1
     names = {"MOD": "all five of us", "Part MOD": "with a stand-in"}
-    split = ", ".join(f"{names.get(name, name)} {w}-{l}" for name, (w, l) in kinds.items()) if roster else ""
+    split = ", ".join(f"{names.get(name, name)} {record_text(*v)}" for name, v in kinds.items()) if roster else ""
     # The team's average Premier is in the mission panel above, so it isn't repeated here.
-    tiles = [(f'{rec["wins"]}-{rec["losses"]}', f"Record, {len(matches)} matches" + (f" ({split})" if split else ""))]
+    what = "Record" + (" (won-lost-drawn)" if rec["draws"] else "")
+    tiles = [(record_text(rec["wins"], rec["losses"], rec["draws"]), f"{what}, {len(matches)} matches" + (f" ({split})" if split else ""))]
     last = matches[-5:]
     if last:
-        won = last[-1].summary["score"]["result"] == "win"
+        res = last[-1].summary["score"]["result"]
         n = 0
         for m in reversed(matches):
-            if (m.summary["score"]["result"] == "win") != won:
+            if m.summary["score"]["result"] != res:
                 break
             n += 1
-        run = (f"{'won' if won else 'lost'} the last {n}" if n > 1
-               else f"{'won' if won else 'lost'} the latest")
+        verb = {"win": "won", "draw": "drawn"}.get(res, "lost")
+        run = (f"{verb} the last {n}" if n > 1 else f"{verb} the latest")
         tiles.append(("".join(_result_badge(m) for m in last),
                       f"Last {len(last)} games, oldest to newest. We've {run}."))
-    maps = [(k, v[0], v[1]) for k, v in rec["by_map"].items() if v[0] + v[1] >= 3]
+    maps = [(k, *v) for k, v in rec["by_map"].items() if sum(v) >= 3]
     if len(maps) >= 2:
-        rate = lambda t_: t_[1] / (t_[1] + t_[2])
-        best = max(maps, key=lambda t_: (rate(t_), t_[1] + t_[2]))
-        worst = min(maps, key=lambda t_: (rate(t_), -(t_[1] + t_[2])))
-        tiles.append((f"{escape(map_label(best[0]))} {best[1]}-{best[2]}", f"Best map ({best[1] + best[2]} games, a guide only)" if best[1] + best[2] < insights.SAMPLE_MIN else "Best map"))
-        tiles.append((f"{escape(map_label(worst[0]))} {worst[1]}-{worst[2]}", f"Worst map ({worst[1] + worst[2]} games, a guide only)" if worst[1] + worst[2] < insights.SAMPLE_MIN else "Worst map"))
+        rate = lambda t_: t_[1] / sum(t_[1:])
+        best = max(maps, key=lambda t_: (rate(t_), sum(t_[1:])))
+        worst = min(maps, key=lambda t_: (rate(t_), -sum(t_[1:])))
+        for label, t_ in (("Best map", best), ("Worst map", worst)):
+            n_ = sum(t_[1:])
+            tiles.append((f"{escape(map_label(t_[0]))} {record_text(*t_[1:])}",
+                          f"{label} ({n_} games, a guide only)" if n_ < insights.SAMPLE_MIN else label))
     if roster:
         sids = roster_sid_names(roster)
         counts: dict[str, int] = {}
@@ -923,7 +928,7 @@ def _mission_html(matches: list[Match], roster: list[dict]) -> str:
             sc = matches[i].summary["score"]
             opp = (insights.lobby_strength(matches[i]) or {}).get("opp")
             history.append((f"Match {i + 1}: {map_label(matches[i].map)} {sc['my_team']}-{sc['opponents']}",
-                            round(avg), opp, sc["result"] == "win"))
+                            round(avg), opp, sc["result"]))
             first = first or (i + 1, vals, avg)
     if not history:
         return ""
@@ -987,7 +992,8 @@ def render_home(matches: list[Match], roster: list[dict], team_md: str,
     sids = roster_sid_names(roster)
     maps = _available_maps()
     rec = team_record(matches)
-    map_rows = [[escape(map_label(k)), v[0], v[1]] for k, v in sorted(rec["by_map"].items())]
+    drew = rec["draws"] > 0
+    map_rows = [[escape(map_label(k)), v[0], v[1]] + ([v[2]] if drew else []) for k, v in sorted(rec["by_map"].items())]
     match_rows = []
     for i, m in reversed(list(enumerate(matches, 1))):
         s = m.summary["score"]
@@ -1007,8 +1013,8 @@ def render_home(matches: list[Match], roster: list[dict], team_md: str,
         + media.play_of_month_html(roster)
         + _in_form_html(matches, roster)
         + '<p class="small foldnote">Tap a heading below to open it.</p>'
-        + _fold("<section><h2>Record by map</h2>" + _table(["Map", "Won", "Lost"], map_rows)
-                + _sample_note(max((v[0] + v[1] for v in rec["by_map"].values()), default=0),
+        + _fold("<section><h2>Record by map</h2>" + _table(["Map", "Won", "Lost"] + (["Drawn"] if drew else []), map_rows)
+                + _sample_note(max((sum(v) for v in rec["by_map"].values()), default=0),
                                "games on our most played map") + "</section>")
         + _fold("<section><h2>Team stats</h2><p>Every match, counted from the demos.</p>"
                 + _table(["Measure", "Rounds won"], _team_stats_rows(matches, notes))
@@ -1029,7 +1035,7 @@ def render_home(matches: list[Match], roster: list[dict], team_md: str,
     )
     rec_ = team_record(matches)
     last_ = matches[-1] if matches else None
-    desc = (f"MOD CS2 record {rec_['wins']}-{rec_['losses']} over {len(matches)} matches."
+    desc = (f"MOD CS2 record {record_text(rec_['wins'], rec_['losses'], rec_['draws'])} over {len(matches)} matches."
             + (f" Latest: {map_label(last_.map)} {last_.summary['score']['my_team']}-{last_.summary['score']['opponents']}."
                if last_ else ""))
     return _shell("Home", body, roster, "", desc, top=intro.intro_html(roster, matches))
@@ -1079,11 +1085,12 @@ def _by_type_html(player: dict, matches: list[Match], roster: list[dict]) -> str
     def stats(games):
         t = player_totals(games, ids)
         wins = sum(1 for m in games if m.summary["score"]["result"] == "win")
+        drawn = sum(1 for m in games if m.summary["score"]["result"] == "draw")
         pos = sum(1 for m in games if (lambda d: d["kills"] > d["deaths"])(player_rows(m, ids)))
         rt = insights.career_rating(games, ids)
         sc = reportcard.overall(reportcard.career_card(games, ids))
         n = len(games)
-        return [str(n), f"{wins}-{n - wins}", f"{100 * wins / n:.0f}%",
+        return [str(n), record_text(wins, n - wins - drawn, drawn), f"{100 * wins / n:.0f}%",
                 f'{t["kills"] / t["deaths"]:.2f}' if t["deaths"] else "n/a",
                 f'{t["kills"] / n:.1f}', f'{t["kills"] / t["rounds"]:.2f}' if t["rounds"] else "n/a",
                 _fmt(t["adr"]), _fmt(t["kast_pct"], "%"),
@@ -1925,13 +1932,14 @@ def render_caller(caller_md: str, matches: list[Match], roster: list[dict], repl
         tid = f"ct-{slug}"
         games = [m for m in matches if m.map == mp]
         wins = sum(1 for m in games if m.summary["score"]["result"] == "win")
+        drawn = sum(1 for m in games if m.summary["score"]["result"] == "draw")
         tr = trends.get(mp, {})
         def pct(side):
             w, n = tr.get(side, [0, 0])
             return f"{w} of {n}" if n else "n/a"
         stats = ('<div class="mapstats">'
                  f'<div><span>Games</span><b>{len(games)}</b></div>'
-                 f'<div><span>Record</span><b>{wins} won, {len(games) - wins} lost</b></div>'
+                 f'<div><span>Record</span><b>{wins} won, {len(games) - wins - drawn} lost{f", {drawn} drawn" if drawn else ""}</b></div>'
                  f'<div><span>CT rounds won</span><b>{pct("CT")}</b></div>'
                  f'<div><span>T rounds won</span><b>{pct("T")}</b></div></div>'
                  + _sample_note(len(games), "games on this map"))

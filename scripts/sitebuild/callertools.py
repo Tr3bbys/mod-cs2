@@ -277,7 +277,7 @@ def replay_html(matches: list[Match], mp: str, have: set[str]) -> str:
     if not games:
         return ""
     opts = "".join(f'<option value="{m.match_id}">Match {m.number}, {m.summary["score"]["my_team"]}-{m.summary["score"]["opponents"]} '
-                   f'{"won" if m.summary["score"]["result"] == "win" else "lost"}</option>'
+                   f'{ {"win": "won", "draw": "drawn"}.get(m.summary["score"]["result"], "lost") }</option>'
                    for m in sorted(games, key=lambda g: -(g.number or 0)) if m.number)
     if not opts:
         return ""
