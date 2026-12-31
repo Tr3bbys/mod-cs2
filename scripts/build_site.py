@@ -5,6 +5,7 @@ Rebuilds docs/ from scratch, then runs the privacy check. Exits 1 (and prints
 the problems) if any SteamID, a real name (team.json "real_names") or an opponent name got through.
 """
 
+import datetime
 import hashlib
 import re
 import shutil
@@ -13,6 +14,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from sitebuild import newsbar  # noqa: E402
 from sitebuild import blog, callertools, playboards, playbook, profilecheck, render, teamlock, winpredict  # noqa: E402
 from sitebuild.data import load_matches, load_notes, load_roster, load_solo, roster_sid_names  # noqa: E402
 from sitebuild.privacy import all_opponent_names, all_stand_in_names, leak_check  # noqa: E402
@@ -63,6 +65,7 @@ def build(root: Path, out: Path) -> list[str]:
     _clear(out)
 
     team_md = (root / "profiles" / "team-mod.md").read_text(encoding="utf-8")
+    render.NEWS = newsbar.items(matches, roster, blog.all_posts(roster), datetime.date.today())
     _write(out / "index.html", render.render_home(matches, roster, team_md, notes))
     changelog = Path(__file__).resolve().parent / "sitebuild" / "changelog.md"
     if changelog.exists():

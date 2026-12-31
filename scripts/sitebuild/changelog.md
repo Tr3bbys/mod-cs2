@@ -13,6 +13,10 @@ chance of a MOD win, are shown as rough guides and explain how they're worked ou
 - **Ancient 10-13 was close all the way**: the lead changed hands 3 times. dP^ had 24 kills and Treb won a 1v2 clutch.
 - **Profiles updated** for all 54 games.
 
+### Latest news bar
+
+- **Latest news bar.** A news line now runs under the menu on every page, like the one on the sports channels. It shows new blog posts, our last three results and everyone's Premier rating. Hover over it to pause it.
+
 ### More rare intros
 
 - **More rare intros.** Keep refreshing the home page: the surprise from Christmas Eve now has four new friends, and each one turns up about one play in ten. Five to find in all. No spoilers.

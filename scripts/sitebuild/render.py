@@ -10,6 +10,7 @@ from pathlib import Path
 
 import markdown as md_lib
 
+from . import newsbar
 from . import blog, closeness, intro, winpredict, rolefire, pagehead, teamlock, octagon, themes, callertools, clips, clubhouse, deathmaps, playbook, charts, insights, matchlog, media, reportcard, roles
 from .data import (Match, match_label, match_type, motm, player_games, player_rows, player_totals,
                    record_text, roster_sid_names, team_record)
@@ -144,6 +145,10 @@ def _variant(title: str) -> int:
     return zlib.crc32(title.encode("utf-8")) % 3 + 1
 
 
+# The LATEST bar's items, set once per build by build_site (Treb, 31 Dec 2026).
+NEWS: list = []
+
+
 def _shell(title: str, body: str, roster: list[dict], base: str, desc: str | None = None,
            bg: str | None = None, top: str = "") -> str:
     bg = bg or PAGE_BG.get(title)
@@ -187,7 +192,7 @@ def _shell(title: str, body: str, roster: list[dict], base: str, desc: str | Non
         '<input type="checkbox" id="navtoggle" class="navtoggle">'
         '<label for="navtoggle" class="navbtn" aria-label="Menu">Menu</label>'
         f'<nav>{"".join(links)}</nav>{themes.picker_html()}{media.music_html(base)}</header>'
-        f"{top}<main>{body}</main>"
+        + newsbar.html(NEWS, base) + f"{top}<main>{body}</main>"
         '<div class="graffwall" aria-hidden="true"></div>'
         "<footer>Numbers come from the match demos. Opponents are shown as Opponent 1 to 5.<br>"
         "Coach's notes, reviews and caller's views are written by AI and can get things wrong."

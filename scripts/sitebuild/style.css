@@ -1683,3 +1683,23 @@ html[data-theme="inferno"] body::after {
 .bmeet { opacity: 0; }
 .bmeet text { font: 700 19px "Oswald", sans-serif; fill: #1f5a22; letter-spacing: .5px; }
 .boom.go.bush .bmeet { animation: bappear .2s .2s forwards, bgone .3s 1.7s forwards; }
+/* The LATEST news bar under the header, styled from each theme's own colours (Treb, 31 Dec 2026) */
+.newsbar { position: relative; z-index: 3; margin-top: var(--nbgap, 40px); display: flex; align-items: stretch; height: 34px; overflow: hidden;
+  background: var(--panel-solid); border-top: 1px solid var(--edge); border-bottom: 2px solid rgb(var(--acc-rgb)); }
+.nblabel { flex: none; display: flex; align-items: center; padding: 0 .9rem; background: rgb(var(--acc-rgb)); color: var(--bg);
+  font: 700 .9rem/1 "Oswald", sans-serif; letter-spacing: 2px; clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%); padding-right: 1.3rem; }
+.nbview { flex: 1; overflow: hidden; display: flex; align-items: center; }
+.nbtrack { display: flex; width: max-content; animation: nbscroll 45s linear infinite; }
+.nbtrack ul { display: flex; margin: 0; padding: 0; list-style: none; }
+.nbtrack li { padding: 0 1.6rem 0 0; white-space: nowrap; font: 600 .92rem/34px "Oswald", sans-serif; color: var(--text); letter-spacing: .4px; }
+.nbtrack li::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 1.6rem; vertical-align: middle;
+  background: rgb(var(--acc-rgb)); transform: rotate(45deg); }
+.nbtrack a { color: var(--text); text-decoration: none; }
+.nbtrack a:hover, .nbtrack a:focus { color: var(--head); text-decoration: underline; }
+.newsbar:hover .nbtrack { animation-play-state: paused; }
+@keyframes nbscroll { to { transform: translateX(-50%); } }
+@media (max-width: 720px) { .nbtrack { animation-duration: 75s; } }
+@media (prefers-reduced-motion: reduce) { .nbtrack { animation: none !important; } .nbview { overflow-x: auto; } .nbtrack ul[aria-hidden] { display: none; } }
+/* The bar sits just under each theme's header edge: the splatter in most, a thin line in these two */
+html[data-theme="nightops"] { --nbgap: 10px; }
+html[data-theme="retro"] { --nbgap: 3px; }
