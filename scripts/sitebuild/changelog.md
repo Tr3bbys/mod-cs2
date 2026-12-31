@@ -13,6 +13,10 @@ chance of a MOD win, are shown as rough guides and explain how they're worked ou
 - **Ancient 10-13 was close all the way**: the lead changed hands 3 times. dP^ had 24 kills and Treb won a 1v2 clutch.
 - **Profiles updated** for all 54 games.
 
+### More rare intros
+
+- **More rare intros.** Keep refreshing the home page: the surprise from Christmas Eve now has four new friends, and each one turns up about one play in ten. Five to find in all. No spoilers.
+
 ### Names on Build your setup
 
 - **On the Caller page, Build your setup now shows each player's name above their marker**, so you can see who is where at a glance. If two of us share a spot, the second name sits underneath so they don't overlap.

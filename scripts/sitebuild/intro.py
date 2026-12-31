@@ -7,7 +7,7 @@ from __future__ import annotations
 import json
 from html import escape
 
-from . import bushintro, octagon
+from . import bushintro, octagon, rareintros, rossointro
 
 # Kill feed weapons: plain white outlines drawn for MOD, not game art (Treb, 24 Dec 2026).
 # Each player gets the weapon he has the most kills with; one we haven't drawn uses the generic rifle.
@@ -66,13 +66,16 @@ _HS = ('<svg class="rhs" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" c
 _JS = r"""<script>
 (function(){
 var root=document.querySelector('.boom');if(!root)return;
-var q=function(s){return root.querySelector(s)},timers=[],iv=null,FADE_AFTER=10000,END=9600,BUSH_END=10400,html=document.documentElement;
-var force=/[?&]intro=bush/.test(location.search);
+var q=function(s){return root.querySelector(s)},timers=[],iv=null,FADE_AFTER=10000,END=9600,html=document.documentElement;
+var want=(/[?&]intro=(\w+)/.exec(location.search)||[])[1]||'';
+// The rare intros (Treb, 24 and 31 Dec 2026): class, name in ?intro=, end, score to bump, when.
+var MODES=[['bush','bush',10400,'.ropp b',8300],['rosso','rosso',10800,'.ropp b',8600],['hero','sy',11400,'.rsc',9000],
+ ['sens','treb',10400,'.ropp b',7900],['rampage','dp',9400,'.rsc',5800]];
 html.classList.add('boomon');
 function T(f,ms){timers.push(setTimeout(f,ms))}
 function seen(){try{return sessionStorage.getItem('modboom')==='1'}catch(e){return false}}
 function mark(){try{sessionStorage.setItem('modboom','1')}catch(e){}}
-function reset(){timers.forEach(clearTimeout);timers=[];clearInterval(iv);root.classList.remove('go','done','bush');void root.offsetWidth;q('.ropp b').textContent='0';
+function reset(){timers.forEach(clearTimeout);timers=[];clearInterval(iv);root.classList.remove('go','done','bush','rosso','hero','sens','rampage');void root.offsetWidth;q('.ropp b').textContent='0';
  q('.rclock').textContent='0:05';q('.rclock').classList.remove('red');q('.rscr').innerHTML='&nbsp;';
  q('.rled').classList.remove('on');q('.rsc').textContent='0';q('.breplay').style.display='none';q('.bskip').style.display='block'}
 function away(){var h=root.offsetHeight;html.classList.remove('boomon');
@@ -84,9 +87,11 @@ function ended(){q('.bskip').style.display='none';q('.breplay').style.display='b
 function planted(){clearInterval(iv);q('.rclock').textContent='0:40';q('.rclock').classList.add('red');q('.rled').classList.add('on')}
 function finish(){reset();mark();root.classList.add('done');planted();q('.rled').classList.remove('on');q('.rsc').textContent='1';ended()}
 function play(){reset();mark();
- var b=root.dataset.bush,bush=!!b&&!reduce&&(force||Math.random()<+b);
- if(bush){root.classList.add('bush','go');planted();q('.rled').classList.remove('on');
-  T(function(){q('.ropp b').textContent='1'},8300);T(ended,BUSH_END);return}
+ var r=Math.random(),acc=0,pick=null;
+ if(!reduce)MODES.forEach(function(m){var c=+(root.dataset[m[0]]||0);if(!c||pick)return;
+  if(want){if(want===m[1])pick=m}else{acc+=c;if(r<acc)pick=m}});
+ if(pick){root.classList.add(pick[0],'go');planted();q('.rled').classList.remove('on');
+  T(function(){q(pick[3]).textContent='1'},pick[4]);T(ended,pick[2]);return}
  root.classList.add('go');
  var n=5,keys=root.querySelectorAll('.rkeys b'),scr=q('.rscr');
  iv=setInterval(function(){n=Math.max(0,n-1);q('.rclock').textContent='0:0'+n;if(!n)clearInterval(iv)},560);
@@ -95,7 +100,7 @@ function play(){reset();mark();
  T(planted,2800);T(function(){q('.rsc').textContent='1'},7600);T(ended,END)}
 q('.breplay').addEventListener('click',play);q('.bskip').addEventListener('click',finish);
 var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-if(reduce||(seen()&&!force))finish();else play();
+if(reduce||(seen()&&!want))finish();else play();
 })();
 </script>"""
 
@@ -117,16 +122,21 @@ def intro_html(roster: list[dict], matches: list | None = None) -> str:
                      f'alt=""><span class="rsig">{escape(octagon.signature(p))}</span></div>' for i, p in enumerate(roster))
     badges = "".join(f'<img src="assets/player-{escape(p["slug"])}.png" alt="">' for p in roster)
     scene = bushintro.scene_html(roster)   # the rare intro, about one play in ten (Treb, 24 Dec 2026)
+    rscene = rossointro.scene_html(roster)   # the second rare intro, another one in ten (Treb, 31 Dec 2026)
+    more = [("hero", rareintros.hero_html(roster)), ("sens", rareintros.sens_html(roster)),
+            ("rampage", rareintros.rampage_html(roster))]   # three more, one in ten each
     return (
         f'<section class="boom" aria-label="MOD intro" data-players="{escape(players)}"'
-        + (f' data-bush="{bushintro.BUSH_CHANCE}"' if scene else "") + '>'
+        + (f' data-bush="{bushintro.BUSH_CHANCE}"' if scene else "")
+        + (f' data-rosso="{rossointro.ROSSO_CHANCE}"' if rscene else "")
+        + "".join(f' data-{k}="{rareintros.CHANCE}"' for k, s in more if s) + '>'
         '<div class="rgrid" aria-hidden="true"></div><div class="rnoise" aria-hidden="true"></div>'
         '<div class="rbar" aria-hidden="true"><span class="rtm rmod">MOD <b class="rsc">0</b></span>'
         '<span class="rclock">0:05</span><span class="rtm ropp"><b>0</b></span></div>'
         f'<div class="rkp" aria-hidden="true"><div class="rscr">&nbsp;</div><div class="rkeys">{keys}</div><i class="rled"></i></div>'
         '<div class="rplant" aria-hidden="true">Bomb has been planted</div>'
-        f'<div class="rfeed" aria-hidden="true">{feed}</div>{spots}{scene}'
-        '<div class="rwin" aria-hidden="true"><span>MOD WIN</span></div>'
+        f'<div class="rfeed" aria-hidden="true">{feed}</div>{spots}{scene}{rscene}' + "".join(s for _, s in more)
+        + '<div class="rwin" aria-hidden="true"><span>MOD WIN</span></div>'
         f'<div class="rfin"><img class="rlogo" src="assets/logo.png" alt="MOD"><div class="rrow">{badges}</div></div>'
         '<button class="breplay" type="button">Play again</button><button class="bskip" type="button">Skip</button>'
         "</section>" + _JS

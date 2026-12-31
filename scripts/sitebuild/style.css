@@ -1500,3 +1500,186 @@ html[data-theme="inferno"] body::after {
 .sbwhoct { left: 16%; transform: rotate(-1deg); }
 .sbwhot { left: 57%; transform: rotate(1.5deg); }
 .sbwhoscr { left: auto; right: 10%; bottom: 6%; width: 28%; }
+/* The second rare intro: rosso checks every angle, gets his flash out, and the CT comes round the corner (Treb, 31 Dec 2026) */
+.xrscene { display: none; }
+.boom.rosso .xrscene { display: block; }
+.boom.rosso .rkp, .boom.rosso .rplant, .boom.rosso .rfeed, .boom.rosso .rspot, .boom.rosso .rwin { display: none; }
+.xrscene { position: absolute; inset: 0; z-index: 4; }
+.xrwalk, .xrbob, .xrfall, .xrctwalk, .xrpop, .xrpin, .xraim { transform-box: fill-box; }
+.xraim { transform-origin: 15% 50%; }
+.xrfall { transform-origin: 50% 100%; }
+.xrpop { transform-origin: 50% 50%; }
+.xrlook, .xrnade, .xrpin, .xrradio, .xrshot, .xrfloor, .xrpop, .xrline { opacity: 0; }
+.xrcall { font: 600 15px "Oswald", sans-serif; fill: #E8EEF4; letter-spacing: 1px; }
+.xrradio { font: 600 15px "Oswald", sans-serif; fill: #FFE39A; }
+.xrchat { position: absolute; left: 5%; bottom: 13%; z-index: 5; display: flex; flex-direction: column; gap: 3px; }
+.xrline { font: 600 1rem/1.35 Verdana, Tahoma, sans-serif; color: #FFF; text-shadow: 0 1px 2px #000, 0 0 6px rgba(0, 0, 0, .8); }
+.xrdead { color: #BDBDBD; }
+.boom.go.rosso .xrwalk { animation: xrwalk 4s .3s linear forwards; }
+.boom.go.rosso .xrbob { animation: bbob .28s .3s 14 ease-in-out; }
+.boom.go.rosso .xrlook { animation: xrlook .5s calc(var(--t) * 1s) ease-out forwards; }
+.boom.go.rosso .xraim { animation: xraim 4s .3s ease-in-out forwards; }
+.boom.go.rosso .xrturn { animation: xrturn 4s .3s steps(1) forwards; }
+.boom.go.rosso .xrgun { animation: bgone .15s 4.5s forwards; }
+.boom.go.rosso .xrnade { animation: bappear .15s 4.6s forwards, bgone .1s 5.75s forwards; }
+.boom.go.rosso .xrpin { animation: xrpin .5s 5s ease-out forwards; }
+.boom.go.rosso .xrradio { animation: bappear .2s 5s forwards, bgone .3s 5.6s forwards; }
+.boom.go.rosso .xrctwalk { animation: xrpeek 1.25s 5.2s ease-in-out forwards; }
+.boom.go.rosso .xrct .bgunflash { animation: bflash .14s 5.65s both; }
+.boom.go.rosso .xrshot { animation: bflash .14s 5.65s both; }
+.boom.go.rosso .xrfall { animation: bfall .4s 5.7s ease-in forwards; }
+.boom.go.rosso .xrfloor { animation: bappear .1s 5.8s forwards, bgone .1s 6.6s forwards; }
+.boom.go.rosso .xrpop { animation: xrpop .7s 6.6s ease-out forwards; }
+.boom.go.rosso .bkill { animation: bkillin .25s calc(var(--t) * 1s) ease-out forwards; }
+.boom.go.rosso .xrline { animation: xrchat .2s calc(var(--t) * 1s) forwards, xrshake .08s calc(var(--t) * 1s + .2s) 8; }
+.boom.go.rosso .bbanner { animation: bbanner .35s 8.6s ease-out forwards; }
+.boom.go.rosso .xrscene { animation: bsceneout .5s 9.8s forwards; }
+.boom.go.rosso .rfin { animation: rfin .5s 10s forwards; }
+@keyframes xrwalk { 0% { transform: none; } 7.5%, 17.5% { transform: translateX(45px); } 23.75%, 33.75% { transform: translateX(90px); }
+  40%, 50% { transform: translateX(135px); } 56.25%, 66.25% { transform: translateX(180px); } 72.5%, 82.5% { transform: translateX(225px); }
+  88.75%, 100% { transform: translateX(280px); } }
+@keyframes xraim { 0%, 7.5% { transform: none; } 9.5%, 17% { transform: rotate(-45deg); } 20%, 23.75% { transform: none; }
+  25.5%, 33% { transform: rotate(18deg); } 36%, 56.25% { transform: none; } 58%, 65.5% { transform: rotate(-35deg); } 69%, 72.5% { transform: none; }
+  74%, 82% { transform: rotate(18deg); } 85%, 88.75% { transform: none; } 90.5%, 100% { transform: rotate(5deg); } }
+@keyframes xrturn { 0% { transform: none; } 24% { transform: scaleX(-1); } 34% { transform: none; } }
+@keyframes xrlook { 0% { opacity: 0; } 20%, 75% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes xrpin { 0% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translate(16px, -22px) rotate(90deg); } }
+@keyframes xrpeek { 0% { transform: none; } 28%, 72% { transform: translateX(-115px); } 100% { transform: none; } }
+@keyframes xrpop { 0% { opacity: 0; transform: scale(.2); } 15% { opacity: .95; transform: scale(1); } 100% { opacity: 0; transform: scale(1.7); } }
+@keyframes xrchat { to { opacity: 1; } }
+@keyframes xrshake { 0%, 100% { transform: none; } 25% { transform: translate(-3px, 1px); } 75% { transform: translate(3px, -1px); } }
+@media (max-width: 720px) { .xrline { font-size: .72rem; } .xrchat { bottom: 6%; } }
+@media (prefers-reduced-motion: reduce) { .xrscene, .xrscene * { animation: none !important; } }
+/* Three more rare intros (Treb, 31 Dec 2026): Sy the hero, Treb's sensitivity, dP^ on the rampage */
+.xsscene, .xtscene, .xdscene { display: none; }
+.boom.hero .xsscene, .boom.sens .xtscene, .boom.rampage .xdscene { display: block; }
+.boom.hero .rkp, .boom.hero .rplant, .boom.hero .rfeed, .boom.hero .rspot, .boom.hero .rwin,
+.boom.sens .rkp, .boom.sens .rplant, .boom.sens .rfeed, .boom.sens .rspot, .boom.sens .rwin,
+.boom.rampage .rkp, .boom.rampage .rplant, .boom.rampage .rfeed, .boom.rampage .rspot, .boom.rampage .rwin { display: none; }
+.xsscene, .xtscene, .xdscene { position: absolute; inset: 0; z-index: 4; }
+.xswalk, .xskneel, .xscloud, .xswobble, .xsword, .xsfly, .xsout, .xtstrafe, .xtwalkon, .xtfall, .xtcross, .xdrun, .xdhop, .xdopp, .xdeyes { transform-box: fill-box; }
+.xskneel, .xtfall, .xdopp { transform-origin: 50% 100%; }
+.xscloud, .xswobble, .xsword, .xsfly, .xdeyes { transform-origin: 50% 50%; }
+.xscloud, .xsword, .xsfly, .xsdown, .xsdefuse, .xscarry, .xsbubble, .xsclapt, .xsdefbar, .xsdefused,
+.xtshot, .xtkill, .xtcross, .xtnew, .xdshot, .xdclap, .xdtag { opacity: 0; }
+.bct-name.xopp { color: #E0B66A; }
+.bbanner.xwin { background: linear-gradient(90deg, transparent, rgba(255, 196, 60, .94) 20%, rgba(255, 196, 60, .94) 80%, transparent); }
+.xsboom { font: 700 25px "Oswald", Impact, sans-serif; fill: #c8352b; letter-spacing: 1px; }
+.xssite { font: 700 150px "Oswald", sans-serif; fill: #c8352b; opacity: .5; }
+.xsbubble text { font: 700 21px "Oswald", sans-serif; fill: #c8352b; }
+.xsclapt, .xdclap { font: 700 17px "Oswald", sans-serif; fill: #ffd23f; letter-spacing: 1px; }
+.xsdefbar { position: absolute; left: 50%; top: 24%; transform: translateX(-50%); z-index: 5; width: 260px; padding: 6px 10px;
+  background: rgba(0, 0, 0, .7); border: 1px solid rgba(143, 180, 216, .8); font: 600 .85rem/1.2 "Oswald", sans-serif; color: #8FB4D8;
+  text-align: center; letter-spacing: 2px; }
+.xsdefbar i { display: block; height: 6px; margin-top: 5px; background: #8FB4D8; width: 0; }
+.xsdefused { position: absolute; left: 0; right: 0; top: 24%; z-index: 5; text-align: center; font: 700 1.3rem/1.4 "Oswald", sans-serif;
+  color: #8FB4D8; letter-spacing: 3px; text-shadow: 0 2px 6px #000; }
+.xtcon { position: absolute; left: 4%; bottom: 10%; z-index: 5; width: 270px; height: 34px; }
+.xtcl { position: absolute; inset: 0; padding: 6px 10px; background: rgba(10, 12, 14, .92); border: 1px solid #3c4148;
+  font: 600 .95rem/1.4 Consolas, "Courier New", monospace; color: #b8f0b0; }
+.xdtag { position: absolute; left: 0; right: 0; top: 26%; z-index: 5; text-align: center; font: 700 3rem/1 "Oswald", sans-serif;
+  color: #ff4b3a; letter-spacing: 6px; text-shadow: 0 3px 0 #0B0C0E, 0 0 18px rgba(255, 75, 58, .7); }
+/* Sy */
+.boom.go.hero .xswalk { animation: xswalk 1.4s .2s linear forwards; }
+.boom.go.hero .bbob { animation: bbob .28s .2s 5 ease-in-out; }
+.boom.go.hero .xssy { animation: bgone .1s 1.65s forwards; }
+.boom.go.hero .xscloud { animation: xscloudin .3s 1.6s forwards, xscloudout .4s 4.7s forwards; }
+.boom.go.hero .xswobble { animation: xswob .3s 1.6s 10; }
+.boom.go.hero .xsopp { animation: bgone .05s 1.7s forwards; }
+.boom.go.hero .xsdown { animation: bappear .1s 4.8s forwards; }
+.boom.go.hero .xsword { animation: xsword .55s calc(var(--t) * 1s) forwards; }
+.boom.go.hero .xsfly.f1 { animation: xsfly1 .9s 2.5s forwards; }
+.boom.go.hero .xsfly.f2 { animation: xsfly2 .9s 3.4s forwards; }
+.boom.go.hero .bkill, .boom.go.sens .bkill, .boom.go.rampage .bkill { animation: bkillin .25s calc(var(--t) * 1s) ease-out forwards; }
+.boom.go.hero .xsdefuse { animation: bappear .1s 4.8s forwards, bgone .1s 6.7s forwards; }
+.boom.go.hero .xskneel { animation: xskneel .3s 5s forwards; }
+.boom.go.hero .xsled { animation: xsblink .4s 16 steps(1), bgone .1s 6.4s forwards; }
+.boom.go.hero .xsdefbar { animation: bappear .1s 5.1s forwards, bgone .2s 6.5s forwards; }
+.boom.go.hero .xsdefbar i { animation: xsfill 1.3s 5.1s linear forwards; }
+.boom.go.hero .xsdefused { animation: bappear .2s 6.5s forwards, bgone .3s 8.6s forwards; }
+.boom.go.hero .xstrebdown { animation: bgone .05s 6.7s forwards; }
+.boom.go.hero .xscarry { animation: bappear .05s 6.7s forwards; }
+.boom.go.hero .xsout { animation: xsout 2s 6.9s linear forwards; }
+.boom.go.hero .xsbubble { animation: bappear .2s 8.1s forwards; }
+.boom.go.hero .xsclapt { animation: xclap .45s calc(var(--t) * 1s) forwards; }
+.boom.go.hero .bbanner { animation: bbanner .35s 9s ease-out forwards; }
+.boom.go.hero .xsscene { animation: bsceneout .5s 10.6s forwards; }
+.boom.go.hero .rfin { animation: rfin .5s 10.8s forwards; }
+/* Treb */
+.boom.go.sens .xtstrafe { animation: xtjig 5.8s .2s ease-in-out forwards; }
+.boom.go.sens .xtshot, .boom.go.sens .xdshot { animation: bflash .12s calc(var(--t) * 1s) both; }
+.boom.go.sens .xtmf { animation: bspray .12s .6s 3 steps(1), bspray .1s 2.7s 6 steps(1), bspray .08s 4s 21 steps(1); }
+.boom.go.sens .xtcross { animation: bappear .1s .4s forwards, xtaim 5.6s .4s ease-in-out forwards, bgone .1s 6s forwards; }
+.boom.go.sens .xtnew { animation: xtshow .25s calc(var(--t) * 1s) forwards; }
+.boom.go.sens .xtcf, .boom.go.sens .xtkill { animation: bflash .14s 6.1s both; }
+.boom.go.sens .xtfall { animation: bfall .4s 6.15s ease-in forwards; }
+.boom.go.sens .bctface { animation: bctright .15s 6.6s forwards; }
+.boom.go.sens .xtwalkon { animation: xtwalkon 1.8s 6.7s linear forwards; }
+.boom.go.sens .bbanner { animation: bbanner .35s 7.9s ease-out forwards; }
+.boom.go.sens .xtscene { animation: bsceneout .5s 9.6s forwards; }
+.boom.go.sens .rfin { animation: rfin .5s 9.8s forwards; }
+/* dP^ */
+.boom.go.rampage .xdrun { animation: xdrun 4s linear forwards; }
+.boom.go.rampage .xdhop { animation: xdhop 4s linear forwards; }
+.boom.go.rampage .xdcape { animation: xdcape .18s 22 ease-in-out; }
+.xdcape { transform-box: fill-box; transform-origin: 100% 0; }
+.boom.go.rampage .xdlines { animation: xdlines .2s 20; }
+.boom.go.rampage .xdmf { animation: bflash .1s .75s both, bflash .1s 1.45s both, bflash .1s 2.15s both, bflash .1s 2.85s both,
+  bflash .1s 3.55s both; }
+.boom.go.rampage .xdshot { animation: bflash .12s calc(var(--t) * 1s) both; }
+.boom.go.rampage .xdopp { animation: xdfall .35s calc(var(--t) * 1s + .05s) ease-in forwards; }
+.boom.go.rampage .xdeyes { animation: xdeyes .4s .9s forwards; }
+.boom.go.rampage .xdclap { animation: xclap .45s calc(var(--t) * 1s) forwards; }
+.boom.go.rampage .xdtag { animation: xdtag .5s 4s forwards, bgone .3s 5.6s forwards; }
+.boom.go.rampage .bbanner { animation: bbanner .35s 5.8s ease-out forwards; }
+.boom.go.rampage .xdscene { animation: bsceneout .5s 8.6s forwards; }
+.boom.go.rampage .rfin { animation: rfin .5s 8.8s forwards; }
+@keyframes xswalk { to { transform: translateX(260px); } }
+@keyframes xscloudin { from { opacity: 0; transform: scale(.3); } to { opacity: 1; transform: scale(1); } }
+@keyframes xscloudout { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(.4); } }
+@keyframes xswob { 0%, 100% { transform: rotate(0) scale(1); } 33% { transform: rotate(-3deg) scale(1.04); } 66% { transform: rotate(3deg) scale(.97); } }
+@keyframes xsword { 0% { opacity: 0; transform: scale(.2); } 20% { opacity: 1; transform: scale(1.25); } 70% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1); } }
+@keyframes xsfly1 { 0% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translate(-190px, -110px) rotate(-420deg); } }
+@keyframes xsfly2 { 0% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translate(170px, -130px) rotate(380deg); } }
+@keyframes xskneel { to { transform: scaleY(.82); } }
+@keyframes xsblink { 0% { opacity: 1; } 50% { opacity: .15; } }
+@keyframes xsfill { to { width: 100%; } }
+@keyframes xsout { to { transform: translateX(-430px); } }
+@keyframes xclap { 0% { opacity: 0; transform: translateY(0) scale(.6); } 30% { opacity: 1; transform: translateY(-4px) scale(1.1); } 100% { opacity: 0; transform: translateY(-24px) scale(1); } }
+@keyframes xtjig { 0% { transform: none; } 12% { transform: translateX(-140px); } 22% { transform: translateX(110px); } 31% { transform: translateX(-200px); }
+  39% { transform: translateX(170px); } 46% { transform: translateX(-90px); } 53% { transform: translateX(220px); } 59% { transform: translateX(-180px); }
+  65% { transform: translateX(90px); } 70% { transform: translateX(-150px); } 75% { transform: translateX(140px); } 79% { transform: translateX(-60px); }
+  83% { transform: translateX(200px); } 87% { transform: translateX(-120px); } 91% { transform: translateX(80px); } 95% { transform: translateX(-40px); }
+  100% { transform: none; } }
+@keyframes xtaim { 0% { transform: translateX(-40px); } 15% { transform: translateX(60px); } 25% { transform: translateX(-150px); } 35% { transform: translateX(180px); }
+  45% { transform: translateX(-260px); } 55% { transform: translateX(300px); } 62% { transform: translateX(-320px); } 70% { transform: translateX(340px); }
+  78% { transform: translateX(-360px); } 86% { transform: translateX(380px); } 93% { transform: translateX(-400px); } 100% { transform: none; } }
+@keyframes xtshow { 0% { opacity: 0; transform: scale(1.15); } 100% { opacity: 1; transform: none; } }
+@keyframes xtwalkon { to { transform: translateX(330px); } }
+@keyframes xdrun { 0%, 6.25% { transform: none; } 16.25%, 23.75% { transform: translateX(6px); } 33.75%, 41.25% { transform: translateX(126px); }
+  51.25%, 58.75% { transform: translateX(246px); } 68.75%, 76.25% { transform: translateX(366px); } 86.25%, 100% { transform: translateX(486px); } }
+@keyframes xdhop { 0%, 6.25%, 16.25%, 23.75%, 33.75%, 41.25%, 51.25%, 58.75%, 68.75%, 76.25%, 86.25%, 100% { transform: none; }
+  11.25%, 28.75%, 46.25%, 63.75%, 81.25% { transform: translateY(-70px) rotate(10deg); } }
+@keyframes xdcape { 50% { transform: skewY(-12deg) scaleX(1.1); } }
+@keyframes xdlines { 50% { opacity: .1; } }
+@keyframes xdfall { to { transform: rotate(88deg); opacity: .75; } }
+@keyframes xdeyes { to { transform: scale(1.7); } }
+@keyframes xdtag { 0% { opacity: 0; transform: scale(2.4) rotate(-6deg); } 60% { opacity: 1; transform: scale(.9) rotate(-3deg); } 100% { opacity: 1; transform: scale(1) rotate(-3deg); } }
+@media (max-width: 720px) { .xtcon { width: 200px; } .xtcl { font-size: .75rem; } .xdtag { font-size: 2rem; } .xsdefbar { width: 200px; } }
+@media (prefers-reduced-motion: reduce) { .xsscene, .xsscene *, .xtscene, .xtscene *, .xdscene, .xdscene * { animation: none !important; } }
+/* Sy: Treb shouts for help (Treb, 31 Dec 2026) */
+.xshelp { opacity: 0; }
+.xshelp text { font: 700 21px "Oswald", sans-serif; fill: #c8352b; letter-spacing: 1px; }
+.xshelpwob { transform-box: fill-box; transform-origin: 50% 100%; }
+.boom.go.hero .xshelp { animation: bappear .15s .5s forwards, bgone .2s 6.6s forwards; }
+.boom.go.hero .xshelpwob { animation: xsshout .5s .5s 12 ease-in-out; }
+@keyframes xsshout { 0%, 100% { transform: rotate(0) scale(1); } 30% { transform: rotate(-3deg) scale(1.06); } 60% { transform: rotate(2deg) scale(.98); } }
+@media (prefers-reduced-motion: reduce) { .xshelp, .xshelpwob { animation: none !important; } }
+/* Names over heads in every rare intro (Treb, 31 Dec 2026) */
+.xnm { font: 600 12px "Oswald", sans-serif; fill: #FFF; letter-spacing: .5px; paint-order: stroke; stroke: #0B0C0E; stroke-width: 3px; }
+.xtpile { opacity: .8; }
+.xtpile .xnm { font-size: 13px; }
+/* SandZ's line from the bush (Treb, 31 Dec 2026) */
+.bmeet { opacity: 0; }
+.bmeet text { font: 700 19px "Oswald", sans-serif; fill: #1f5a22; letter-spacing: .5px; }
+.boom.go.bush .bmeet { animation: bappear .2s .2s forwards, bgone .3s 1.7s forwards; }

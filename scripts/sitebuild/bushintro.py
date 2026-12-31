@@ -31,9 +31,14 @@ def _name(p: dict) -> str:
     return p["name"].replace("\u272a", "").strip()
 
 
-def _symbols() -> str:
+def _tag(p: dict, x: float = 0, y: float = -90, anchor: str = "middle") -> str:
+    """Treb, 31 Dec: a player's name over his head; put it inside the group that moves and falls with him."""
+    return f'<text class="xnm" x="{x}" y="{y}" text-anchor="{anchor}">{escape(_name(p))}</text>'
+
+
+def _symbols(prefix: str = "bg") -> str:
     return "".join(
-        f'<symbol id="bg-{key}" viewBox="{box}"><path fill="currentColor" fill-rule="evenodd" d="{_path(w)}"/></symbol>'
+        f'<symbol id="{prefix}-{key}" viewBox="{box}"><path fill="currentColor" fill-rule="evenodd" d="{_path(w)}"/></symbol>'
         for key, w, box in (("ak", "ak47", "0 0 120 40"), ("m4", "m4a4", "0 0 120 40"), ("p90", "p90", "0 0 100 40")))
 
 
@@ -60,6 +65,11 @@ _EYES = ('<ellipse cx="158" cy="262" rx="6" ry="5" fill="#fff"/><ellipse cx="174
          '<g class="bpupils"><circle cx="158" cy="263" r="2.4" fill="#111"/><circle cx="174" cy="263" r="2.4" fill="#111"/></g>'
          '<g class="blids"><rect x="151" y="256" width="14" height="11" rx="4" fill="#2f8a33"/>'
          '<rect x="167" y="256" width="14" height="11" rx="4" fill="#2f8a33"/></g>')
+# Treb, 31 Dec: SandZ, from the bush, as the team heads off
+MEET = "I'll meet you there"
+_MEET = ('<g class="bmeet"><rect x="70" y="140" width="220" height="38" rx="12" fill="#FFF"/>'
+         '<path d="M160 177l14 34 4 -34z" fill="#FFF"/>'
+         '<text x="180" y="166" text-anchor="middle">' + MEET.replace("'", "&#39;") + '</text></g>')
 _BUSH_SCALE = 'transform="translate(160 340) scale(1.45) translate(-160 -340)"'
 
 
@@ -76,7 +86,7 @@ def scene_html(roster: list[dict]) -> str:
     held = 'class="bheld" href="#bg-{g}" x="{x}" y="{y}" width="{w}" height="{h}"'
     mate_svg = "".join(
         f'<g class="bmate pc-{escape(p["slug"])}" transform="translate({x} 340) scale(1.35)" style="--t:{t}">'
-        f'<g class="bfall"><g class="bcol">{_T_BODY}</g><use {held.format(g="ak", x=-8, y=-66, w=54, h=18)}/></g></g>'
+        f'<g class="bfall"><g class="bcol">{_T_BODY}</g><use {held.format(g="ak", x=-8, y=-66, w=54, h=18)}/>{_tag(p)}</g></g>'
         for p, x, t in zip(mates, MATE_X, KILL_TIMES))
     notes = "".join(f'<text x="{x}" y="{y}" style="--t:{t}">{ch}</text>'
                     for x, y, t, ch in ((10, -92, 4.8, "&#9834;"), (18, -96, 5.2, "&#9835;"),
@@ -86,7 +96,7 @@ def scene_html(roster: list[dict]) -> str:
         '<g class="bwalk"><g class="bbob"><g class="bfall">'
         f'<g class="bcol">{_T_BODY}</g><use {held.format(g="p90", x=-6, y=-67, w=44, h=17.6)}/>'
         + _FLASH.format(cls="", p="30,-56 44,-60 40,-52 46,-48 30,-49")
-        + f'<text class="bsig" x="-40" y="-100">{escape(octagon.signature(camper))}</text>'
+        + _tag(camper) + f'<text class="bsig" x="-40" y="-106">{escape(octagon.signature(camper))}</text>'
         f'<g class="bnotes">{notes}</g></g></g></g></g>')
     ct_svg = (
         '<g class="bct" transform="translate(880 340) scale(1.35)"><g class="bctwalk"><g class="bctface">'
@@ -103,7 +113,7 @@ def scene_html(roster: list[dict]) -> str:
         '<rect x="0" y="340" width="1000" height="80" fill="#2a2015"/><rect x="0" y="338" width="1000" height="3" fill="#4a3b26"/>'
         '<rect x="600" y="150" width="400" height="190" fill="#2e2418" opacity=".55"/>'
         + camper_svg
-        + f'<g {_BUSH_SCALE}><g class="bbush">{_BUSH}</g></g><g {_BUSH_SCALE}><g class="beyes">{_EYES}</g></g>'
+        + f'<g {_BUSH_SCALE}><g class="bbush">{_BUSH}</g></g><g {_BUSH_SCALE}><g class="beyes">{_EYES}</g></g>' + _MEET
         + mate_svg + ct_svg + shots + spray + puffs
         + _line(CAMPER_DIES, 871, 268, 305, 282, 2.4)
         + "</svg>")
