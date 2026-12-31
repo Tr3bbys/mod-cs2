@@ -4,6 +4,18 @@ Every change to the site, newest first. All stats are counted from our demos.
 The two estimates on the site, the Premier "plays like" figure and a match's
 chance of a MOD win, are shown as rough guides and explain how they're worked out.
 
+## 31 Dec 2026
+
+### Names on Build your setup
+
+- **On the Caller page, Build your setup now shows each player's name above their marker**, so you can see who is where at a glance. If two of us share a spot, the second name sits underneath so they don't overlap.
+
+### More scribbles in the Playbook
+
+- **The Playbook looks more like a real scrapbook.** The margins now have CS2 doodles: a C4, a smoke, a flashbang, A and B site circles, a headshot skull, a defuse kit, an eco round, a clutch, an AWP, a bomb timer, a GG heart and a scribbled MOD logo. Each page gets one or two, and never over a board.
+- **New page for each map: who goes where.** Straight after the map's front page, it shows where each of us usually stands 20 seconds into the round on each side, counted from our last games on that map.
+- **Small fix:** the game's area name "TopofMid" now reads "Top of Mid" across the site.
+
 ## 28 Dec 2026
 
 ### Three new games from 28 December

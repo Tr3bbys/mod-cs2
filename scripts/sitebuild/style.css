@@ -580,6 +580,7 @@ img.mapimg.maplogo { padding: 14px; }
 .builder .bchip img { width: 26px; height: 26px; }
 .builder .bchip.placed { opacity: .65; }
 .builder .bchip.placed.on { opacity: 1; }
+.builder .bname { font: 700 17px system-ui, sans-serif; fill: #F3E7CF; stroke: #0B0F14; stroke-width: 4px; paint-order: stroke; pointer-events: none; }
 .builder .bplace circle { fill: rgba(243,231,207,.18); stroke: rgba(243,231,207,.75); stroke-width: 3; cursor: pointer; }
 .builder .bplace:hover circle, .builder .bplace:focus circle { fill: rgba(92,194,181,.45); stroke: #5CC2B5; outline: none; }
 .builder .bresult { columns: 2 280px; font-size: .92rem; }
@@ -1486,3 +1487,16 @@ html[data-theme="inferno"] body::after {
 .pbview img { display: block; max-width: 96vw; max-height: 92vh; width: auto; height: auto; }
 .pbclose { position: absolute; top: .3rem; right: .5rem; font-size: 2rem; line-height: 1; background: none; border: 0;
   color: #fff; cursor: pointer; }
+/* Playbook scribbles and who goes where (Treb, 31 Dec 2026) */
+.sbsvgmark { font-family: "Marker", cursive; }
+.sbscr { position: absolute; pointer-events: none; z-index: 4; }
+.sbscr .sbdood { position: static; display: block; width: 100%; height: auto; }
+.sbscr-sq { right: 3%; top: 9%; width: 17%; transform: rotate(6deg); }
+.sbscr-wide { left: 15%; bottom: 1%; width: 36%; transform: rotate(-2deg); }
+.sbwho { position: absolute; top: 22%; width: 38%; font-size: 1.35em; line-height: 1.1; }
+.sbwho > div:not(.sbmarker) { margin-bottom: .55em; }
+.sbwho .sbmarker { font-size: 1.3em; color: #c8352b; }
+.sbwho b { display: block; font-family: "Marker", cursive; font-weight: 400; color: #c8352b; }
+.sbwhoct { left: 16%; transform: rotate(-1deg); }
+.sbwhot { left: 57%; transform: rotate(1.5deg); }
+.sbwhoscr { left: auto; right: 10%; bottom: 6%; width: 28%; }

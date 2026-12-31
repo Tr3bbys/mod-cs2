@@ -13,7 +13,7 @@ import shutil
 from html import escape
 from pathlib import Path
 
-from . import playbook
+from . import playbook, scribbles
 
 BOARDS_DIR = playbook.PRIVATE / "playbook"
 OUT_DIR = "assets/playbook"
@@ -76,7 +76,19 @@ _CROSSHAIR = ('<svg class="sbdood" viewBox="0 0 120 120" style="right:10%;top:26
 _TILTS = ["-2deg", "1.5deg", "-1deg", "2deg", "-1.5deg"]
 
 
-def _pages(boards: list[dict], roster: list[dict]) -> list[str]:
+def _who_page(map_name: str, spot: dict, n: int) -> str:
+    """Where each of us stood 20 seconds into the round on this map, most common spot, from our recent games."""
+    def col(side):
+        rows = "".join(f"<div><b>{escape(name)}</b>{escape(place)}, {c} of {of} rounds</div>" for name, place, c, of in spot.get(side, []))
+        return f'<div class="sbwho sbwho{side.lower()} sbhand"><div class="sbmarker">{side}</div>{rows}</div>'
+    return (f'<div class="sbpaper"><div class="sbmargin"></div>'
+            f'<div class="sbhead sbmarker">{escape(map_name)}: who goes where<small>where we stood 20 seconds in, '
+            f'last {spot["games"]} games here</small></div>' + col("CT") + col("T")
+            + f'<div class="sbscr sbscr-wide sbwhoscr">{scribbles.MOD_LOGO}</div><span class="sbpno sbhand">{n}</span></div>')
+
+
+def _pages(boards: list[dict], roster: list[dict], spots: dict | None = None) -> list[str]:
+    spots = spots or {}
     pages = [
         '<div class="sbcover"><div class="sbtitle"><b>PLAYBOOK</b><i>Back for Glory</i></div>'
         '<img class="sblogo" src="assets/logo.png" alt="MOD">'
@@ -101,6 +113,9 @@ def _pages(boards: list[dict], roster: list[dict]) -> list[str]:
                 f'<div class="sbpaper"><div class="sbmargin"></div><div class="mapname">{escape(b["map"])}</div>{photo}'
                 '<div class="sbcontents sbhand">' + "".join(f"<div>{escape(p)}</div>" for p in plays) + "</div>"
                 + _DOODLES[2] + f'<span class="sbpno sbhand">{n}</span></div>')
+            if spots.get(b["map"]):
+                n += 1
+                pages.append(_who_page(b["map"], spots[b["map"]], n))
         n += 1
         num, _, step = b["step"].partition(" ")
         pages.append(
@@ -110,7 +125,7 @@ def _pages(boards: list[dict], roster: list[dict]) -> list[str]:
             f'<img data-board="{OUT_DIR}/{board_id(b)}.txt" alt="{escape(b["map"])}, {escape(b["play"])}: '
             f'{escape(b["step"])}" width="1600" height="1066"></figure>'
             f'<div class="sbnote sbhand">{escape(b.get("note", ""))}</div>'
-            + (_DOODLES[n % 2] if n % 3 else _DOODLES[3]) + f'<span class="sbpno sbhand">{n}</span></div>')
+            + "".join(scribbles.for_page(n)) + f'<span class="sbpno sbhand">{n}</span></div>')
     n += 1
     pages.append(
         '<div class="sbpaper"><div class="sbmargin"></div>'
@@ -123,9 +138,9 @@ def _pages(boards: list[dict], roster: list[dict]) -> list[str]:
     return pages
 
 
-def html(boards: list[dict], roster: list[dict] | None = None) -> str:
-    """The scrapbook: a cover, the team page, then for each map a divider page and its boards."""
-    pages = "".join(_pages(boards, roster or []))
+def html(boards: list[dict], roster: list[dict] | None = None, spots: dict | None = None) -> str:
+    """The scrapbook: a cover, the team page, then for each map a divider page, who goes where, and its boards."""
+    pages = "".join(_pages(boards, roster or [], spots))
     return (
         '<section class="sbwrap"><div class="sbook" id="sbook" aria-label="Playbook"></div>'
         '<div class="sbcontrols"><button id="sbprev" type="button" class="btn">Back</button>'

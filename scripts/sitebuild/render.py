@@ -882,7 +882,8 @@ def _start_here_html(player: dict, matches: list[Match], roster: list[dict]) -> 
 
 def _area(name: str) -> str:
     """The game's area names, spaced for reading: BombsiteA to Bombsite A, CTSpawn to CT Spawn."""
-    return re.sub(r"(?<=[a-z])(?=[A-Z0-9])|(?<=[A-Z])(?=[A-Z][a-z])", " ", name)
+    spaced = re.sub(r"(?<=[a-z])(?=[A-Z0-9])|(?<=[A-Z])(?=[A-Z][a-z])", " ", name)
+    return re.sub(r"(?<=[a-z])of ", " of ", spaced)  # TopofMid: "Top of Mid", not "Topof Mid"
 
 
 def _group(title: str, parts: list[str]) -> str:
@@ -2025,12 +2026,33 @@ def render_practice(matches: list[Match], roster: list[dict], team_md: str, call
     return _shell("Practice", body, roster, "", "What MOD is practising: each player's focus, the team list and the map plans.")
 
 
-def render_playbook(roster: list[dict], boards: list[dict] | tuple = ()) -> str:
+def playbook_spots(matches: list[Match], roster: list[dict], maps, last: int = 10) -> dict:
+    """Map name -> {"games", "CT"/"T": [(name, spot, rounds there, rounds)]}: each player's most common spot
+    20 seconds in, over our last few games on that map that have positions (Treb, 31 Dec 2026)."""
+    out = {}
+    for mp in maps:
+        games = [m for m in matches if map_label(m.map) == mp]
+        games = [m for m in games if insights.positions([m], [s for p in roster for s in p.get("steamids", [p["steamid"]])])][-last:]
+        if not games:
+            continue
+        spot = {"games": len(games), "CT": [], "T": []}
+        for p in roster:
+            pos = insights.positions(games, p.get("steamids", [p["steamid"]])).get(games[0].map, {})
+            for side in ("CT", "T"):
+                setup = (pos.get(side) or {}).get("setup") or []
+                if setup:
+                    spot[side].append((p["name"], _area(setup[0][0]), setup[0][1], sum(c for _, c in setup)))
+        out[mp] = spot
+    return out
+
+
+def render_playbook(roster: list[dict], boards: list[dict] | tuple = (), matches: list[Match] | None = None) -> str:
     """Team only: the plays we draw up, map by map (Treb, 24 Dec 2026)."""
     from . import playboards
+    spots = playbook_spots(matches or [], roster, dict.fromkeys(b["map"] for b in boards))
     body = (pagehead.page_head("Playbook", "playbook", "<p>Our plays, drawn up map by map. Tap the page, swipe or use "
                                "the arrow keys to turn it. Tap a board to see it full size.</p>" if boards else "<p>Our plays, drawn up map by map.</p>")
-            + (playboards.html(list(boards), roster) if boards
+            + (playboards.html(list(boards), roster, spots) if boards
                else "<section><h2>Nothing here yet</h2><p>The first plays are on their way.</p></section>"))
     return _shell("Playbook", body, roster, "", "MOD's plays, map by map.")
 

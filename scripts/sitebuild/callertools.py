@@ -361,6 +361,8 @@ SCRIPT = r"""<script>
             var cx = x + (i - (byPlace[place].length - 1) / 2) * 48;
             marks.appendChild(el('circle', {cx: cx, cy: y, r: 21, fill: '#AEB4BD', stroke: side === 'CT' ? CTC : TC, 'stroke-width': 4}));
             marks.appendChild(el('image', {href: 'assets/shirts/' + slug + '-small.webp', x: cx - 17, y: y - 17, width: 34, height: 34}));
+            var nm = el('text', {'class': 'bname', x: cx, y: i % 2 ? y + 41 : y - 29, 'text-anchor': 'middle'});  // two on one spot: second name goes below so they don't overlap
+            nm.textContent = MODNAMES[slug]; marks.appendChild(nm);
           });
         });
         Object.keys(MODNAMES).forEach(function (slug) {

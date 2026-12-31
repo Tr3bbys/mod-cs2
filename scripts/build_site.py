@@ -79,7 +79,7 @@ def build(root: Path, out: Path) -> list[str]:
         matches, roster, team_md, caller.read_text(encoding="utf-8") if caller.exists() else ""))
     boards = playboards.load()
     playboards.write(boards, out)
-    _write(out / "playbook.html", render.render_playbook(roster, boards))
+    _write(out / "playbook.html", render.render_playbook(roster, boards, matches))
     _write(out / "help.html", render.render_help(roster, matches))
     _write(out / "write.html", render.render_write(roster))
     _write(out / "blog.html", render.render_blog(roster, blog.BLOG_DIR))
