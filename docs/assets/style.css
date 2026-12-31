@@ -1684,7 +1684,7 @@ html[data-theme="inferno"] body::after {
 .bmeet text { font: 700 19px "Oswald", sans-serif; fill: #1f5a22; letter-spacing: .5px; }
 .boom.go.bush .bmeet { animation: bappear .2s .2s forwards, bgone .3s 1.7s forwards; }
 /* The LATEST news bar under the header, styled from each theme's own colours (Treb, 31 Dec 2026) */
-.newsbar { position: relative; z-index: 3; margin-top: var(--nbgap, 40px); display: flex; align-items: stretch; height: 34px; overflow: hidden;
+.newsbar { position: relative; z-index: 3; flex: none; width: calc(100% + 2rem); margin: .3rem -1rem 0; display: flex; align-items: stretch; height: 34px; overflow: hidden;
   background: var(--panel-solid); border-top: 1px solid var(--edge); border-bottom: 2px solid rgb(var(--acc-rgb)); }
 .nblabel { flex: none; display: flex; align-items: center; padding: 0 .9rem; background: rgb(var(--acc-rgb)); color: var(--bg);
   font: 700 .9rem/1 "Oswald", sans-serif; letter-spacing: 2px; clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%); padding-right: 1.3rem; }
@@ -1700,6 +1700,5 @@ html[data-theme="inferno"] body::after {
 @keyframes nbscroll { to { transform: translateX(-50%); } }
 @media (max-width: 720px) { .nbtrack { animation-duration: 75s; } }
 @media (prefers-reduced-motion: reduce) { .nbtrack { animation: none !important; } .nbview { overflow-x: auto; } .nbtrack ul[aria-hidden] { display: none; } }
-/* The bar sits just under each theme's header edge: the splatter in most, a thin line in these two */
-html[data-theme="nightops"] { --nbgap: 10px; }
-html[data-theme="retro"] { --nbgap: 3px; }
+/* The bar is the header's bottom row, right against the menu; each theme's edge hangs below it (Treb, 31 Dec 2026) */
+header:has(.newsbar) { padding-bottom: 0; }

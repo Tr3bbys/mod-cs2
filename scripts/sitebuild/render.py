@@ -191,8 +191,8 @@ def _shell(title: str, body: str, roster: list[dict], base: str, desc: str | Non
         f'<header><a class="brand" href="{base}index.html"><img src="{base}assets/logo-small.png" alt="" class="logo">MOD</a>'
         '<input type="checkbox" id="navtoggle" class="navtoggle">'
         '<label for="navtoggle" class="navbtn" aria-label="Menu">Menu</label>'
-        f'<nav>{"".join(links)}</nav>{themes.picker_html()}{media.music_html(base)}</header>'
-        + newsbar.html(NEWS, base) + f"{top}<main>{body}</main>"
+        f'<nav>{"".join(links)}</nav>{themes.picker_html()}{media.music_html(base)}'
+        + newsbar.html(NEWS, base) + f"</header>{top}<main>{body}</main>"
         '<div class="graffwall" aria-hidden="true"></div>'
         "<footer>Numbers come from the match demos. Opponents are shown as Opponent 1 to 5.<br>"
         "Coach's notes, reviews and caller's views are written by AI and can get things wrong."
