@@ -6,6 +6,13 @@ chance of a MOD win, are shown as rough guides and explain how they're worked ou
 
 ## 31 Dec 2026
 
+### Three new games from 29 December
+
+- **Three games are in**, matches 52 to 54: Dust2 6-13, Ancient 10-13 and Mirage 13-3. Two losses and a win, with the full five, and our record is now 28-25-1.
+- **Mirage 13-3 was our biggest win there**, built on a 9-3 CT half. dP^ was the best player in the server, with 106.8 ADR and a 1v2 clutch won. Their team dropped to three players late in the game, after it was already 9-3.
+- **Ancient 10-13 was close all the way**: the lead changed hands 3 times. dP^ had 24 kills and Treb won a 1v2 clutch.
+- **Profiles updated** for all 54 games.
+
 ### Names on Build your setup
 
 - **On the Caller page, Build your setup now shows each player's name above their marker**, so you can see who is where at a glance. If two of us share a spot, the second name sits underneath so they don't overlap.
