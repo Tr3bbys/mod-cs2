@@ -4,6 +4,16 @@ Every change to the site, newest first. All stats are counted from our demos.
 The two estimates on the site, the Premier "plays like" figure and a match's
 chance of a MOD win, are shown as rough guides and explain how they're worked out.
 
+## 1 Jan 2027
+
+### Two new games
+
+- **Ancient 3-13 and Mirage 15-15.** Both with the full five. Mirage went to overtime, and we won the last two rounds from 13-15 down to draw it. SandZ had 15 AWP kills there, his most in a game. Our record is now 28-26-2, and every player page and the team page are updated for all 56 games.
+
+### A caller for each side
+
+- **Caller for each side.** On 1 January Treb called CT and rosso called T. Match pages now show both callers, and in the caller table each caller gets the rounds of the side he called. *Why:* so a split game is counted fairly for both, instead of being left out.
+
 ## 31 Dec 2026
 
 ### Three new games from 29 December

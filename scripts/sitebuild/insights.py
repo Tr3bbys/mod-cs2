@@ -185,21 +185,36 @@ def untraded_early_deaths(matches: list[Match], steamids) -> dict:
 
 # ---------- Caller ----------
 
+def callers(note) -> dict:
+    """Who called each side: {"CT": name, "T": name}. A note has either "caller" (one caller for
+    the game) or "caller_ct" and "caller_t" (Treb, 1 Jan 2027: one caller per side)."""
+    note = note or {}
+    if note.get("caller"):
+        return {"CT": note["caller"], "T": note["caller"]}
+    return {side: note[key] for side, key in (("CT", "caller_ct"), ("T", "caller_t")) if note.get(key)}
+
+
 def caller_record(matches: list[Match], notes: dict) -> dict:
     """Matches and rounds won per caller, for matches where the caller is recorded
-    in reports/match_notes.json. Unrecorded matches are left out, not guessed."""
+    in reports/match_notes.json. Unrecorded matches are left out, not guessed.
+    A game with one caller per side counts for both callers ("shared"), and each caller
+    gets only the rounds of the side he called."""
     rec = {}
     for m in matches:
-        caller = (notes.get(m.match_id) or {}).get("caller")
-        if not caller:
+        by_side = callers(notes.get(m.match_id))
+        if not by_side:
             continue
-        c = rec.setdefault(caller, {"matches": [0, 0], "rounds": [0, 0], "drawn": 0})
-        c["matches"][1] += 1
-        c["matches"][0] += 1 if m.summary["score"]["result"] == "win" else 0
-        c["drawn"] += m.summary["score"]["result"] == "draw"
+        who = sorted(set(by_side.values()))
         rows = [r for r in m.summary["rounds"] if r["won"] is not None]
-        c["rounds"][1] += len(rows)
-        c["rounds"][0] += sum(1 for r in rows if r["won"])
+        for caller in who:
+            c = rec.setdefault(caller, {"matches": [0, 0], "rounds": [0, 0], "drawn": 0, "shared": 0})
+            c["matches"][1] += 1
+            c["matches"][0] += 1 if m.summary["score"]["result"] == "win" else 0
+            c["drawn"] += m.summary["score"]["result"] == "draw"
+            c["shared"] += len(who) > 1
+            mine = [r for r in rows if by_side.get(r["side"]) == caller]
+            c["rounds"][1] += len(mine)
+            c["rounds"][0] += sum(1 for r in mine if r["won"])
     return rec
 
 

@@ -693,6 +693,16 @@ def _team_stats_rows(matches: list[Match], notes: dict) -> list[list]:
     return rows
 
 
+def caller_text(note) -> str:
+    """'SandZ', or 'Treb on CT, rosso on T' when each side had its own caller (Treb, 1 Jan 2027)."""
+    by_side = insights.callers(note)
+    if not by_side:
+        return "not recorded"
+    if len(set(by_side.values())) == 1 and len(by_side) == 2:
+        return by_side["CT"]
+    return ", ".join(f"{who} on {side}" for side, who in by_side.items())
+
+
 def _caller_table(matches: list[Match], notes: dict) -> str:
     rec = insights.caller_record(matches, notes)
     if not rec:
@@ -702,7 +712,9 @@ def _caller_table(matches: list[Match], notes: dict) -> str:
             for c, v in sorted(rec.items())]
     wld = "W-L-D" if any(v.get("drawn") for v in rec.values()) else "W-L"
     return (_table(["Caller", f"Matches {wld}", "Rounds won"], rows)
-            + '<p class="legend">Only matches where the caller was recorded.</p>')
+            + '<p class="legend">Only matches where the caller was recorded.'
+            + (' Matches where each side had its own caller count for both callers, and each gets the rounds of the side he called.'
+               if any(v.get("shared") for v in rec.values()) else '') + '</p>')
 
 
 
@@ -1753,9 +1765,8 @@ def render_match(match: Match, roster: list[dict], review_md: str | None,
     if not match.is_solo:  # only MOD players can win it, so it means nothing in a solo game
         head += (f'<p class="motm" title="{escape(MOTM_RULE)}">Man of the match: '
                  f'<strong>{_motm_text(match, sids)}</strong></p>')
-    caller = (notes.get(match.match_id) or {}).get("caller")
     if not match.is_solo:
-        head += f"<p>Caller: {escape(caller) if caller else 'not recorded'}.</p>"
+        head += f"<p>Caller: {escape(caller_text(notes.get(match.match_id)))}.</p>"
     lob = insights.lobby_strength(match)
     if lob:
         head += _strength_bar(lob, prediction)
