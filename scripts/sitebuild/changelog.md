@@ -6,9 +6,9 @@ chance of a MOD win, are shown as rough guides and explain how they're worked ou
 
 ## 1 Jan 2027
 
-### Two new games
+### Three new games
 
-- **Ancient 3-13 and Mirage 15-15.** Both with the full five. Mirage went to overtime, and we won the last two rounds from 13-15 down to draw it. SandZ had 15 AWP kills there, his most in a game. Our record is now 28-26-2, and every player page and the team page are updated for all 56 games.
+- **Ancient 15-15, Ancient 3-13 and Mirage 15-15.** All with the full five. Both draws went to overtime. On Ancient we led 11-6 on T, went 12-15 down, then won the last three rounds on CT to draw it, with rosso getting 6 kills in those three rounds. On Mirage we won the last two rounds from 13-15 down, and SandZ had 15 AWP kills, his most in a game. Our record is now 28-26-3, and every player page and the team page are updated for all 57 games.
 
 ### A caller for each side
 
